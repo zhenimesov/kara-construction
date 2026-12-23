@@ -197,3 +197,13 @@ html[lang=kk] h1{font-size:clamp(28px,3.2vw,44px)}html[lang=kk] .pitch h1{max-wi
 .glink{display:inline-block;padding:4px 0;font-size:15px;font-weight:600;color:var(--orange2)}.glink[hidden]{display:none}
 #lines dd{flex:none;min-width:0;white-space:nowrap}#lines dt{min-width:0}
 @media(max-width:400px){#lines{font-size:14px}#lines div{gap:8px}}@media(max-width:340px){#lines{font-size:13px}}
+
+/* Комплексное снабжение */
+.masthead.snab::before{background-image:linear-gradient(#0c1b2af2,#0c1b2a99 22%,#0c1b2a26 45%),url(../assets/photo/laying.jpg)}
+.kit{display:grid;grid-template-columns:1fr 1.5fr;gap:28px clamp(28px,5vw,72px)}.kit h2+p{margin-top:14px}.kit dl div{display:grid;grid-template-columns:170px 1fr;border-color:#c3cacf;padding:16px 0}.kit dt{font-weight:700;font-size:19px}.kit dd{text-align:left;font-weight:400}
+.snab-row{display:grid;grid-template-columns:1fr 130px 44px;gap:8px;margin-bottom:8px}.snab-row select,.snab-row input{margin:0}.snab-row button{border:0;border-radius:6px;background:none;color:var(--ink);font:500 26px/1 Montserrat,system-ui,sans-serif;cursor:pointer}.snab-row button:hover{background:#ffffff59}.snab-row button:disabled{opacity:0;cursor:default}
+#list legend{color:var(--ink);font-size:17px;font-weight:500}#need dd{flex:none}#need small{display:block;font-size:14px;font-weight:400;color:#c8d2da}p.mail{text-align:center;font-weight:400;font-size:15px;color:#c8d2da}
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:36px}.who article{display:flex;flex-direction:column;padding-top:20px;border-top:3px solid var(--orange)}.who p{margin:10px 0 16px}.who a{margin-top:auto;padding-block:8px;font-weight:600;text-decoration-color:var(--orange);text-decoration-thickness:3px}
+@media(max-width:900px){.kit,.who{grid-template-columns:1fr}}
+@media(max-width:560px){.masthead.snab::before{background-image:url(../assets/photo/laying.jpg)}.kit dl div{grid-template-columns:1fr;gap:4px}.snab-row{grid-template-columns:1fr 96px 34px;gap:6px}.snab-row select{padding:0 24px 0 8px;background-position:right 7px center;font-size:14px}.snab-row input{padding:0 10px}#need{font-size:15px}#need dd{flex:0 1 auto;max-width:58%}#need dt{flex:1 1 42%}}
+@media(max-width:360px){#need{font-size:14px}#need div{gap:8px}#need dt{overflow-wrap:anywhere;hyphens:auto}#need small{font-size:13px}}

@@ -2,6 +2,61 @@
 /* Три языка. Ключ: русский текст со страницы, значение: [казахский, английский].
    Чтобы поправить перевод, меняйте строку здесь. */
 const DICT = {
+  /* Комплексное снабжение */
+  'Комплексное снабжение объекта полами | KA&RA Construction': ['Объектіні еденмен кешенді жабдықтау | KA&RA Construction', 'Complete flooring supply for your site | KA&RA Construction'],
+  'Покрытие, клей, шнур, плинтус, доставка и укладка от одного поставщика. Соберите список на объект онлайн. Астана и весь Казахстан.': ['Жабын, желім, бау, плинтус, жеткізу және төсеу бір жеткізушіден. Объектіге тізімді онлайн жинаңыз. Астана және бүкіл Қазақстан.', 'Flooring, adhesive, welding rod, skirting, delivery and installation from one supplier. Build your site list online. Astana and all of Kazakhstan.'],
+  'Снабжение': ['Жабдықтау', 'Supply'],
+  'Комплексное снабжение': ['Кешенді жабдықтау', 'Complete supply'],
+  'Что входит': ['Не кіреді', 'What is included'],
+  'Список на объект': ['Объектіге тізім', 'Site list'],
+  'Кому подойдёт': ['Кімге арналған', 'Who it is for'],
+  'Весь пол на объект от одного поставщика': ['Объектіге бүкіл еден бір жеткізушіден', 'All the flooring for your site from one supplier'],
+  'Покрытие, клей, шнур и плинтус привезём вместе. Нужно, уложим сами.': ['Жабын, желім, бау және плинтусты бірге әкелеміз. Керек болса, өзіміз төсейміз.', 'We bring flooring, adhesive, welding rod and skirting together. We can install it too.'],
+  'Собрать список': ['Тізім жинау', 'Build a list'],
+  'Отправить проект': ['Жобаны жіберу', 'Send your project'],
+  'Что входит в поставку': ['Жеткізілімге не кіреді', 'What the supply includes'],
+  'Можно взять всё сразу или только то, чего не хватает.': ['Барлығын бірден немесе тек жетпейтінін алуға болады.', 'Take everything at once or only what you are missing.'],
+  'Линолеум, кварцвинил, ковровая плитка, фальшпол': ['Линолеум, кварцвинил, кілем плиткасы, фальшпол', 'Sheet vinyl, luxury vinyl, carpet tiles, raised floor'],
+  'Грунтовка под клей': ['Желім астына грунтовка', 'Primer under the adhesive'],
+  'Goldbastik и NaPol, марка под ваше покрытие': ['Goldbastik және NaPol, маркасы жабыныңызға сай', 'Goldbastik and NaPol, matched to your flooring'],
+  'Швы и края': ['Тігістер мен жиектер', 'Seams and edges'],
+  'Сварочный шнур, плинтус, профили для завода на стену': ['Дәнекерлеу бауы, плинтус, қабырғаға шығару профильдері', 'Welding rod, skirting, coving profiles'],
+  'Паспорта и сертификаты на партию': ['Партияға паспорттар мен сертификаттар', 'Data sheets and certificates for the batch'],
+  'Работа': ['Жұмыс', 'Labour'],
+  'Доставка на объект и укладка нашими бригадами': ['Объектіге жеткізу және бригадаларымыздың төсеуі', 'Site delivery and installation by our crews'],
+  'Соберите список на объект': ['Объектіге тізім жинаңыз', 'Build your site list'],
+  'Добавьте покрытия и площадь каждого. Посчитаем рулоны, вес и клей на весь объект. Сейчас внутри пример.': ['Жабындарды және әрқайсысының ауданын қосыңыз. Бүкіл объектіге орам, салмақ және желімді есептейміз. Қазір ішінде мысал.', 'Add each flooring and its area. We will count rolls, weight and adhesive for the whole site. An example is filled in.'],
+  '+ Добавить покрытие': ['+ Жабын қосу', '+ Add flooring'],
+  'Что нужно от нас': ['Бізден не керек', 'What you need from us'],
+  'например, школа на 600 мест': ['мысалы, 600 орындық мектеп', 'e.g. a school for 600 pupils'],
+  'Покрытия на объект': ['Объектіге жабын', 'Flooring for the site'],
+  'Проверьте площадь': ['Ауданын тексеріңіз', 'Check the area'],
+  'Отправить список в WhatsApp': ['Тізімді WhatsApp-қа жіберу', 'Send the list to WhatsApp'],
+  'Проект или ведомость полов можно приложить в чате': ['Жобаны немесе едендер ведомосын чатта тіркеуге болады', 'You can attach the project or floor schedule in the chat'],
+  'Каждому то, что нужно для работы': ['Әркімге жұмысына керегі', 'What each role needs'],
+  'Проектировщику': ['Жобалаушыға', 'For designers'],
+  'Класс, толщина, пожарный класс и вес каждой коллекции. Паспорт и сертификат пришлём по запросу.': ['Әр коллекцияның класы, қалыңдығы, өрт класы және салмағы. Паспорт пен сертификатты сұрауыңыз бойынша жібереміз.', 'Class, thickness, fire class and weight of every collection. Data sheets and certificates on request.'],
+  'Снабженцу': ['Жабдықтаушыға', 'For procurement'],
+  'Один список вместо нескольких заявок: рулоны, вес для машины, клей в вёдрах.': ['Бірнеше өтінімнің орнына бір тізім: орамдар, көлікке салмақ, шелектегі желім.', 'One list instead of several orders: rolls, truck weight, adhesive in buckets.'],
+  'Строительной компании': ['Құрылыс компаниясына', 'For contractors'],
+  'Материал вместе с укладкой. Качество проверяет технический надзор.': ['Материал төсеумен бірге. Сапасын техникалық қадағалау тексереді.', 'Materials with installation. Quality is checked by technical supervision.'],
+  'Посмотреть объекты': ['Объектілерді көру', 'See our projects'],
+  'Как идёт поставка': ['Жеткізу қалай жүреді', 'How supply works'],
+  'Вы присылаете проект': ['Сіз жобаны жібересіз', 'You send the project'],
+  'Нет проекта, хватит типа объекта и площади.': ['Жоба жоқ болса, объект түрі мен ауданы жеткілікті.', 'No project? The building type and area are enough.'],
+  'Мы считаем': ['Біз есептейміз', 'We calculate'],
+  'Подбираем покрытие, показываем образцы, называем цену и срок.': ['Жабын таңдаймыз, үлгілер көрсетеміз, баға мен мерзімді айтамыз.', 'We choose the flooring, show samples, and give a price and lead time.'],
+  'День и порядок доставки согласуем с вами заранее.': ['Жеткізу күні мен ретін сізбен алдын ала келісеміз.', 'We agree the delivery day and order with you in advance.'],
+  'Стелем, свариваем швы, ставим плинтус. Или отдаём материал вашей бригаде.': ['Төсейміз, тігістерді дәнекерлейміз, плинтус орнатамыз. Немесе материалды бригадаңызға береміз.', 'We lay, weld seams and fit skirting. Or we hand the materials to your crew.'],
+  'Собрать снабжение объекта': ['Объектіні жабдықтау тізімін жинау', 'Plan supply for your site'],
+  'Подбор по проекту': ['Жоба бойынша таңдау', 'Selection to project'],
+  'Документы на партию': ['Партия құжаттары', 'Batch documents'],
+  'Доставка на объект': ['Объектіге жеткізу', 'Site delivery'],
+  '{0} рул. по {1} м²': ['{1} м²-ден {0} орам', '{0} rolls of {1} m²'],
+  'вёдра: {0} по {1} кг': ['шелек: {1} кг-нан {0}', 'buckets: {0} of {1} kg'],
+  'Шнур, плинтус, грунтовку и профили посчитаем по размерам помещений.': ['Бау, плинтус, грунтовка және профильдерді бөлмелер өлшемі бойынша есептейміз.', 'Welding rod, skirting, primer and profiles are counted from room sizes.'],
+  'Впишите площадь каждого покрытия, например 450.': ['Әр жабынның ауданын жазыңыз, мысалы 450.', 'Enter the area of each flooring, for example 450.'],
+  'Удалить покрытие, строка {0}': ['Жабынды жою, {0}-жол', 'Remove flooring, row {0}'],
   /* Клей */
   'Марка клея': ['Желім маркасы', 'Adhesive brand'],
   'Вёдра с клеем': ['Желім шелектері', 'Adhesive buckets'],
@@ -331,7 +386,7 @@ if (LANG !== 'ru') {
   document.title = t(document.title);
   document.querySelectorAll('meta[name=description]').forEach(e => { e.content = t(e.content); });
 }
-document.querySelectorAll('a[href^="index.html"],a[href^="doma.html"],a[href^="katalog.html"]').forEach(a => { const [page, hash] = a.getAttribute('href').split('#'); a.href = `${page}?lang=${LANG}${hash ? '#' + hash : ''}`; });
+document.querySelectorAll('a[href^="index.html"],a[href^="doma.html"],a[href^="katalog.html"],a[href^="snabzhenie.html"]').forEach(a => { const [page, hash] = a.getAttribute('href').split('#'); a.href = `${page}?lang=${LANG}${hash ? '#' + hash : ''}`; });
 document.getElementById('lang').setAttribute('role', 'group');
 document.getElementById('lang').setAttribute('aria-label', t('Язык'));
 document.getElementById('lang').innerHTML = Object.entries(LANGS).map(([id, n]) => `<a href="?lang=${id}" lang="${id}"${id === LANG ? ' aria-current="true"' : ''}>${n}</a>`).join('');
@@ -344,6 +399,7 @@ function keep() {
   document.querySelectorAll(FIELDS).forEach(e => { if (!/^room-/.test(e.id)) k.fields[e.id] = e.tagName === 'SELECT' ? e.selectedIndex : ru(e.value); });
   if (typeof state === 'object') k.state = state;
   if (typeof calc === 'object') { k.mode = calc.mode; k.rooms = calc.rooms; k.rooms.forEach(r => { const n = r.name.match(/\d+/)?.[0]; if (n && r.name === roomName(n)) k.ru[r.name] = `Помещение ${n}`; else ru(r.name); }); }
+  if (typeof snab === 'object') k.snab = snab;
   if (typeof pick === 'object') { k.pick = pick; k.glue = glue.to; }
   const all = [...document.querySelectorAll('section')], at = all.findLastIndex(s => s.getBoundingClientRect().top <= 120);
   if (scrollY > 60 && at >= 0) { const r = all[at].getBoundingClientRect(); k.at = [at, Math.min(1, (120 - r.top) / r.height)]; }

@@ -90,16 +90,6 @@ function render() {
 /* ---------- Калькулятор ----------
    Линолеум считается полосами из рулона шириной 2 м, фальшпол целыми плитами 60×60 см,
    плитка и кварцвинил по площади с запасом. Марка и расход клея: GLUE в floor.js. */
-const ROLL = 2, PANEL = .6;
-const ROLLED = ['homo', 'hetero', 'sport', 'cond'];
-/* Рулоны шириной 2 м: длина и вес м² из паспортов этих марок, у всех класс КМ2.
-   Возите другую марку? Поменяйте числа и название здесь. */
-const ROLLS = {
-  homo: { m: 23, kg: 3.2, by: 'Tarkett Primo Plus' },
-  hetero: { m: 25, kg: 3, by: 'IVC Centra' },
-  sport: { m: 18, kg: 4.6, by: 'Juteks Profi Bigfoot 6.0/1.0' },
-  cond: { m: 23, kg: 2.95, by: 'Tarkett iQ Era SC' },
-};
 function rolls(id, total, pieces = []) { // машине важен вес целых рулонов
   const r = ROLLS[id], one = r.m * ROLL, n = Math.max(up(total / one), rollCount(pieces, r.m));
   return { lines: [['Рулоны', t('{0} шт. по {1} м²', fmt(n, 0), one)], ['Вес линолеума', t('около {0} кг', fmt(Math.round(n * one * r.kg / 10) * 10, 0))], ['Пожарный класс', t('КМ2')]],

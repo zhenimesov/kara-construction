@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Комплексное снабжение объекта полами | KA&amp;RA Construction</title>
+<meta name="description" content="Покрытие, клей, шнур, плинтус, доставка и укладка от одного поставщика. Соберите список на объект онлайн. Астана и весь Казахстан.">
+<meta property="og:title" content="Комплексное снабжение объекта">
+<meta property="og:description" content="Покрытие, клей, доставка и укладка от одного поставщика.">
+<link rel="canonical" href="https://misterpol.kz/snabzhenie.html">
+<meta property="og:url" content="https://misterpol.kz/snabzhenie.html">
+<meta property="og:image" content="https://zhenimesov.github.io/kara-construction/assets/og.jpg">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex"><!-- черновик: убрать при запуске на misterpol.kz -->
+<meta name="theme-color" content="#0c1b2a">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<section class="masthead snab" id="top">
+  <div class="topbar">
+    <div class="seg"><a href="index.html" aria-current="true">Для бизнеса</a><a href="doma.html">Для дома</a></div>
+    <div class="lang" id="lang"></div>
+  </div>
+  <header>
+    <a class="logo" href="index.html"><img src="assets/logo-header.png" width="661" height="240" alt="KA&amp;RA Construction, на главную"></a>
+    <nav aria-label="Разделы"><a href="index.html">Главная</a><a href="#main">Что входит</a><a href="#list">Список на объект</a><a href="#who">Кому подойдёт</a><a href="katalog.html">Каталог</a><a href="#contacts">Контакты</a></nav>
+    <a class="tel" href="tel:+77788889393">+7 778 888 93 93</a>
+    <details class="menu"><summary>Меню</summary><div><a href="index.html">Главная</a><a href="#main">Что входит</a><a href="#list">Список на объект</a><a href="#who">Кому подойдёт</a><a href="katalog.html">Каталог</a><a href="#contacts">Контакты</a></div></details>
+  </header>
+  <div class="pitch">
+    <h1>Весь пол на объект от одного поставщика</h1>
+    <p>Покрытие, клей, шнур и плинтус привезём вместе. Нужно, уложим сами.</p>
+    <p class="acts"><a class="btn" href="#list">Собрать список</a><a class="btn line" data-ask="supply" href="https://wa.me/77788889393" target="_blank" rel="noopener">Отправить проект</a></p>
+  </div>
+</section>
+<main id="main">
+<section class="band kit">
+  <div><h2>Что входит в поставку</h2><p>Можно взять всё сразу или только то, чего не хватает.</p></div>
+  <dl>
+    <div><dt>Покрытие</dt><dd>Линолеум, кварцвинил, ковровая плитка, фальшпол</dd></div>
+    <div><dt>Основание</dt><dd>Грунтовка под клей</dd></div>
+    <div><dt>Клей</dt><dd>Goldbastik и NaPol, марка под ваше покрытие</dd></div>
+    <div><dt>Швы и края</dt><dd>Сварочный шнур, плинтус, профили для завода на стену</dd></div>
+    <div><dt>Документы</dt><dd>Паспорта и сертификаты на партию</dd></div>
+    <div><dt>Работа</dt><dd>Доставка на объект и укладка нашими бригадами</dd></div>
+  </dl>
+</section>
+<section class="band request" id="list">
+  <div class="top">
+    <h2>Соберите список на объект</h2>
+    <p>Добавьте покрытия и площадь каждого. Посчитаем рулоны, вес и клей на весь объект. Сейчас внутри пример.</p>
+  </div>
+  <form id="form" novalidate>
+    <div>
+      <div class="snab-row head" aria-hidden="true"><span>Покрытие</span><span>Площадь, м²</span></div>
+      <div id="rows"></div>
+      <button type="button" class="add" id="add">+ Добавить покрытие</button>
+    </div>
+    <fieldset><legend>Что нужно от нас</legend><div class="tabs" id="services"></div></fieldset>
+    <div class="fields">
+      <label for="sObject">Объект<input id="sObject" placeholder="например, школа на 600 мест"></label>
+      <label for="sCity">Город<input id="sCity" value="Астана" autocomplete="address-level2"></label>
+      <label for="sStage">Что сейчас<select id="sStage"><option>Готовим проект</option><option>Идёт стройка</option><option>Делаем ремонт</option><option>Участвуем в тендере</option></select></label>
+      <label for="sWhen">Когда нужно<select id="sWhen"><option>Пока узнаю цену</option><option>Как можно скорее</option><option>В течение месяца</option><option>Через 1–3 месяца</option></select></label>
+      <label for="sName">Имя или компания<input id="sName" autocomplete="organization"></label>
+      <label for="sNote">Комментарий<input id="sNote"></label>
+    </div>
+  </form>
+  <div class="result">
+    <div aria-live="polite"><span id="caption">Покрытия на объект</span><b id="total"></b><dl id="need"></dl><p id="detail"></p></div>
+    <button class="btn" type="submit" form="form">Отправить список в WhatsApp</button>
+    <p class="mail">Проект или ведомость полов можно приложить в чате</p>
+  </div>
+</section>
+<section class="band" id="who">
+  <h2>Каждому то, что нужно для работы</h2>
+  <div class="who">
+    <article><h3>Проектировщику</h3><p>Класс, толщина, пожарный класс и вес каждой коллекции. Паспорт и сертификат пришлём по запросу.</p><a href="katalog.html">Открыть технический каталог</a></article>
+    <article><h3>Снабженцу</h3><p>Один список вместо нескольких заявок: рулоны, вес для машины, клей в вёдрах.</p><a href="#list">Собрать список</a></article>
+    <article><h3>Строительной компании</h3><p>Материал вместе с укладкой. Качество проверяет технический надзор.</p><a href="index.html#objects">Посмотреть объекты</a></article>
+  </div>
+</section>
+<section class="band grey">
+  <h2>Как идёт поставка</h2>
+  <ol class="supply">
+    <li><h3>Вы присылаете проект</h3><p>Нет проекта, хватит типа объекта и площади.</p></li>
+    <li><h3>Мы считаем</h3><p>Подбираем покрытие, показываем образцы, называем цену и срок.</p></li>
+    <li><h3>Привозим</h3><p>День и порядок доставки согласуем с вами заранее.</p></li>
+    <li><h3>Укладываем и сдаём</h3><p>Стелем, свариваем швы, ставим плинтус. Или отдаём материал вашей бригаде.</p></li>
+  </ol>
+</section>
+</main>
+<footer class="band" id="contacts">
+  <div>
+    <h2>Обсудим ваш объект</h2>
+    <address>Астана, ул. Керей, Жанибек хандар, 44/1<br>Каждый день с 10:00 до 19:00</address>
+    <p class="acts">
+      <a class="btn" data-ask="supply" href="https://wa.me/77788889393" target="_blank" rel="noopener">Написать в WhatsApp</a>
+      <a class="btn line" href="https://2gis.kz/astana/firm/70000001091752840" target="_blank" rel="noopener">Маршрут в 2ГИС</a>
+    </p>
+  </div>
+  <img src="assets/logo.png" alt="KA&amp;RA Construction" loading="lazy">
+  <ul>
+    <li><a href="tel:+77788889393">+7 778 888 93 93</a></li>
+    <li><a href="mailto:misterpol.kz@gmail.com">misterpol.kz@gmail.com</a></li>
+    <li><a href="https://www.instagram.com/misterpol_astana/" target="_blank" rel="noopener">Instagram @misterpol_astana</a></li>
+  </ul>
+  <small>© <span id="year">2026</span> ТОО «Ka&amp;Ra Construction».</small>
+</footer>
+
+<div class="dock"><a href="tel:+77788889393">Позвонить</a><a data-ask="supply" href="https://wa.me/77788889393" target="_blank" rel="noopener">WhatsApp</a><a href="#list">Собрать список</a></div>
+<script src="js/i18n.js"></script>
+<script src="js/floor.js"></script>
+<script src="js/snabzhenie.js"></script>
+</body>
+</html>
