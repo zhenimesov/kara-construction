@@ -20,27 +20,29 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"LocalBusiness","url":"https://misterpol.kz/doma.html","name":"MisterPol","description":"Магазин напольных покрытий для дома","telephone":"+77788889393","email":"misterpol.kz@gmail.com","areaServed":"KZ","address":{"@type":"PostalAddress","streetAddress":"ул. Керей, Жанибек хандар, 44/1","addressLocality":"Астана","addressCountry":"KZ"},"sameAs":["https://www.instagram.com/misterpol_astana/"]}
+{"@context":"https://schema.org","@type":"LocalBusiness","url":"https://misterpol.kz/doma.html","name":"MisterPol","description":"Магазин напольных покрытий для дома","telephone":"+77788889393","email":"misterpol.kz@gmail.com","areaServed":"KZ","address":{"@type":"PostalAddress","streetAddress":"ул. Керей, Жанибек хандар, 44/1","addressLocality":"Астана","addressCountry":"KZ"},"openingHours":"Mo-Su 10:00-19:00","paymentAccepted":"Kaspi","sameAs":["https://www.instagram.com/misterpol_astana/"]}
 </script>
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
-<section class="hero" id="top">
+<section class="masthead home" id="top">
   <div class="topbar">
     <div class="seg"><a href="index.html">Для бизнеса</a><a href="doma.html" aria-current="page">Для дома</a></div>
     <div class="lang" id="lang"></div>
   </div>
   <header>
     <a class="logo" href="index.html"><img src="assets/logo-header.png" width="661" height="240" alt="KA&amp;RA Construction, на главную"></a>
-    <nav aria-label="Разделы"><a href="index.html">Главная</a><a href="#catalog">Ламинат</a><a href="#request">Калькулятор</a><a href="#why">Гарантии</a><a href="#delivery">Доставка</a></nav>
+    <nav aria-label="Разделы"><a href="index.html">Главная</a><a href="#catalog">Ламинат</a><a href="#vinyl">Кварцвинил</a><a href="#request">Калькулятор</a><a href="#why">Гарантии</a><a href="#delivery">Доставка</a></nav>
     <a class="tel" href="tel:+77788889393">+7 778 888 93 93</a>
-    <details class="menu"><summary>Меню</summary><div><a href="index.html">Главная</a><a href="#catalog">Ламинат</a><a href="#request">Калькулятор</a><a href="#why">Гарантии</a><a href="#delivery">Доставка</a><a href="#contacts">Контакты</a></div></details>
+    <details class="menu"><summary>Меню</summary><div><a href="index.html">Главная</a><a href="#catalog">Ламинат</a><a href="#vinyl">Кварцвинил</a><a href="#request">Калькулятор</a><a href="#why">Гарантии</a><a href="#delivery">Доставка</a><a href="#contacts">Контакты</a></div></details>
   </header>
   <div class="pitch">
     <h1>Примерьте пол для дома до покупки</h1>
     <p>Магазин MisterPol в Астане: больше 1000 вариантов ламината, кварцвинила, линолеума и ковровой плитки.</p>
-    <a class="btn" href="#request">Рассчитать пол</a>
+    <p class="acts"><a class="btn" href="#primerka">Примерить пол</a><a class="btn line" href="#request">Рассчитать пол</a></p>
   </div>
+</section>
+<section class="hero try" id="primerka" aria-label="Комната для примерки">
   <div class="room" aria-hidden="true"><div class="sunbeam"></div><div class="floor"><canvas id="floor" width="1800" height="1100"></canvas></div><div class="skirting"></div>
     <svg id="scene" viewBox="0 0 640 400">
       <ellipse cx="330" cy="374" rx="300" ry="16" fill="#1b1512" opacity=".28"/>
@@ -58,13 +60,21 @@
     </svg></div>
 </section>
 <section class="picker" aria-label="Примерка пола">
+  <div class="looks"><span>Вид 3D</span><div role="group" aria-label="Вид 3D"></div></div>
   <fieldset><legend>Покрытие</legend><div id="cover"></div></fieldset>
   <fieldset><legend>Цвет</legend><div id="tone"></div></fieldset>
   <fieldset id="layBox"><legend>Рисунок</legend><div id="lay"></div></fieldset>
   <div class="why"><p id="whyText" aria-live="polite"></p><span><button type="button" class="share" id="share">Поделиться этим полом</button><a class="btn" href="#request">Рассчитать этот пол</a></span></div>
 </section>
 <main id="main">
-<section class="band" id="catalog"><h2>Ламинат: 6 брендов, 17 коллекций</h2><div class="catalog" id="brands"></div></section>
+<section class="band perks" aria-label="Условия магазина"><ul>
+  <li><b>Kaspi рассрочка</b>Можно оплатить через Kaspi или взять в рассрочку.</li>
+  <li><b>Бесплатная доставка</b>Привезём по Астане, время согласуем с вами.</li>
+  <li><b>Скидка 10%</b>Для подписчиков <a href="https://www.instagram.com/misterpol_astana/" target="_blank" rel="noopener">нашего Instagram</a>.</li>
+  <li><b>Каждый день до 19:00</b>Открываемся в 10:00, работаем без выходных.</li>
+</ul></section>
+<section class="band" id="catalog"><h2>Ламинат: 7 брендов, 18 коллекций</h2><div class="catalog" id="brands"></div></section>
+<section class="band grey" id="vinyl"><h2>Кварцвинил, который не боится воды</h2><div class="catalog" id="vinyls"></div><p class="terms">Ещё в магазине есть линолеум, ковровая плитка, ковролин и плинтусы.</p></section>
 <section class="band request" id="request">
   <div class="top"><h2>Сколько пола нужно</h2><p>Впишите размеры комнаты, запас добавим сами.</p></div>
   <form id="form" novalidate>
@@ -97,12 +107,12 @@
   <li><h3>Подтверждаем</h3><p>Менеджер уточняет детали, цену и наличие.</p></li>
   <li><h3>Привозим</h3><p>В удобное вам время. Доставляем по всему Казахстану.</p></li>
   <li><h3>Укладываем</h3><p>Если нужно, пришлём мастеров.</p></li>
-</ol><p class="terms">Бывают скидки до 15% и бесплатная доставка. Условия для вашего заказа подскажем в <a data-ask="home" href="https://wa.me/77788889393" target="_blank" rel="noopener">WhatsApp</a>.</p></section>
+</ol><p class="terms">По Астане доставка бесплатная. Стоимость доставки в другие города подскажем в <a data-ask="home" href="https://wa.me/77788889393" target="_blank" rel="noopener">WhatsApp</a>.</p></section>
 </main>
 <footer class="band" id="contacts">
   <div>
     <h2>Приезжайте выбрать вживую</h2>
-    <address>Астана, ул. Керей, Жанибек хандар, 44/1</address>
+    <address>Астана, ул. Керей, Жанибек хандар, 44/1<br>Каждый день с 10:00 до 19:00</address>
     <p class="acts">
       <a class="btn" data-ask="home" href="https://wa.me/77788889393" target="_blank" rel="noopener">Написать в WhatsApp</a>
       <a class="btn line" href="https://2gis.kz/astana/firm/70000001091752840" target="_blank" rel="noopener">Маршрут в 2ГИС</a>

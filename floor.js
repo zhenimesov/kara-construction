@@ -1,9 +1,9 @@
 'use strict';
 /* Общее для обеих страниц: контакты, рисование пола, кнопки выбора */
 const PHONE = '77788889393', MAIL = 'misterpol.kz@gmail.com';
-// Два варианта сайта для выбора: 1 — нарисованные 3D-комнаты, 2 — реалистичные: модели, фактуры и свет со съёмок. Ссылка ?v=2 запоминается
-const LOOK = (() => { let s; try { s = localStorage.getItem('look'); } catch {} const v = new URLSearchParams(location.search).get('v') ?? s; const ok = v === '2' ? 2 : 1; try { localStorage.setItem('look', ok); } catch {} return ok; })();
-const withLook = url => LOOK === 2 && !/[?&]v=2/.test(url) ? url + (url.includes('?') ? '&' : '?') + 'v=2' : url.replace(/([?&])v=1&?/, '$1').replace(/[?&]$/, '');
+// Два вида 3D: 2 — «Живое» (модели, фактуры и свет со съёмок), 1 — «Мультяшное». Выбирают под комнатой, ссылка ?v=1 открывает мультяшное
+let LOOK = (() => { let s; try { s = localStorage.getItem('view3d'); } catch {} return (new URLSearchParams(location.search).get('v') ?? s) === '1' ? 1 : 2; })();
+const withLook = url => { const u = new URL(url); u.searchParams.delete('v'); if (LOOK === 1) u.searchParams.set('v', 1); return u.href; };
 document.documentElement.classList.add('look' + LOOK);
 const $ = id => document.getElementById(id);
 const fmt = (n, d = 1) => n.toLocaleString(inRussian.on ? 'ru-RU' : LOCALE, { maximumFractionDigits: d });
@@ -190,12 +190,20 @@ function showRoom(s) {
   if (showRoom.engine) showRoom.engine(s); else paint($('floor'), s.lay, s.color, 38, s.second);
 }
 shots.then(() => { if (SHOT.wood && showRoom.last) { showRoom.engine?.fresh?.(); showRoom(showRoom.last); } });
+const got = new Map();
+const add = src => { if (!got.has(src)) got.set(src, new Promise((ok, no) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = no; document.head.append(t); })); return got.get(src); };
+async function load3d() {
+  const look = LOOK, first = !got.has('room3d.js');
+  await shots; await add('assets/three.min.js');
+  if (look === 2) { await add('assets/gltf.min.js'); await add('real.js'); }
+  await add('room3d.js'); if ($('hall')) await add('hall3d.js');
+  if (look !== LOOK) return; // пока грузилось, выбрали другой вид
+  startRoom3d(); if ($('hall')) first ? startHall3d() : restartHall3d();
+}
 addEventListener('load', () => setTimeout(() => {
   if (!document.querySelector('.room')) return;
   if (navigator.deviceMemory <= 2 || navigator.connection?.saveData) return; // слабый телефон или экономия трафика: остаётся картинка
-  const add = (src, next) => { const t = document.createElement('script'); t.src = src; t.onload = next; document.head.append(t); };
-  if (LOOK === 2) { shots.then(() => add('assets/three.min.js', () => add('assets/gltf.min.js', () => add('real.js', () => { add('room3d.js'); if ($('hall')) add('hall3d.js', () => startHall3d()); })))); return; }
-  add('assets/three.min.js', () => { add('room3d.js'); if ($('hall')) shots.then(() => add('hall3d.js', () => startHall3d())); });
+  load3d();
 }, 50));
 
 /* ---------- Ссылка на выбранный пол ---------- */
@@ -209,11 +217,12 @@ async function shareFloor(code, button) {
 }
 const sharedFloor = () => (location.hash.match(/^#pol=([\w.]+)$/)?.[1] || '').split('.');
 
-/* ---------- Переключатель вариантов, пока сайт на согласовании ---------- */
-{
-  const box = document.createElement('div'); box.className = 'looks'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', t('Вариант сайта'));
-  box.innerHTML = [1, 2].map(v => `<button type="button" data-v="${v}" aria-pressed="${v === LOOK}">${t('Вариант {0}', v)}</button>`).join('');
-  box.onclick = e => { const v = e.target.dataset.v; if (!v || +v === LOOK) return; const u = new URL(location.href); u.searchParams.set('v', v); if (typeof hall === 'object' && hall.touched && hallSize()) u.hash = 'zal=' + hallCode(); else if (typeof floorCode === 'function') u.hash = 'pol=' + floorCode(); location.href = u.href; };
-  const bar = document.getElementById('lang'), wide = matchMedia('(min-width:901px)'), put = () => wide.matches ? bar.before(box) : document.body.append(box); // на широком экране в шапке, на телефоне внизу
-  wide.onchange = put; put();
+/* ---------- Вид 3D: живое или мультяшное ---------- */
+function setLook(v) {
+  if (v === LOOK) return;
+  document.documentElement.classList.replace('look' + LOOK, 'look' + v); LOOK = v;
+  try { localStorage.setItem('view3d', v); } catch {}
+  drawLooks(); load3d();
 }
+const drawLooks = () => document.querySelectorAll('.looks div').forEach(b => buttons(b, [[2, t('Живое')], [1, t('Мультяшное')]], LOOK, setLook));
+drawLooks();

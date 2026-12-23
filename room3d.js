@@ -1,6 +1,8 @@
 'use strict';
 /* 3D-комната первого экрана. Если WebGL недоступен, остаётся плоская картинка. */
-(() => {
+let stopRoom3d = null;
+function startRoom3d() {
+  stopRoom3d?.();
   const T = window.THREE, R = LOOK === 2 && typeof REAL === 'object' ? REAL : null, holder = document.querySelector('.room');
   if (!T || !holder) return;
   let gl;
@@ -176,7 +178,9 @@
   }
   function finish() { [front, next] = [next, front]; floorMat.map = front; uni.mapB.value = next; uni.uR.value = 0; spreading = false; }
   const pop = t => t >= 1 ? 1 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2;
+  let dead = false;
   function frame(now) {
+    if (dead) return;
     const dt = Math.min(.05, last ? Math.max(0, now - last) / 1000 : .016); last = now;
     let busy = false;
     if (born < 2) {
@@ -196,11 +200,11 @@
     if (need) requestAnimationFrame(frame);
   }
   function size() {
-    const w = holder.clientWidth, h = holder.clientHeight, narrow = w < 641;
+    const w = holder.clientWidth, h = holder.clientHeight, narrow = w < 641, middle = !!holder.closest('.try'); // на странице «Для дома» комната без заголовка, стоит по центру
     gl.setSize(w, h); cam.aspect = w / h;
     const half = Math.tan(cam.fov * Math.PI / 360);
     cam.userData.d = Math.max(7.6, (narrow ? 4.9 : 0) / (2 * half * cam.aspect));
-    cam.setViewOffset(w, h, narrow ? 0 : -w * .2, -h * (narrow ? .24 : .16), w, h);
+    cam.setViewOffset(w, h, narrow || middle ? 0 : -w * .2, -h * (middle ? .06 : narrow ? .24 : .16), w, h);
     wake();
   }
 
@@ -216,15 +220,16 @@
   });
   const drop = () => { if (grab) { rest.a = view.ta; rest.e = view.te; grab = null; } };
   el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);
-  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) wake(); }).observe(holder);
-  el.addEventListener('webglcontextlost', () => { holder.classList.remove('live'); el.remove(); hint.remove(); showRoom.engine = null; showRoom(showRoom.last); });
+  const seen = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) wake(); }); seen.observe(holder);
+  el.addEventListener('webglcontextlost', () => { holder.classList.remove('live'); el.remove(); hint.remove(); if (dead) return; dead = true; stopRoom3d = null; showRoom.engine = null; showRoom(showRoom.last); });
 
   holder.append(el, hint);
   size(); set(showRoom.last);
-  new ResizeObserver(size).observe(holder);
+  const sized = new ResizeObserver(size); sized.observe(holder);
   set.fresh = () => { if (spreading) finish(); key = ''; }; // перерисовать пол, когда загрузилась съёмка материалов
-  if (R) R.wake.push(() => { gl.shadowMap.needsUpdate = true; wake(); });
+  const relight = () => { if (dead) return; gl.shadowMap.needsUpdate = true; wake(); }; R?.wake.push(relight);
+  stopRoom3d = () => { dead = true; seen.disconnect(); sized.disconnect(); if (R) R.wake.splice(R.wake.indexOf(relight), 1); el.remove(); hint.remove(); gl.dispose(); showRoom.engine = null; };
   showRoom.engine = set;
   holder.classList.add('live');
   requestAnimationFrame(frame);
-})();
+}

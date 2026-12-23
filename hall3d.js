@@ -1,7 +1,7 @@
 'use strict';
 /* 3D-спортзал. Рисует тот же план, что и hall.js: нажатие на пол выбирает зону или линию. */
 function hallEngine(holder, onPick) {
-  const T = window.THREE; let gl;
+  const T = window.THREE; let gl, dead = false;
   try { gl = new T.WebGLRenderer({ antialias: true, stencil: true, alpha: true }); } catch { return null; }
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, small = Math.min(screen.width, screen.height) < 641, H = 5.6;
   gl.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.75 : 2));
@@ -139,6 +139,7 @@ function hallEngine(holder, onPick) {
     return hi;
   }
   function frame(time) {
+    if (dead) return;
     const dt = Math.min(.05, last ? Math.max(0, time - last) / 1000 : .016); last = time; let busy = false;
     const f = calm ? 1 : 1 - Math.exp(-dt * 4.5); view.a += (view.ta - view.a) * f; view.e += (view.te - view.e) * f;
     if (Math.abs(view.ta - view.a) + Math.abs(view.te - view.e) > .0005) busy = true;
@@ -172,8 +173,10 @@ function hallEngine(holder, onPick) {
   });
   el.addEventListener('pointerup', e => { if (grab && !grab.moved) { const id = partAt(e); if (id) onPick(id); } grab = null; });
   el.addEventListener('pointercancel', () => { grab = null; });
-  el.addEventListener('webglcontextlost', () => { el.remove(); holder.dispatchEvent(new Event('lost')); });
-  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen && now) wake(); }).observe(holder);
-  new ResizeObserver(resize).observe(holder); resize();
-  return { set, view };
+  el.addEventListener('webglcontextlost', () => { if (dead) return; dead = true; el.remove(); holder.dispatchEvent(new Event('lost')); });
+  const seen = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen && now) wake(); }), sized = new ResizeObserver(resize);
+  seen.observe(holder); sized.observe(holder); resize();
+  const relight = () => { if (now) wake(); }; R?.wake.push(relight);
+  const stop = () => { dead = true; seen.disconnect(); sized.disconnect(); if (R) R.wake.splice(R.wake.indexOf(relight), 1); el.remove(); gl.dispose(); };
+  return { set, view, stop };
 }

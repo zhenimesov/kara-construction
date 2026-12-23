@@ -1,5 +1,5 @@
 'use strict';
-/* Вариант 2: те же комнаты и камера, но с реалистичными моделями, фактурой и мягким светом (Poly Haven, CC0) */
+/* Вид «Живое»: те же комнаты и камера, но с реалистичными моделями, фактурой и мягким светом (Poly Haven, CC0) */
 const REAL = (() => {
   const T = window.THREE, box = new Map(), small = Math.min(screen.width, screen.height) < 641, loader = new window.THREE_GLTF();
   // Какие модели нужны комнате

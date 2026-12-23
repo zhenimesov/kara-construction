@@ -160,12 +160,17 @@ function setMode3d(mode) {
   document.querySelectorAll('#hallMode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
 }
 $('hallMode').onclick = e => { const b = e.target.closest('button'); if (b) setMode3d(b.dataset.mode); };
+const openHall3d = () => hall.engine = hallEngine($('stage'), part => { hall.part = part; hall.mark = hall.touched = true; drawHall(); });
+function restartHall3d() { // сменили вид: тот же зал и тот же поворот
+  if (!hall.engine) return;
+  const { ta, te } = hall.engine.view; hall.engine.stop(); if (!openHall3d()) return void $('stage').dispatchEvent(new Event('lost'));
+  drawHall(); Object.assign(hall.engine.view, { a: ta, e: te, ta, te });
+}
 // 3D включается, когда до раздела долистали: до этого память не занята
 function startHall3d() {
   new IntersectionObserver((e, o) => {
     if (!e.some(x => x.isIntersecting)) return; o.disconnect();
-    hall.engine = hallEngine($('stage'), part => { hall.part = part; hall.mark = hall.touched = true; drawHall(); });
-    if (!hall.engine) return;
+    if (!openHall3d()) return;
     $('stage').addEventListener('lost', () => { hall.engine = null; $('hallMode').hidden = true; setMode3d('plan'); });
     $('hallMode').hidden = false; setMode3d('3d'); drawHall();
   }, { rootMargin: '300px' }).observe($('stage'));

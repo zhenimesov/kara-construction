@@ -13,6 +13,12 @@ const BRANDS = tr([
   ['Swiss Krono', 'Европейский, из экологичных материалов', [['Synchropolis', 'Выглядит как натуральное дерево'], ['Dovod', 'Не скользит'], ['Magister', 'Высокий класс износостойкости']]],
   ['Joss Beaumont', 'Премиальный, для стильных комнат', [['Opus', 'Легко мыть, устойчив к ударам'], ['Liberte', 'Натуральный рисунок, не боится влаги'], ['Gusto', 'Стильный, повышенной прочности']]],
   ['Wood Style', 'Прочный и простой в уходе', [['Crossbow', 'Классический стиль, защита от влаги'], ['Arrow', 'Легко уложить, устойчив к царапинам']]],
+  ['Egger', 'Влагостойкий, для кухни, прихожей и офиса', [['Ever Sense', '34 класс, рисунок натурального дерева']]],
+]);
+const VINYLS = tr([
+  ['Berry Alloc', 'На замках, для квартиры и офиса', [['Spirit 30', 'Защитный слой 0,3 мм'], ['PureLoc 40', 'Рисунок дерева, укладка на замках']]],
+  ['Aberhof', 'Тихий и тёплый под ногами', [['Carmelita', 'Рисунок дерева, не боится воды и царапин']]],
+  ['Aqua Wood', 'Жёсткий SPC толщиной 5–6 мм', [['Aqua Wood', 'Со своей подложкой, подходит для ванной']]],
 ]);
 const state = { cover: 'laminate', tone: 1, lay: 'herring' };
 
@@ -53,12 +59,13 @@ $('form').addEventListener('submit', e => {
   if (!text) { document.querySelector('#form [aria-invalid=true]').focus(); return; }
   window.open(wa(text), '_blank', 'noopener');
 });
-$('brands').innerHTML = BRANDS.map(([b, about, list]) => `<div><h3>${b}</h3><p>${about}</p><ul>${list.map(([n, note]) => `<li><a href="${wa(inRussian(() => letter('Здравствуйте! Пишу с сайта MisterPol, интересует ламинат.', ['Коллекция', `${b} ${n}`], ['Подскажите, пожалуйста', 'Цену за м² и что есть в наличии', 'Какие есть цвета', 'Сколько стоит доставка и укладка'], ['О комнате', 'Площадь, м²: ', 'Город и адрес: '], ['Контакты', 'Имя: '])))}" target="_blank" rel="noopener"><b>${n}</b><i>${t('Узнать цену')}</i><span>${note}</span></a></li>`).join('')}</ul></div>`).join('');
+const shelf = (list, kind) => list.map(([b, about, list]) => `<div><h3>${b}</h3><p>${about}</p><ul>${list.map(([n, note]) => `<li><a href="${wa(inRussian(() => letter('Здравствуйте! Пишу с сайта MisterPol, интересует ' + kind + '.', ['Коллекция', `${b} ${n}`], ['Подскажите, пожалуйста', 'Цену за м² и что есть в наличии', 'Какие есть цвета', 'Сколько стоит доставка и укладка'], ['О комнате', 'Площадь, м²: ', 'Город и адрес: '], ['Контакты', 'Имя: '])))}" target="_blank" rel="noopener"><b>${n}</b><i>${t('Узнать цену')}</i><span>${note}</span></a></li>`).join('')}</ul></div>`).join('');
+$('brands').innerHTML = shelf(BRANDS, 'ламинат'); $('vinyls').innerHTML = shelf(VINYLS, 'кварцвинил');
 document.querySelectorAll('.menu a').forEach(a => a.addEventListener('click', () => a.closest('details').open = false));
 $('year').textContent = new Date().getFullYear();
 { // открыли ссылку на готовый пол
   const [c, t, l] = sharedFloor();
-  if (Object.hasOwn(COVERS, c) && COVERS[c].tones[t] && COVERS[c].lays.includes(l)) Object.assign(state, { cover: c, tone: +t, lay: l });
+  if (Object.hasOwn(COVERS, c) && COVERS[c].tones[t] && COVERS[c].lays.includes(l)) { Object.assign(state, { cover: c, tone: +t, lay: l }); $('primerka').scrollIntoView(); }
 }
 const floorCode = () => [state.cover, state.tone, state.lay].join('.');
 $('share').onclick = e => shareFloor(floorCode(), e.currentTarget);
