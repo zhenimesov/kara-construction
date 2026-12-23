@@ -155,7 +155,7 @@ void main(){
     let fw, x, y;
     if (middle) { fw = Math.max(w, h * 16 / 9); x = (w - fw) / 2; y = (h - fw * 9 / 16) * .7; fade = [0, 0]; }
     else if (narrow) { fw = w / .58; x = (w - fw) / 2; y = h - fw * 9 / 16; fade = [0, .2]; }
-    else { fw = Math.max(h * 16 / 9, w * .8); x = Math.max(w * .62 - fw / 2, w - fw); y = (h - fw * 9 / 16) * .7; fade = [x > 0 ? .3 : 0, 0]; }
+    else { fw = Math.max(h * 16 / 9, w * .8); x = Math.max(w * .66 - fw / 2, w - fw); y = (h - fw * 9 / 16) * .7 + h * .07; fade = [x > 0 ? .3 : 0, .12]; } // чуть ниже и правее: меню и заголовок не закрывают комнату
     place = [x * k, y * k, fw * k, fw * k * 9 / 16]; wake();
   }
 

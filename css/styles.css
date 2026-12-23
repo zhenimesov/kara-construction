@@ -37,7 +37,7 @@ nav{display:flex;gap:24px;margin-left:auto}nav a{text-decoration:none;padding-bl
 #scene{position:absolute;right:max(20px,calc((100vw - 1240px)/2));width:var(--sw);bottom:calc(var(--h) - var(--sw)*.297)}
 
 /* 3D-комната */
-#view{position:absolute;inset:0;display:block;opacity:0;cursor:grab;touch-action:pan-y}#view:active{cursor:grabbing}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;cursor:grab;touch-action:pan-y}#view:active{cursor:grabbing}
 .room.live #view{animation:show .7s forwards}@keyframes show{to{opacity:1}}
 .room.live>:not(#view):not(.hint){display:none}
 .pitch{pointer-events:none}.pitch a{pointer-events:auto}
