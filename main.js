@@ -96,8 +96,8 @@ const ROLLED = ['homo', 'hetero', 'sport', 'cond'];
    Возите другую марку? Поменяйте числа и название здесь. */
 const ROLLS = {
   homo: { m: 23, kg: 3.2, by: 'Tarkett Primo Plus' },
-  hetero: { m: 20, kg: 3, by: 'Tarkett Acczent Pro' },
-  sport: { m: 18, kg: 4.6, by: 'Juteks Bigfoot 6.0/1.0' },
+  hetero: { m: 25, kg: 3, by: 'IVC Centra' },
+  sport: { m: 18, kg: 4.6, by: 'Juteks Profi Bigfoot 6.0/1.0' },
   cond: { m: 23, kg: 2.95, by: 'Tarkett iQ Era SC' },
 };
 function rolls(id, total) { // машине важен вес целых рулонов
