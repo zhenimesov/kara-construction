@@ -27,14 +27,18 @@
 <a class="skip" href="#main">К содержанию</a>
 
 <section class="hero" id="top">
+  <div class="topbar">
+    <div class="seg"><a href="index.html" aria-current="page">Для бизнеса</a><a href="doma.html">Для дома</a></div>
+    <div class="lang" id="lang"></div>
+  </div>
   <header>
     <a class="logo" href="#top"><img src="assets/logo-header.png" width="661" height="240" alt="KA&amp;RA Construction"></a>
     <nav aria-label="Разделы">
-      <a href="#objects">Объекты</a><a href="#covers">Покрытия</a><a href="#request">Калькулятор</a><a href="#work">Как работаем</a><a href="doma.html">Для дома</a><a href="#contacts">Контакты</a>
+      <a href="#objects">Объекты</a><a href="#covers">Покрытия</a><a href="#request">Калькулятор</a><a href="#work">Как работаем</a><a href="#contacts">Контакты</a>
     </nav>
     <a class="tel" href="tel:+77788889393">+7 778 888 93 93</a>
     <details class="menu"><summary>Меню</summary><div>
-      <a href="#objects">Объекты</a><a href="#covers">Покрытия</a><a href="#work">Как работаем</a><a href="#request">Калькулятор</a><a href="#faq">Вопросы</a><a href="doma.html">Для дома</a><a href="#contacts">Контакты</a>
+      <a href="#objects">Объекты</a><a href="#covers">Покрытия</a><a href="#work">Как работаем</a><a href="#request">Калькулятор</a><a href="#faq">Вопросы</a><a href="#contacts">Контакты</a>
     </div></details>
   </header>
   <div class="pitch">
@@ -55,7 +59,7 @@
   <fieldset><legend>Покрытие</legend><div id="cover"></div></fieldset>
   <fieldset><legend>Цвет</legend><div id="tone"></div></fieldset>
   <fieldset id="layBox"><legend>Рисунок</legend><div id="lay"></div></fieldset>
-  <div class="why"><p id="why" aria-live="polite"></p><a class="btn" href="#request">Рассчитать этот пол</a></div>
+  <div class="why"><p id="why" aria-live="polite"></p><span><button type="button" class="share" id="share">Поделиться этим полом</button><a class="btn" href="#request">Рассчитать этот пол</a></span></div>
 </section>
 
 <main id="main">
@@ -180,6 +184,7 @@
 </footer>
 
 <div class="dock"><a href="tel:+77788889393">Позвонить</a><a href="#request">Рассчитать пол</a></div>
+<script src="i18n.js"></script>
 <script src="floor.js"></script>
 <script src="main.js"></script>
 </body>

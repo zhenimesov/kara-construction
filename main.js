@@ -6,8 +6,8 @@
 const PRICES = { homo: 0, hetero: 0, sport: 0, cond: 0, vinyl: 0, carpet: 0, raised: 0 };
 
 /* ---------- Данные ---------- */
-const LINO = [['Охра', '#d8a548'], ['Голубой', '#7fa6c9'], ['Зелёный', '#8fb396'], ['Песочный', '#d6c3a0'], ['Серый', '#aab3b9']];
-const COVERS = {
+const LINO = tr([['Охра', '#d8a548'], ['Голубой', '#7fa6c9'], ['Зелёный', '#8fb396'], ['Песочный', '#d6c3a0'], ['Серый', '#aab3b9']]);
+const COVERS = tr({
   homo: { name: 'Гомогенный линолеум', tones: LINO, lays: ['wave', 'chips'], object: 'school', demo: ['chips', 1],
     text: 'Один состав на всю толщину. Для коридоров с большой проходимостью.', why: 'Рисунок идёт на всю толщину, поэтому не стирается. Со временем поверхность можно освежить полировкой.' },
   hetero: { name: 'Гетерогенный линолеум', tones: WOOD, lays: ['sheet'], object: 'office', demo: ['sheet', 0],
@@ -22,15 +22,15 @@ const COVERS = {
     text: 'Глушит шаги, меняется по одной штуке. Для офисов и гостиниц.', why: 'В офисе становится тише. Испачканную плитку меняют отдельно, остальной пол не трогают.' },
   raised: { name: 'Фальшпол', tones: [['Светло-серый', '#b9c1c6'], ['Графит', '#59626a'], ['Бежевый', '#c9bda6']], lays: ['panels'], object: 'server', demo: ['panels', 0],
     text: 'Плиты на стальных стойках, под ними кабели. Для серверных и офисов.', why: 'Кабели спрятаны под плитами. Чтобы до них добраться, достаточно поднять одну плиту.' },
-};
-const LAYS = { wave: 'Со вставкой', chips: 'Ровный', court: 'С разметкой', sheet: 'Под дерево', deck: 'Палуба', herring: 'Ёлка', chevron: 'Французская ёлка', tile: 'Один цвет', mix: 'Микс', panels: 'Плиты' };
-const OBJECTS = {
+});
+const LAYS = tr({ wave: 'Со вставкой', chips: 'Ровный', court: 'С разметкой', sheet: 'Под дерево', deck: 'Палуба', herring: 'Ёлка', chevron: 'Французская ёлка', tile: 'Один цвет', mix: 'Микс', panels: 'Плиты' });
+const OBJECTS = tr({
   school: { name: 'Школа', covers: ['homo', 'hetero', 'vinyl'] },
   medical: { name: 'Больница', covers: ['homo', 'cond', 'hetero'] },
   office: { name: 'Офис', covers: ['carpet', 'vinyl', 'hetero', 'raised'] },
   sport: { name: 'Спортзал', covers: ['sport'] },
   server: { name: 'Серверная', covers: ['raised', 'cond'] },
-};
+});
 /* Рисунки комнат. Линия пола y=210, предметы стоят на y≈300–370. */
 const desk = (x, y) => `<path d="M${x + 14} ${y + 12}v78M${x + 136} ${y + 12}v78" stroke="#8d99a3" stroke-width="7"/><path d="M${x} ${y}h150v13H${x}z" fill="#ef9a26"/><path d="M${x} ${y + 13}h150v6H${x}z" fill="#b86f10"/><path d="M${x + 14} ${y + 19}h122v24H${x + 14}z" fill="#c9d2d9"/><path d="M${x + 48} ${y - 16}h54v16h-54z" fill="#5a8fc4"/><path d="M${x + 48} ${y - 5}h54v5h-54z" fill="#fff"/>`;
 const shadow = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r / 14 + 4}" fill="#08121c" opacity=".3"/>`;
@@ -57,12 +57,12 @@ const SCENES = {
     <path d="M560 300h60v10h-60zM568 310v54M612 310v54" stroke="#8d99a3" stroke-width="5" fill="#c3ccd3"/><path d="M566 262h48v34h-48z" fill="#5a9cc9"/><path d="M556 296h68v6h-68z" fill="#dfe5e9"/>`,
 };
 /* Слои: сверху вниз [название, цвет, толщина] */
-const LAYERS = {
+const LAYERS = tr({
   homo: { text: 'Весь лист из одного материала. Верхний слой не может протереться до другого цвета.', list: [['Однородный материал на всю толщину', '#7fa6c9', 58]] },
   hetero: { text: 'Каждый слой делает свою работу: защищает, украшает, держит форму, гасит шум.', list: [['Прозрачная защита', '#bcd6e8', 10], ['Слой с рисунком', '#c0905a', 12], ['Сетка из стекловолокна', '#e9edf0', 8], ['Плотная основа', '#6d7a85', 32]] },
   vinyl: { text: 'Жёсткая плита держит форму, а рисунок спрятан под двумя защитными слоями.', list: [['Полиуретановая защита', '#cfe3f0', 8], ['Защитный слой ПВХ', '#a9c6d9', 10], ['Рисунок дерева', '#a8703c', 8], ['Плотная плита ПВХ', '#7b8792', 28], ['Стабилизирующий слой', '#4d5963', 12]] },
   raised: { text: 'Между полом и бетоном остаётся место для кабелей. Сверху кладут ковровую плитку или другое покрытие.', list: [['Финишное покрытие', '#35567a', 12], ['Прочная плита', '#c3ccd3', 26]], legs: true },
-};
+});
 const state = { object: 'school', cover: 'homo', tone: 0, lay: 'wave' };
 
 
@@ -80,7 +80,7 @@ function render() {
   buttons($('lay'), k.lays.map(id => [id, LAYS[id]]), state.lay, v => { state.lay = v; render(); });
   $('scene').innerHTML = SCENES[state.object];
   $('why').textContent = k.why;
-  paint($('floor'), state.lay, k.tones[state.tone][1], 38, k.tones[(state.tone + 1) % k.tones.length][1]);
+  showRoom({ object: state.object, lay: state.lay, color: k.tones[state.tone][1], second: k.tones[(state.tone + 1) % k.tones.length][1] });
   $('fObject').value = state.object; $('fCover').value = state.cover;
   calculate();
 }
@@ -90,7 +90,7 @@ function render() {
    плитка и кварцвинил по площади с запасом. Клей: 250–400 г/м² по техкартам клеёв для ПВХ. */
 const ROLL = 2, PANEL = .6, GLUE = [.25, .4];
 const ROLLED = ['homo', 'hetero', 'sport', 'cond'];
-const calc = { mode: 'rooms', rooms: [{ name: 'Кабинет', l: '9', w: '6' }, { name: 'Коридор', l: '30', w: '3' }] };
+const calc = { mode: 'rooms', rooms: [{ name: t('Кабинет'), l: '9', w: '6' }, { name: t('Коридор'), l: '30', w: '3' }] };
 
 
 // Раскрой рулона: полосы вдоль длинной стены, узкий остаток нарезаем из одной полосы
@@ -103,55 +103,55 @@ function strips(l, w) {
 }
 function estimate() {
   const id = $('fCover').value, k = COVERS[id], byRooms = calc.mode === 'rooms';
-  const rooms = byRooms ? calc.rooms.map(r => ({ name: r.name.trim() || 'Помещение', l: num(r.l), w: num(r.w) })) : [];
+  const rooms = byRooms ? calc.rooms.map(r => ({ name: r.name.trim() || t('Помещение'), l: num(r.l), w: num(r.w) })) : [];
   if (byRooms ? !rooms.every(r => good(r.l, 1000) && good(r.w, 1000)) : !good(num($('fArea').value), 1e6)) return null;
   const area = byRooms ? rooms.reduce((s, r) => s + r.l * r.w, 0) : num($('fArea').value);
   const lines = [], add = (n, v) => lines.push([n, v]);
-  let total = area, note = 'Точное количество посчитает инженер по проекту.';
-  add('Площадь пола', `${fmt(area)} м²`);
-  if (!k) return { area, total, rooms, lines, note: 'Покрытие и запас подберём вместе с вами.', caption: 'Площадь объекта' };
+  let total = area, note = t('Точное количество посчитает инженер по проекту.');
+  add(t('Площадь пола'), t('{0} м²', fmt(area)));
+  if (!k) return { area, total, rooms, lines, note: t('Покрытие и запас подберём вместе с вами.'), caption: t('Площадь объекта') };
   if (ROLLED.includes(id) && byRooms) {
     const cut = rooms.map(r => strips(r.l, r.w)), weld = cut.reduce((s, c) => s + c.weld, 0);
     total = up(cut.reduce((s, c) => s + c.area, 0) * 1.03);
-    if (weld) add('Сварочный шнур', `около ${fmt(up(weld * 1.05))} м`);
-    note = 'Считаем рулон шириной 2 м и 3% на подрезку. ' + note;
+    if (weld) add(t('Сварочный шнур'), t('около {0} м', fmt(up(weld * 1.05))));
+    note = t('Считаем рулон шириной 2 м и 3% на подрезку.') + ' ' + note;
   } else if (id === 'raised') {
     const n = byRooms ? rooms.reduce((s, r) => s + up(r.l / PANEL) * up(r.w / PANEL), 0) : up(area * 1.05 / PANEL ** 2);
     total = up(n * PANEL ** 2);
-    add('Плиты 60×60 см', `${fmt(n)} шт.`);
-    if (byRooms) add('Стойки', `около ${fmt(rooms.reduce((s, r) => s + (up(r.l / PANEL) + 1) * (up(r.w / PANEL) + 1), 0))} шт.`);
+    add(t('Плиты 60×60 см'), t('{0} шт.', fmt(n)));
+    if (byRooms) add(t('Стойки'), t('около {0} шт.', fmt(rooms.reduce((s, r) => s + (up(r.l / PANEL) + 1) * (up(r.w / PANEL) + 1), 0))));
   } else {
     const lay = id === state.cover ? state.lay : k.lays[0], spare = lay === 'herring' || lay === 'chevron' ? 10 : 5;
     total = up(area * (1 + spare / 100));
-    if (id === 'carpet') add('Плитка 50×50 см', `${fmt(up(total / .25))} шт.`);
-    note = `Запас на подрезку ${spare}%. ` + note;
+    if (id === 'carpet') add(t('Плитка 50×50 см'), t('{0} шт.', fmt(up(total / .25))));
+    note = t('Запас на подрезку {0}%.', spare) + ' ' + note;
   }
-  if (ROLLED.includes(id) || id === 'vinyl') add('Клей', `${fmt(up(area * GLUE[0]), 0)}–${fmt(up(area * GLUE[1]), 0)} кг`);
-  if (id === 'vinyl') note = 'Клей нужен для LVT, замковый SPC кладут без него. ' + note;
-  if (byRooms) add('Плинтус', `до ${fmt(up(rooms.reduce((s, r) => s + 2 * (r.l + r.w), 0)))} м`);
-  if (PRICES[id] > 0) add('Материал примерно', `${fmt(total * PRICES[id], 0)} ₸`);
-  return { area, total, rooms, lines, note, caption: 'Нужно материала' };
+  if (ROLLED.includes(id) || id === 'vinyl') add(t('Клей'), t('{0}–{1} кг', fmt(up(area * GLUE[0]), 0), fmt(up(area * GLUE[1]), 0)));
+  if (id === 'vinyl') note = t('Клей нужен для LVT, замковый SPC кладут без него.') + ' ' + note;
+  if (byRooms) add(t('Плинтус'), t('до {0} м', fmt(up(rooms.reduce((s, r) => s + 2 * (r.l + r.w), 0)))));
+  if (PRICES[id] > 0) add(t('Материал примерно'), `${fmt(total * PRICES[id], 0)} ₸`);
+  return { area, total, rooms, lines, note, caption: t('Нужно материала') };
 }
 function calculate() {
   document.querySelectorAll('#rooms input[inputmode]').forEach(i => i.setAttribute('aria-invalid', !good(num(i.value), 1000)));
   $('fArea').setAttribute('aria-invalid', !good(num($('fArea').value), 1e6));
   const e = estimate();
-  $('caption').textContent = e ? e.caption : 'Проверьте размеры';
-  $('total').textContent = e ? `${fmt(e.total)} м²` : '– м²';
+  $('caption').textContent = e ? e.caption : t('Проверьте размеры');
+  $('total').textContent = e ? t('{0} м²', fmt(e.total)) : t('– м²');
   $('lines').innerHTML = e ? e.lines.map(([n, v]) => `<div><dt>${n}</dt><dd>${v}</dd></div>`).join('') : '';
-  $('detail').textContent = e ? e.note : 'Впишите числа больше нуля, например 4,5.';
+  $('detail').textContent = e ? e.note : t('Впишите числа больше нуля, например 4,5.');
   const text = message(e);
-  $('mail').href = `mailto:${MAIL}?subject=${encodeURIComponent('Заявка на расчёт: ' + objectName())}&body=${encodeURIComponent(text)}`;
+  $('mail').href = `mailto:${MAIL}?subject=${encodeURIComponent(t('Заявка на расчёт: {0}', objectName()))}&body=${encodeURIComponent(text)}`;
   return e && text;
 }
-const objectName = () => OBJECTS[$('fObject').value]?.name ?? 'Другой объект';
+const objectName = () => OBJECTS[$('fObject').value]?.name ?? t('Другой объект');
 function message(e) {
   const id = $('fCover').value, k = COVERS[id], city = $('fCity').value.trim(), name = $('fName').value.trim();
   const look = id === state.cover ? ` (${low(k.tones[state.tone][0])}${k.lays.length > 1 ? ', ' + low(LAYS[state.lay]) : ''})` : '';
-  return ['Здравствуйте! Нужен расчёт пола.', `Объект: ${objectName()}`, `Покрытие: ${k ? k.name + look : 'нужна помощь с выбором'}`,
-    ...(e ? e.rooms.map(r => `${r.name}: ${fmt(r.l, 2)} × ${fmt(r.w, 2)} м`) : []),
-    ...(e ? e.lines.map(([n, v]) => `${n}: ${v}`) : []), e && k && `Материала с запасом: ${fmt(e.total)} м²`,
-    `Этап: ${$('fStage').value}`, city && `Город: ${city}`, name && `Имя или компания: ${name}`].filter(Boolean).join('\n');
+  return [t('Здравствуйте! Нужен расчёт пола.'), t('Объект: {0}', objectName()), t('Покрытие: {0}', k ? k.name + look : t('нужна помощь с выбором')),
+    ...(e ? e.rooms.map(r => t('{0}: {1} × {2} м', r.name, fmt(r.l, 2), fmt(r.w, 2))) : []),
+    ...(e ? e.lines.map(([n, v]) => `${n}: ${v}`) : []), e && k && t('Материала с запасом: {0} м²', fmt(e.total)),
+    t('Этап: {0}', $('fStage').value), city && t('Город: {0}', city), name && t('Имя или компания: {0}', name)].filter(Boolean).join('\n');
 }
 function drawRooms(focus) {
   $('rooms').replaceChildren(...calc.rooms.map((r, i) => {
@@ -159,14 +159,14 @@ function drawRooms(focus) {
     row.className = 'room-row';
     [['name', 'Помещение'], ['l', 'Длина, м'], ['w', 'Ширина, м']].forEach(([key, label]) => {
       const f = document.createElement('input');
-      f.id = `room-${i}-${key}`; f.value = r[key]; f.setAttribute('aria-label', `${label}, строка ${i + 1}`);
+      f.id = `room-${i}-${key}`; f.value = r[key]; f.setAttribute('aria-label', t('{0}, строка {1}', t(label), i + 1));
       if (key !== 'name') f.inputMode = 'decimal';
       f.oninput = () => { r[key] = f.value; };
       row.append(f);
     });
     const x = document.createElement('button');
     x.type = 'button'; x.textContent = '×'; x.disabled = calc.rooms.length < 2;
-    x.setAttribute('aria-label', `Удалить помещение, строка ${i + 1}`);
+    x.setAttribute('aria-label', t('Удалить помещение, строка {0}', i + 1));
     x.onclick = () => { calc.rooms.splice(i, 1); drawRooms(); $('add').focus(); };
     row.append(x);
     return row;
@@ -176,13 +176,13 @@ function drawRooms(focus) {
 }
 function setMode(mode) {
   calc.mode = mode;
-  buttons($('mode'), [['rooms', 'По помещениям'], ['area', 'Знаю площадь']], mode, setMode);
+  buttons($('mode'), [['rooms', t('По помещениям')], ['area', t('Знаю площадь')]], mode, setMode);
   $('byRooms').hidden = mode !== 'rooms'; $('byArea').hidden = mode !== 'area';
   calculate();
 }
-$('add').onclick = () => { calc.rooms.push({ name: `Помещение ${calc.rooms.length + 1}`, l: '6', w: '4' }); drawRooms(true); };
-$('fObject').innerHTML = Object.entries(OBJECTS).map(([id, o]) => `<option value="${id}">${o.name}</option>`).join('') + '<option value="other">Другой объект</option>';
-$('fCover').innerHTML = Object.entries(COVERS).map(([id, k]) => `<option value="${id}">${k.name}</option>`).join('') + '<option value="help">Помогите выбрать</option>';
+$('add').onclick = () => { calc.rooms.push({ name: t('Помещение {0}', calc.rooms.length + 1), l: '6', w: '4' }); drawRooms(true); };
+$('fObject').innerHTML = Object.entries(OBJECTS).map(([id, o]) => `<option value="${id}">${o.name}</option>`).join('') + '<option value="other">' + t('Другой объект') + '</option>';
+$('fCover').innerHTML = Object.entries(COVERS).map(([id, k]) => `<option value="${id}">${k.name}</option>`).join('') + '<option value="help">' + t('Помогите выбрать') + '</option>';
 $('form').addEventListener('input', calculate);
 $('form').addEventListener('submit', e => {
   e.preventDefault();
@@ -194,18 +194,26 @@ $('form').addEventListener('submit', e => {
 /* ---------- Карточки ---------- */
 for (const [id, k] of Object.entries(COVERS)) {
   const a = document.createElement('article');
-  a.innerHTML = `<canvas width="560" height="420" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p><button type="button">Примерить</button>`;
+  a.innerHTML = `<canvas width="560" height="420" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p><button type="button">${t('Примерить')}</button>`;
   paint(a.querySelector('canvas'), k.demo[0], k.tones[k.demo[1]][1], 48);
   a.querySelector('button').onclick = () => { state.object = k.object; setCover(id, ...k.demo); $('top').scrollIntoView(); };
   $('cards').append(a);
 }
-$('cards').insertAdjacentHTML('beforeend', '<article class="extra"><h3>И всё для укладки</h3><ul><li>Грунтовка и клей</li><li>Сварочный шнур для швов</li><li>Плинтус и профили</li><li>Профили для завода линолеума на стену</li></ul></article>');
+$('cards').insertAdjacentHTML('beforeend', `<article class="extra"><h3>${t('И всё для укладки')}</h3><ul>${['Грунтовка и клей', 'Сварочный шнур для швов', 'Плинтус и профили', 'Профили для завода линолеума на стену'].map(x => `<li>${t(x)}</li>`).join('')}</ul></article>`);
 
 /* ---------- Слои ---------- */
-function showLayers(id) {
-  const d = LAYERS[id], gap = 34, X = 20, A = 170, B = 62; // A,B: половины ромба
+let layersRun = 0;
+function showLayers(id) { // слои плавно раздвигаются
   buttons($('tabs'), Object.keys(LAYERS).map(k => [k, COVERS[k].name]), id, showLayers);
-  $('layerText').textContent = d.text;
+  $('layerText').textContent = LAYERS[id].text;
+  const run = ++layersRun, t0 = performance.now();
+  drawLayers(id, 34);
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const step = now => { if (run !== layersRun) return; const t = Math.min(1, Math.max(0, now - t0) / 900); drawLayers(id, 34 * (1 - (1 - t) ** 4)); if (t < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function drawLayers(id, gap) {
+  const d = LAYERS[id], X = 20, A = 170, B = 62; // A,B: половины ромба
   const sum = d.list.reduce((s, l) => s + l[2], 0) + gap * (d.list.length - 1) + (d.legs ? 110 : 0);
   let y = (430 - sum - B * 2) / 2 + B, out = [];
   d.list.forEach(([name, color, t], i) => {
@@ -215,13 +223,13 @@ function showLayers(id) {
     y += t + gap;
   });
   if (d.legs) {
-    const cx = X + A, t = y - gap;
+    const cx = X + A, base = y - gap;
     const leg = (x, yy) => `<path d="M${x - 5} ${yy}h10v84h-10z" fill="#9fabb5"/><path d="M${x + 1} ${yy}h4v84h-4z" fill="#6d7a85"/><path d="M${x - 20} ${yy + 84}h40v7h-40z" fill="#c3ccd3"/><path d="M${x - 9} ${yy + 24}h18v9h-18z" fill="#ef9a26"/>`;
-    out.unshift(leg(cx, t - B + 20) + leg(cx - A + 16, t) + leg(cx + A - 16, t));
-    out.push(leg(cx, t + B - 6) + `<path d="M${cx + A} ${t + 60}h26" stroke="#ef9a26" stroke-width="3"/>` + label('Стальные стойки с регулировкой', cx + A + 36, t + 60));
+    out.unshift(leg(cx, base - B + 20) + leg(cx - A + 16, base) + leg(cx + A - 16, base));
+    out.push(leg(cx, base + B - 6) + `<path d="M${cx + A} ${base + 60}h26" stroke="#ef9a26" stroke-width="3"/>` + label(t('Стальные стойки с регулировкой'), cx + A + 36, base + 60));
   }
-  $('layerList').innerHTML = [...d.list, ...(d.legs ? [['Стальные стойки с регулировкой', '#9fabb5']] : [])].map(([n, c]) => `<li><i style="background:${c}"></i>${n}</li>`).join('');
-  $('layers').innerHTML = `<title id="layersTitle">${COVERS[id].name}: слои сверху вниз</title>` + out.join('');
+  $('layerList').innerHTML = [...d.list, ...(d.legs ? [[t('Стальные стойки с регулировкой'), '#9fabb5']] : [])].map(([n, c]) => `<li><i style="background:${c}"></i>${n}</li>`).join('');
+  $('layers').innerHTML = `<title id="layersTitle">${t('{0}: слои сверху вниз', COVERS[id].name)}</title>` + out.join('');
 }
 function label(text, x, y) {
   const lines = text.split(' ').reduce((a, w) => { (a[a.length - 1] + ' ' + w).length > 21 && a[a.length - 1] ? a.push(w) : a[a.length - 1] = (a[a.length - 1] + ' ' + w).trim(); return a; }, ['']);
@@ -233,7 +241,14 @@ $('year').textContent = new Date().getFullYear();
 const phone = matchMedia('(max-width:640px)');
 const fitLayers = () => $('layers').setAttribute('viewBox', phone.matches ? '0 0 380 400' : '0 0 640 430');
 phone.addEventListener('change', fitLayers); fitLayers();
+new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); showLayers('hetero'); } }, { threshold: .4 }).observe($('layers'));
 showLayers('hetero');
+{ // открыли ссылку на готовый пол
+  const [o, c, t, l] = sharedFloor();
+  if (Object.hasOwn(OBJECTS, o) && Object.hasOwn(COVERS, c ?? '') && COVERS[c].tones[t] && COVERS[c].lays.includes(l)) Object.assign(state, { object: o, cover: c, tone: +t, lay: l });
+}
+const floorCode = () => [state.object, state.cover, state.tone, state.lay].join('.');
+$('share').onclick = e => shareFloor(floorCode(), e.currentTarget);
 render();
 drawRooms();
 setMode('rooms');

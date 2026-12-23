@@ -26,11 +26,15 @@
 <body>
 <a class="skip" href="#main">К содержанию</a>
 <section class="hero" id="top">
+  <div class="topbar">
+    <div class="seg"><a href="index.html">Для бизнеса</a><a href="doma.html" aria-current="page">Для дома</a></div>
+    <div class="lang" id="lang"></div>
+  </div>
   <header>
     <a class="logo" href="index.html"><img src="assets/logo-header.png" width="661" height="240" alt="KA&amp;RA Construction, на главную"></a>
-    <nav aria-label="Разделы"><a href="#catalog">Ламинат</a><a href="#request">Калькулятор</a><a href="#why">Гарантии</a><a href="#delivery">Доставка</a><a href="index.html">Для бизнеса</a></nav>
+    <nav aria-label="Разделы"><a href="#catalog">Ламинат</a><a href="#request">Калькулятор</a><a href="#why">Гарантии</a><a href="#delivery">Доставка</a></nav>
     <a class="tel" href="tel:+77788889393">+7 778 888 93 93</a>
-    <details class="menu"><summary>Меню</summary><div><a href="#catalog">Ламинат</a><a href="#request">Калькулятор</a><a href="#why">Гарантии</a><a href="#delivery">Доставка</a><a href="#contacts">Контакты</a><a href="index.html">Для бизнеса</a></div></details>
+    <details class="menu"><summary>Меню</summary><div><a href="#catalog">Ламинат</a><a href="#request">Калькулятор</a><a href="#why">Гарантии</a><a href="#delivery">Доставка</a><a href="#contacts">Контакты</a></div></details>
   </header>
   <div class="pitch">
     <h1>Примерьте пол для дома до покупки</h1>
@@ -57,7 +61,7 @@
   <fieldset><legend>Покрытие</legend><div id="cover"></div></fieldset>
   <fieldset><legend>Цвет</legend><div id="tone"></div></fieldset>
   <fieldset id="layBox"><legend>Рисунок</legend><div id="lay"></div></fieldset>
-  <div class="why"><p id="whyText" aria-live="polite"></p><a class="btn" href="#request">Рассчитать этот пол</a></div>
+  <div class="why"><p id="whyText" aria-live="polite"></p><span><button type="button" class="share" id="share">Поделиться этим полом</button><a class="btn" href="#request">Рассчитать этот пол</a></span></div>
 </section>
 <main id="main">
 <section class="band" id="catalog"><h2>Ламинат: 6 брендов, 17 коллекций</h2><div class="catalog" id="brands"></div></section>
@@ -112,6 +116,7 @@
 </footer>
 
 <div class="dock"><a href="tel:+77788889393">Позвонить</a><a href="#request">Рассчитать пол</a></div>
+<script src="i18n.js"></script>
 <script src="floor.js"></script>
 <script src="doma.js"></script>
 </body>

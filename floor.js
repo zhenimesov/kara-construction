@@ -2,11 +2,11 @@
 /* Общее для обеих страниц: контакты, рисование пола, кнопки выбора */
 const PHONE = '77788889393', MAIL = 'misterpol.kz@gmail.com';
 const $ = id => document.getElementById(id);
-const fmt = (n, d = 1) => n.toLocaleString('ru-RU', { maximumFractionDigits: d });
+const fmt = (n, d = 1) => n.toLocaleString(LOCALE, { maximumFractionDigits: d });
 const up = n => Math.ceil(n - 1e-9);
-const num = v => Number(String(v).replace(/\s/g, '').replace(',', '.'));
+const num = v => Number(String(v).replace(LANG === 'en' ? /\s|,(?=\d{3})/g : /\s/g, '').replace(',', '.'));
 const good = (v, max) => v > 0 && v <= max;
-const WOOD = [['Светлый дуб', '#d9b98c'], ['Натуральный дуб', '#bd8a55'], ['Орех', '#7d5033'], ['Серый дуб', '#a59c90'], ['Венге', '#46342b']];
+const WOOD = tr([['Светлый дуб', '#d9b98c'], ['Натуральный дуб', '#bd8a55'], ['Орех', '#7d5033'], ['Серый дуб', '#a59c90'], ['Венге', '#46342b']]);
 
 /* ---------- Рисование пола ---------- */
 function random(seed) {
@@ -43,8 +43,9 @@ function specks(c, x, y, w, h, r, n) {
     c.fillRect(x + r() * w, y + r() * h, 1.5 + r() * 3, 1 + r() * 2);
   }
 }
-function paint(canvas, lay, color, w, second) {
-  const c = canvas.getContext('2d'), W = canvas.width, H = canvas.height, r = random(77);
+function paint(canvas, lay, color, w, second, k = 1) { // k: масштаб крупного рисунка
+  const c = canvas.getContext('2d'), W = canvas.width / k, H = canvas.height / k, r = random(77);
+  c.setTransform(k, 0, 0, k, 0, 0);
   c.clearRect(0, 0, W, H);
   if (lay === 'deck' || lay === 'sheet') {
     const len = w * 7;
@@ -131,3 +132,25 @@ function buttons(box, items, current, pick) {
   }));
   if (refocus) box.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
 }
+
+/* ---------- Комната: плоская сразу, 3D после загрузки ---------- */
+function showRoom(s) {
+  showRoom.last = s;
+  if (showRoom.engine) showRoom.engine(s); else paint($('floor'), s.lay, s.color, 38, s.second);
+}
+addEventListener('load', () => setTimeout(() => {
+  if (navigator.deviceMemory <= 2 || navigator.connection?.saveData) return; // слабый телефон или экономия трафика: остаётся картинка
+  const add = (src, next) => { const t = document.createElement('script'); t.src = src; t.onload = next; document.head.append(t); };
+  add('assets/three.min.js', () => add('room3d.js'));
+}, 50));
+
+/* ---------- Ссылка на выбранный пол ---------- */
+async function shareFloor(code, button) {
+  const url = location.href.split('#')[0] + '#pol=' + code, label = button.textContent;
+  try {
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) return await navigator.share({ title: document.title, url });
+    await navigator.clipboard.writeText(url); button.textContent = t('Ссылка скопирована');
+  } catch (e) { if (e.name === 'AbortError') return; history.replaceState(null, '', url); button.textContent = t('Ссылка в адресной строке'); }
+  setTimeout(() => { button.textContent = label; }, 2500);
+}
+const sharedFloor = () => (location.hash.match(/^#pol=([\w.]+)$/)?.[1] || '').split('.');
