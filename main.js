@@ -92,6 +92,19 @@ function render() {
    плитка и кварцвинил по площади с запасом. Клей: 250–400 г/м² по техкартам клеёв для ПВХ. */
 const ROLL = 2, PANEL = .6, GLUE = [.25, .4];
 const ROLLED = ['homo', 'hetero', 'sport', 'cond'];
+/* Рулоны шириной 2 м: длина и вес м² из паспортов этих марок, у всех класс КМ2.
+   Возите другую марку? Поменяйте числа и название здесь. */
+const ROLLS = {
+  homo: { m: 23, kg: 3.2, by: 'Tarkett Primo Plus' },
+  hetero: { m: 20, kg: 3, by: 'Tarkett Acczent Pro' },
+  sport: { m: 18, kg: 4.6, by: 'Juteks Bigfoot 6.0/1.0' },
+  cond: { m: 23, kg: 2.95, by: 'Tarkett iQ Era SC' },
+};
+function rolls(id, total) { // машине важен вес целых рулонов
+  const r = ROLLS[id], one = r.m * ROLL, n = up(total / one);
+  return { lines: [['Рулоны', t('{0} шт. по {1} м²', fmt(n, 0), one)], ['Вес линолеума', t('около {0} кг', fmt(Math.round(n * one * r.kg / 10) * 10, 0))], ['Пожарный класс', t('КМ2')]],
+    note: t('Один рулон весит около {0} кг, считали по {1}.', fmt(one * r.kg, 0), r.by) };
+}
 const calc = { mode: 'rooms', rooms: [{ name: t('Кабинет'), l: '9', w: '6' }, { name: t('Коридор'), l: '30', w: '3' }] };
 
 
@@ -128,6 +141,7 @@ function estimate() {
     if (id === 'carpet') add(t('Плитка 50×50 см'), t('{0} шт.', fmt(up(total / .25))));
     note = t('Запас на подрезку {0}%.', spare) + ' ' + note;
   }
+  if (ROLLED.includes(id)) { const r = rolls(id, total); r.lines.forEach(([n, v]) => add(t(n), v)); note = r.note + ' ' + note; }
   if (ROLLED.includes(id) || id === 'vinyl') add(t('Клей'), t('{0}–{1} кг', fmt(up(area * GLUE[0]), 0), fmt(up(area * GLUE[1]), 0)));
   if (id === 'vinyl') note = t('Клей нужен для LVT, замковый SPC кладут без него.') + ' ' + note;
   if (byRooms) add(t('Плинтус'), t('до {0} м', fmt(up(rooms.reduce((s, r) => s + 2 * (r.l + r.w), 0)))));
@@ -201,7 +215,7 @@ $('form').addEventListener('submit', e => {
 /* ---------- Карточки ---------- */
 for (const [id, k] of Object.entries(COVERS)) {
   const a = document.createElement('article');
-  a.innerHTML = `<canvas width="560" height="420" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p><button type="button">${t('Примерить')}</button>`;
+  a.innerHTML = `<canvas width="560" height="420" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p>${ROLLS[id] ? `<small>${t('Класс КМ2, рулон 2 × {0} м', ROLLS[id].m)}</small>` : ''}<button type="button">${t('Примерить')}</button>`;
   paint(a.querySelector('canvas'), k.demo[0], k.tones[k.demo[1]][1], 48);
   a.querySelector('button').onclick = () => { state.object = k.object; setCover(id, ...k.demo); $('top').scrollIntoView(); };
   $('cards').append(a);

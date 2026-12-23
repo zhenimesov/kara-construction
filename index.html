@@ -115,25 +115,27 @@
 
 <section class="band hall" id="hall">
   <div class="top">
-    <h2>Спортзал с разметкой</h2>
+    <h2>Соберите свой спортзал</h2>
     <p>Впишите размеры зала. Линии встанут по правилам игры, а цвет можно менять нажатием на пол.</p>
   </div>
   <div class="setup">
     <div class="two"><label for="hallL">Длина, м<input id="hallL" inputmode="decimal" autocomplete="off"></label><label for="hallW">Ширина, м<input id="hallW" inputmode="decimal" autocomplete="off"></label></div>
-    <div class="opts" id="hallPresets"><button type="button" data-size="24x12">24 × 12</button><button type="button" data-size="30x18">30 × 18</button><button type="button" data-size="42x24">42 × 24</button></div>
+    <fieldset><legend>Готовые размеры</legend><div class="opts" id="hallPresets"><button type="button" data-size="24x12">24 × 12</button><button type="button" data-size="30x18">30 × 18</button><button type="button" data-size="42x24">42 × 24</button></div></fieldset>
     <fieldset><legend>Какие игры</legend><div class="opts" id="hallSports"></div></fieldset>
-    <p id="hallError" role="alert" hidden>Впишите размеры от 6 до 100 метров.</p>
   </div>
-  <div id="planBox"><svg id="plan" role="img" aria-label="План зала с разметкой"></svg><ul id="fits"></ul></div>
+  <p id="hallError" role="alert" hidden>Впишите размеры от 6 до 100 метров.</p>
+  <div class="stage" id="stage"><svg id="plan" role="img" aria-label="План зала с разметкой"></svg><div class="opts" id="hallMode" hidden><button type="button" data-mode="3d">3D</button><button type="button" data-mode="plan">План</button></div><span class="hint" id="hallHint" hidden>Крутите зал и нажимайте на пол</span></div>
   <div class="paint" id="paintBox">
     <fieldset><legend id="paintName" aria-live="polite"></legend><div class="opts" id="paints"></div></fieldset>
     <fieldset><legend>Что красим</legend><div class="opts" id="parts"></div></fieldset>
   </div>
+  <ul id="fits"></ul>
   <div class="result" id="hallOut">
     <div><span>Нужно спортивного линолеума</span><b id="hallTotal" aria-live="polite"></b></div>
     <dl id="hallLines"></dl>
     <dl id="hallAreas"></dl>
     <div class="acts"><button type="button" class="btn" id="hallSend">Отправить зал в WhatsApp</button><button type="button" class="btn line" id="hallSave">Скачать план</button></div>
+    <p id="hallNote"></p>
     <p>Рулон шириной 2 м и 3% на подрезку. Двери и выступы не учтены, точное количество посчитает инженер. Цвета на экране примерные.</p>
   </div>
 </section>
@@ -172,7 +174,7 @@
     <details open><summary>Можно заказать только материал, без укладки?</summary><p>Напишите, какой материал и сколько нужно. Посчитаем поставку отдельно и подскажем, что понадобится для укладки.</p></details>
     <details><summary>Что нужно для расчёта?</summary><p>Хватит типа объекта и площади, остальное сделает калькулятор. Если есть проект или ведомость полов, расчёт будет точнее.</p></details>
     <details><summary>Какой пол подойдёт для больницы?</summary><p>Для палат и коридоров обычно берут гомогенный линолеум: швы сваривают, а край заводят на стену, чтобы легче мыть. Для кабинета МРТ и лаборатории смотрят токопроводящий. Окончательно решает проект.</p></details>
-    <details><summary>Как быть с пожарными требованиями?</summary><p>Нужный класс зависит от помещения и указан в проекте. Пришлите его, и мы подберём покрытие под этот класс вместе с сертификатом.</p></details>
+    <details><summary>Как быть с пожарными требованиями?</summary><p>У линолеума из нашего калькулятора класс КМ2, сертификаты есть. Нужный класс зависит от помещения и указан в проекте. Пришлите его, и мы подберём покрытие под этот класс вместе с сертификатом.</p></details>
     <details><summary>Какая гарантия?</summary><p>На покрытия до 25 лет, точный срок зависит от коллекции. Товар в целой упаковке можно вернуть или обменять в течение 14 дней.</p></details>
     <details><summary>Можно починить пол, не меняя весь?</summary><p>Да. У ковровой плитки, кварцвинила и фальшпола меняют отдельные элементы. Гомогенный линолеум можно освежить полировкой.</p></details>
   </div>

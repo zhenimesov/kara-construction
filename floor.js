@@ -141,7 +141,7 @@ function showRoom(s) {
 addEventListener('load', () => setTimeout(() => {
   if (navigator.deviceMemory <= 2 || navigator.connection?.saveData) return; // слабый телефон или экономия трафика: остаётся картинка
   const add = (src, next) => { const t = document.createElement('script'); t.src = src; t.onload = next; document.head.append(t); };
-  add('assets/three.min.js', () => add('room3d.js'));
+  add('assets/three.min.js', () => { add('room3d.js'); if ($('hall')) add('hall3d.js', () => startHall3d()); });
 }, 50));
 
 /* ---------- Ссылка на выбранный пол ---------- */

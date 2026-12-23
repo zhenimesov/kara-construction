@@ -9,7 +9,7 @@ const SPORTS = {
   v: { name: 'Волейбол', lines: 'Линии волейбола', size: [18, 9], free: 3, zone: 'Передняя зона у сетки' },
   d: { name: 'Бадминтон', lines: 'Линии бадминтона', size: [13.4, 6.1], zone: 'Передняя зона у сетки' },
 };
-const hall = { l: '30', w: '18', on: ['b', 'v'], fill: { outer: 1, court: 2, zone: 0, circle: 6 }, line: { b: 9, f: 7, v: 8, d: 10 }, part: 'court', touched: false };
+const hall = { l: '30', w: '18', on: ['b', 'v'], fill: { outer: 1, court: 2, zone: 0, circle: 6 }, line: { b: 9, f: 7, v: 10, d: 8 }, part: 'court', touched: false, mark: false, mode: 'plan', engine: null };
 const MARGIN = 1; // ближе метра к стене линии не ставим
 
 const hallSize = () => { const a = num(hall.l), b = num(hall.w); return good(a, 100) && good(b, 100) && Math.min(a, b) >= 6 ? { L: Math.max(a, b), W: Math.min(a, b) } : null; };
@@ -74,7 +74,8 @@ function fitNote(id, f, { L, W }) {
 function hallEstimate(p) {
   const cut = strips(p.L, p.W), area = p.L * p.W, total = up(cut.area * 1.03);
   const paint = [...document.querySelectorAll('#plan [data-line]')].reduce((s, e) => s + e.getTotalLength(), 0);
-  return { total, lines: [['Площадь зала', t('{0} м²', fmt(area))], cut.weld && ['Сварочный шнур', t('около {0} м', fmt(up(cut.weld * 1.05)))], ['Клей', t('{0}–{1} кг', fmt(up(area * GLUE[0]), 0), fmt(up(area * GLUE[1]), 0))], ['Плинтус', t('до {0} м', fmt(up(2 * (p.L + p.W))))],
+  const roll = rolls('sport', total);
+  return { total, note: roll.note, lines: [['Площадь зала', t('{0} м²', fmt(area))], ...roll.lines, cut.weld && ['Сварочный шнур', t('около {0} м', fmt(up(cut.weld * 1.05)))], ['Клей', t('{0}–{1} кг', fmt(up(area * GLUE[0]), 0), fmt(up(area * GLUE[1]), 0))], ['Плинтус', t('до {0} м', fmt(up(2 * (p.L + p.W))))],
     paint && ['Линии разметки', t('около {0} м', fmt(up(paint), 0))], PRICES.sport > 0 && ['Материал примерно', `${fmt(total * PRICES.sport, 0)} ₸`]].filter(Boolean) };
 }
 const hallCode = () => [`${num(hall.l)}x${num(hall.w)}`, hall.on.join(''), Object.values(hall.fill).join('-'), Object.values(hall.line).join('-')].join('_');
@@ -84,27 +85,31 @@ function drawHall() {
   ['hallL', 'hallW'].forEach(id => $(id).setAttribute('aria-invalid', !p));
   document.querySelectorAll('#hallPresets button').forEach(b => b.setAttribute('aria-pressed', b.dataset.size === `${hall.l}x${hall.w}`));
   document.querySelectorAll('#hallSports button').forEach(b => b.setAttribute('aria-pressed', hall.on.includes(b.dataset.sport)));
-  $('hallOut').hidden = $('planBox').hidden = $('paintBox').hidden = !p; $('hallError').hidden = !!p;
+  ['hallOut', 'stage', 'fits', 'paintBox'].forEach(id => { $(id).hidden = !p; }); $('hallError').hidden = !!p;
   if (!p) return;
   const all = [...p.parts, ...p.lines];
   if (!all.some(x => x.id === hall.part)) hall.part = p.main ? 'court' : 'outer';
   // Толщина линий и букв в пикселях экрана, поэтому на телефоне всё тоже видно
   const px = (p.L + 3) / Math.max(280, svg.clientWidth || 700), font = 14 * px, pad = font * 1.7;
   svg.setAttribute('viewBox', [-p.L / 2 - pad, -p.W / 2 - pad, p.L + pad * 1.3, p.W + pad * 1.3].map(n3).join(' '));
-  svg.innerHTML = `<title>${t('План зала с разметкой')}</title>`
-    + p.parts.map(x => `<path data-part="${x.id}" d="${x.d}" fill="${HALL_COLORS[colorOf(x.id)][1]}"/>`).join('')
+  const wood = `<defs><pattern id="wood" width="4" height=".6" patternUnits="userSpaceOnUse"><path fill="#c98f52" d="M0 0h4v.6H0z"/><path fill="#bb7f43" d="M0 0h1.6v.2H0zM2.4 .2H4v.2H2.4zM.8 .4h2v.2h-2z"/><path d="M0 0h4M0 .2h4M0 .4h4" stroke="#8a5a28" stroke-opacity=".45" stroke-width=".02"/></pattern></defs>`;
+  const fill = id => HALL_COLORS[colorOf(id)][0] === 'Под дерево' ? 'url(#wood)' : HALL_COLORS[colorOf(id)][1];
+  svg.innerHTML = wood + `<title>${t('План зала с разметкой')}</title>`
+    + p.parts.map(x => `<path data-part="${x.id}" d="${x.d}" fill="${fill(x.id)}"/>`).join('')
     + p.lines.map(x => `<path data-part="${x.id}" d="${x.d}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="${n3(9 * px)}"/><path data-line="${x.sport}" d="${x.d}" fill="none" stroke="${HALL_COLORS[colorOf(x.id)][1]}" stroke-width="${n3(Math.max(.05, 2 * px))}" pointer-events="none"/>`).join('')
-    + `<path data-mark="1" d="${all.find(x => x.id === hall.part).d}" fill="none" stroke="#0c1b2a" stroke-width="${n3(3 * px)}" stroke-dasharray="${n3(7 * px)} ${n3(5 * px)}" pointer-events="none"/>`
-    + `<g fill="#0c1b2a" font-family="Montserrat,Arial,sans-serif" font-weight="600" font-size="${n3(font)}" text-anchor="middle" pointer-events="none"><text x="0" y="${n3(-p.W / 2 - font * .5)}">${t('{0} м', fmt(p.L, 2))}</text><text transform="translate(${n3(-p.L / 2 - font * .5)} 0) rotate(-90)">${t('{0} м', fmt(p.W, 2))}</text></g>`;
+    + `<path data-mark="1" d="${all.find(x => x.id === hall.part).d}" fill="none" stroke="#ffb648" stroke-width="${n3(3 * px)}" stroke-dasharray="${n3(7 * px)} ${n3(5 * px)}" pointer-events="none"/>`
+    + `<g fill="#ffffff" font-family="Montserrat,Arial,sans-serif" font-weight="600" font-size="${n3(font)}" text-anchor="middle" pointer-events="none"><text x="0" y="${n3(-p.W / 2 - font * .5)}">${t('{0} м', fmt(p.L, 2))}</text><text transform="translate(${n3(-p.L / 2 - font * .5)} 0) rotate(-90)">${t('{0} м', fmt(p.W, 2))}</text></g>`;
   $('fits').innerHTML = hall.on.map(id => `<li><b>${t(SPORTS[id].name)}</b>${fitNote(id, p.fits[id], p)}</li>`).join('');
   const focus = document.activeElement?.closest?.('#parts,#paints')?.id, chosen = all.find(x => x.id === hall.part);
   $('parts').innerHTML = all.map(x => `<button type="button" data-part="${x.id}" aria-pressed="${x.id === hall.part}"><i style="background:${HALL_COLORS[colorOf(x.id)][1]}"></i>${t(x.name)}</button>`).join('');
   $('paintName').textContent = `${t(chosen.name)}: ${low(t(HALL_COLORS[colorOf(hall.part)][0]))}`;
   $('paints').innerHTML = HALL_COLORS.map(([n, c], i) => `<button type="button" data-color="${i}" style="--c:${c}" aria-pressed="${i === colorOf(hall.part)}" aria-label="${t(n)}" title="${t(n)}"></button>`).join('');
   if (focus) $(focus).querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
+  hall.engine?.set(p);
   const e = hallEstimate(p);
   $('hallTotal').textContent = t('{0} м²', fmt(e.total));
   $('hallLines').innerHTML = e.lines.map(([n, v]) => `<div><dt>${t(n)}</dt><dd>${v}</dd></div>`).join('');
+  $('hallNote').textContent = e.note;
   $('hallAreas').innerHTML = p.parts.map(x => `<div><dt><i style="background:${HALL_COLORS[colorOf(x.id)][1]}"></i>${t(x.name)}</dt><dd>${t('{0} м²', fmt(x.area))}</dd></div>`).join('');
 }
 const hallMessage = () => inRussian(() => {
@@ -117,7 +122,7 @@ function savePlan() {
   svg.querySelector('[data-mark]').remove(); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('width', W); svg.setAttribute('height', H);
   const img = new Image();
   img.onload = () => {
-    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W; c.height = H; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H);
+    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W; c.height = H; x.fillStyle = '#0c1b2a'; x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H);
     const a = document.createElement('a'); a.download = `sportzal-${num(hall.l)}x${num(hall.w)}.png`; a.href = c.toDataURL('image/png'); a.click();
   };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
@@ -139,12 +144,27 @@ $('hall').addEventListener('click', e => {
   const { size, sport, part, color } = b.dataset; hall.touched = true;
   if (size) { [hall.l, hall.w] = size.split('x'); $('hallL').value = hall.l; $('hallW').value = hall.w; }
   if (sport) hall.on = Object.keys(SPORTS).filter(id => (id === sport) !== hall.on.includes(id));
-  if (part) hall.part = part;
+  if (part) { hall.part = part; hall.mark = true; }
   if (color) hall.part.startsWith('line-') ? hall.line[hall.part[5]] = +color : hall.fill[hall.part] = +color;
   drawHall();
 });
 $('hallSend').onclick = () => window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(hallMessage())}`, '_blank', 'noopener');
 $('hallSave').onclick = savePlan;
+function setMode3d(mode) {
+  hall.mode = mode; $('stage').classList.toggle('in3d', mode === '3d'); $('hallHint').hidden = mode !== '3d';
+  document.querySelectorAll('#hallMode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+}
+$('hallMode').onclick = e => { const b = e.target.closest('button'); if (b) setMode3d(b.dataset.mode); };
+// 3D включается, когда до раздела долистали: до этого память не занята
+function startHall3d() {
+  new IntersectionObserver((e, o) => {
+    if (!e.some(x => x.isIntersecting)) return; o.disconnect();
+    hall.engine = hallEngine($('stage'), part => { hall.part = part; hall.mark = hall.touched = true; drawHall(); });
+    if (!hall.engine) return;
+    $('stage').addEventListener('lost', () => { hall.engine = null; $('hallMode').hidden = true; setMode3d('plan'); });
+    $('hallMode').hidden = false; setMode3d('3d'); drawHall();
+  }, { rootMargin: '300px' }).observe($('stage'));
+}
 let planWidth = 0;
 new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== planWidth) { planWidth = w; drawHall(); } }).observe($('plan'));
 drawHall();
