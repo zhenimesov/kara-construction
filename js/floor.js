@@ -188,7 +188,7 @@ function buttons(box, items, current, pick) {
 
 /* ---------- Комната: плоская сразу, 3D после загрузки ---------- */
 // Комнаты, просчитанные заранее (assets/live). Остальные в «Живом» показывает обычное 3D
-const LIVE = ['school', 'office'], kindOf = s => LOOK === 2 && LIVE.includes(s.object) ? 'live' : 'toon';
+const LIVE = ['school', 'office', 'medical', 'sport', 'server', 'home'], kindOf = s => LOOK === 2 && LIVE.includes(s.object) ? 'live' : 'toon';
 let stopRoom3d = null, loads = 0, hallLoads = 0, hallReady = false;
 function showRoom(s) {
   showRoom.last = s;

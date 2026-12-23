@@ -35,6 +35,7 @@ vec3 frame(sampler2D f, vec2 q, float a){ // q: 0..1 слева сверху
   vec3 eye = vec3(sa * ce * D, Y + se * D, ca * ce * D), back = vec3(sa * ce, se, ca * ce), right = vec3(ca, 0., -sa), up = cross(back, right);
   vec3 ray = right * (q.x * 2. - 1.) * T * 16. / 9. + up * (1. - q.y * 2.) * T - back;
   float t = eye.y / max(.02, -ray.y); vec2 w = (eye + ray * t).xz, uv = (w - area.xy) / area.zw;
+  if (ray.y < 0.) m = max(m, smoothstep(-.03, .0, w.y - area.y - area.w)); // ближе к зрителю комната кончается: продолжаем пол
   vec2 dx = dFdx(uv), dy = dFdy(uv);
   vec3 c = textureGrad(ta, uv, dx, dy).rgb;
   if (uR > 0.) { float r = distance(w, vec2(0., 2.4)); c = mix(c, textureGrad(tb, uv, dx, dy).rgb, 1. - smoothstep(uR - .06, uR, r)); c = mix(c, vec3(1., .74, .28), (1. - smoothstep(0., .16, abs(r - uR))) * step(.05, uR)); }
@@ -58,7 +59,7 @@ void main(){
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
   const texture = (img, mips) => {
     const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, mips ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE);
     if (mips) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); }
     else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     return t;
