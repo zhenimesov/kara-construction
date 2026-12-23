@@ -109,7 +109,7 @@ function paint(canvas, lay, color, w, second, k = 1) { // k: масштаб кр
     }
     specks(c, 0, 0, W, H, r, W * H / 110);
     if (lay === 'court') {
-      const x = W / 2, y = Math.min(150, H * .42), q = Math.min(1, W / 900);
+      const x = W / 2, q = Math.min(1, W / 900, H / 270), y = Math.max(Math.min(150, H * .42), 134 * q);
       c.strokeStyle = '#fff'; c.lineWidth = 9 * q;
       c.beginPath(); c.moveTo(0, 22 * q); c.lineTo(W, 22 * q); c.moveTo(x - 190 * q, 22 * q); c.lineTo(x - 190 * q, H); c.stroke();
       c.fillStyle = '#ef9a26'; c.beginPath(); c.arc(x - 190 * q, y, 100 * q, 0, 7); c.fill(); c.stroke();

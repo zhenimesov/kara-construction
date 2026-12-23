@@ -56,19 +56,24 @@ function show() {
   chips('km', [[false, t('Любой')], [true, t('Только КМ2')]], pick.km, v => { pick.km = v; });
   chips('viewMode', [['cards', t('Карточки')], ['table', t('Таблица')]], pick.view, v => { pick.view = v; });
   $('found').textContent = list.length ? t('Коллекций: {0}', list.length) : t('Ничего не нашлось. Уберите один из фильтров.');
-  $('goods').hidden = pick.view !== 'cards'; $('sheet').hidden = pick.view !== 'table';
+  $('goods').classList.toggle('counted', !!area()); $('goods').hidden = pick.view !== 'cards'; $('sheet').hidden = pick.view !== 'table';
   if (pick.view === 'cards') {
     $('goods').replaceChildren(...list.map(g => {
       const a = document.createElement('article'), id = GOODS.indexOf(g);
-      const top = [[has(g.km) && t(g.km), 'Пожарный класс'], [g.cls, 'Класс применения'], [has(g.th) && mm(g.th), 'Толщина'], [has(g.kg) && t('{0} кг', fmt(g.kg, 2)), 'Вес 1 м²']].filter(x => x[0]);
+      const top = [[has(g.km) && t(g.km), 'Пожарный класс'], [g.cls, 'Класс применения'], [has(g.th) && mm(g.th), 'Толщина'], [has(g.kg) && t('{0} кг', fmt(g.kg, 2)), 'Вес 1 м²']];
+      const size = isRoll(g) ? g.w && t('{0} м', fmt(g.w[0])) : g.pack && t('{0} м², {1} шт.', ...g.pack);
       a.innerHTML = `<canvas width="900" height="150" aria-hidden="true"></canvas><div class="name"><h3>${g.brand} ${g.name}</h3><p>${kindName(g)}</p></div>
-        ${top.length ? `<ul class="key">${top.map(([v, k]) => `<li><b>${v}</b>${t(k)}</li>`).join('')}</ul>` : `<p>${t('Характеристики пришлём с паспортом партии.')}</p>`}
-        ${g.w?.length > 1 ? `<label for="w${id}">${t('Ширина рулона')}<select id="w${id}">${g.w.map(x => `<option value="${x}"${x === widthOf(g) ? ' selected' : ''}>${t('{0} м', fmt(x))}</option>`).join('')}</select></label>` : ''}
+        <ul class="key">${top.map(([v, k]) => `<li><b${v ? '' : ' class="tbc"'}>${v || t('уточняем')}</b>${t(k)}</li>`).join('')}</ul>
+        ${g.w?.length > 1 ? `<label for="w${id}">${t('Ширина рулона')}<select id="w${id}">${g.w.map(x => `<option value="${x}"${x === widthOf(g) ? ' selected' : ''}>${t('{0} м', fmt(x))}</option>`).join('')}</select></label>` : `<div class="size">${t(isRoll(g) ? 'Ширина рулона' : 'В упаковке')}<span>${size || t('уточняем')}</span></div>`}
         <p class="need"${area() ? '' : ' hidden'}>${need(g)}</p>
         <details><summary>${t('Все характеристики')}</summary><dl>${specs(g).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></details>
         <a class="btn" href="${ask(g)}" target="_blank" rel="noopener">${t('Запросить цену и паспорт')}</a>`;
       paint(a.querySelector('canvas'), g.skin[0], g.skin[1], 30, null, g.skin[0] === 'court' ? .8 : 1);
-      const d = a.querySelector('details'); d.open = !!show.open?.has(g.name); d.ontoggle = () => { (show.open ??= new Set())[d.open ? 'add' : 'delete'](g.name); };
+      const d = a.querySelector('details'); d.open = !!show.open?.has(g.name); d.ontoggle = () => {
+        (show.open ??= new Set())[d.open ? 'add' : 'delete'](g.name);
+        // Соседняя карточка в ряду раскрывается вместе: ряд остаётся ровным, коллекции удобно сравнить
+        for (const b of $('goods').children) if (b !== a && b.offsetTop === a.offsetTop) b.querySelector('details').open = d.open;
+      };
       const s = a.querySelector('select'); if (s) s.onchange = () => { pick.width[g.name] = +s.value; show(); $(`w${id}`)?.focus({ preventScroll: true }); };
       return a;
     }));
