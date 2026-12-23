@@ -72,10 +72,15 @@ const LANG = (() => {
 })();
 const LOCALE = { ru: 'ru-RU', kk: 'kk-KZ', en: 'en-US' }[LANG];
 const untranslated = new Set();
+// Заявка магазину всегда на русском, на каком бы языке ни был сайт
+function inRussian(make) { inRussian.on = true; try { return make(); } finally { inRussian.on = false; } }
+const BACK = new Map(Object.entries(DICT).map(([ru, row]) => [row[LANG === 'kk' ? 0 : 1], ru]));
+// likely: какое русское слово взять, если перевод у двух слов одинаковый (Office: офис и кабинет)
+const toRu = (shown, likely) => LANG === 'ru' ? shown : likely && DICT[likely][LANG === 'kk' ? 0 : 1] === shown ? likely : BACK.get(shown) ?? shown; // своё, вписанное клиентом, не трогаем
 // t('Помещение {0}', 3): перевод с подстановкой
 function t(text, ...values) {
   let out = text;
-  if (LANG !== 'ru' && /[А-яЁё]/.test(text)) { const row = DICT[text]; if (row) out = row[LANG === 'kk' ? 0 : 1]; else untranslated.add(text); }
+  if (LANG !== 'ru' && !inRussian.on && /[А-яЁё]/.test(text)) { const row = DICT[text]; if (row) out = row[LANG === 'kk' ? 0 : 1]; else untranslated.add(text); }
   return out.replace(/\{(\d)\}/g, (_, i) => values[i]);
 }
 // Перевод всех строк внутри данных

@@ -37,7 +37,12 @@ function calculate() {
   $('total').textContent = lines.length ? t('{0} м²', fmt(total)) : t('– м²');
   $('lines').innerHTML = lines.map(([n, v]) => `<div><dt>${n}</dt><dd>${v}</dd></div>`).join('');
   $('detail').textContent = !lines.length ? t('Впишите числа больше нуля, например 4,5.') : look + '.' + (state.cover === 'lino' ? ' ' + t('Точный метраж зависит от ширины рулона.') : '');
-  return lines.length ? [t('Здравствуйте! Нужен пол для дома.'), look, t('Размер: {0} × {1} м', fmt(l, 2), fmt(w, 2)), t('Нужно с запасом: {0} м²', fmt(total)), ...lines.slice(2).map(x => x.join(': ')), $('name').value.trim() && t('Имя: {0}', $('name').value.trim())].filter(Boolean).join('\n') : null;
+  if (!lines.length) return null;
+  return inRussian(() => {
+    const floor = `${toRu(k.name)}, ${low(toRu(k.tones[state.tone][0]))}${k.lays.length > 1 ? ', ' + low(toRu(LAYS[state.lay])) : ''}`, name = $('name').value.trim();
+    return [t('Здравствуйте! Нужен пол для дома.'), floor, t('Размер: {0} × {1} м', fmt(l, 2), fmt(w, 2)), t('Нужно с запасом: {0} м²', fmt(total)),
+      p > 0 && state.cover !== 'lino' && `${t('Пачек')}: ${up(total / p)}`, `${t('Плинтус')}: ${t('до {0} м', fmt(up(2 * (l + w))))}`, name && t('Имя: {0}', name)].filter(Boolean).join('\n');
+  });
 }
 $('form').addEventListener('input', calculate);
 $('form').addEventListener('submit', e => {
@@ -46,7 +51,7 @@ $('form').addEventListener('submit', e => {
   if (!text) { document.querySelector('#form [aria-invalid=true]').focus(); return; }
   window.open(wa(text), '_blank', 'noopener');
 });
-$('brands').innerHTML = BRANDS.map(([b, about, list]) => `<div><h3>${b}</h3><p>${about}</p><ul>${list.map(([n, note]) => `<li><a href="${wa(t('Здравствуйте! Подскажите цену и наличие: ламинат {0}.', `${b} ${n}`))}" target="_blank" rel="noopener"><b>${n}</b><i>${t('Узнать цену')}</i><span>${note}</span></a></li>`).join('')}</ul></div>`).join('');
+$('brands').innerHTML = BRANDS.map(([b, about, list]) => `<div><h3>${b}</h3><p>${about}</p><ul>${list.map(([n, note]) => `<li><a href="${wa(inRussian(() => t('Здравствуйте! Подскажите цену и наличие: ламинат {0}.', `${b} ${n}`)))}" target="_blank" rel="noopener"><b>${n}</b><i>${t('Узнать цену')}</i><span>${note}</span></a></li>`).join('')}</ul></div>`).join('');
 document.querySelectorAll('.menu a').forEach(a => a.addEventListener('click', () => a.closest('details').open = false));
 $('year').textContent = new Date().getFullYear();
 { // открыли ссылку на готовый пол

@@ -2,7 +2,7 @@
 /* Общее для обеих страниц: контакты, рисование пола, кнопки выбора */
 const PHONE = '77788889393', MAIL = 'misterpol.kz@gmail.com';
 const $ = id => document.getElementById(id);
-const fmt = (n, d = 1) => n.toLocaleString(LOCALE, { maximumFractionDigits: d });
+const fmt = (n, d = 1) => n.toLocaleString(inRussian.on ? 'ru-RU' : LOCALE, { maximumFractionDigits: d });
 const up = n => Math.ceil(n - 1e-9);
 const num = v => Number(String(v).replace(LANG === 'en' ? /\s|,(?=\d{3})/g : /\s/g, '').replace(',', '.'));
 const good = (v, max) => v > 0 && v <= max;

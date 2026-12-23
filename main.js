@@ -140,18 +140,23 @@ function calculate() {
   $('total').textContent = e ? t('{0} м²', fmt(e.total)) : t('– м²');
   $('lines').innerHTML = e ? e.lines.map(([n, v]) => `<div><dt>${n}</dt><dd>${v}</dd></div>`).join('') : '';
   $('detail').textContent = e ? e.note : t('Впишите числа больше нуля, например 4,5.');
-  const text = message(e);
-  $('mail').href = `mailto:${MAIL}?subject=${encodeURIComponent(t('Заявка на расчёт: {0}', objectName()))}&body=${encodeURIComponent(text)}`;
+  const text = inRussian(() => message(estimate()));
+  $('mail').href = `mailto:${MAIL}?subject=${encodeURIComponent(inRussian(() => t('Заявка на расчёт: {0}', toRu(objectName(), 'Офис'))))}&body=${encodeURIComponent(text)}`;
   return e && text;
 }
 const objectName = () => OBJECTS[$('fObject').value]?.name ?? t('Другой объект');
+function roomRu(name) { // «Room 3» → «Помещение 3»
+  const n = name.match(/\d+/)?.[0];
+  return n && name === roomName(n) ? `Помещение ${n}` : toRu(name);
+}
+const roomName = n => { const was = inRussian.on; inRussian.on = false; const s = t('Помещение {0}', n); inRussian.on = was; return s; };
 function message(e) {
   const id = $('fCover').value, k = COVERS[id], city = $('fCity').value.trim(), name = $('fName').value.trim();
-  const look = id === state.cover ? ` (${low(k.tones[state.tone][0])}${k.lays.length > 1 ? ', ' + low(LAYS[state.lay]) : ''})` : '';
-  return [t('Здравствуйте! Нужен расчёт пола.'), t('Объект: {0}', objectName()), t('Покрытие: {0}', k ? k.name + look : t('нужна помощь с выбором')),
-    ...(e ? e.rooms.map(r => t('{0}: {1} × {2} м', r.name, fmt(r.l, 2), fmt(r.w, 2))) : []),
+  const look = id === state.cover ? ` (${low(toRu(k.tones[state.tone][0], 'Под дерево'))}${k.lays.length > 1 ? ', ' + low(toRu(LAYS[state.lay])) : ''})` : '';
+  return [t('Здравствуйте! Нужен расчёт пола.'), t('Объект: {0}', toRu(objectName(), 'Офис')), t('Покрытие: {0}', k ? toRu(k.name) + look : t('нужна помощь с выбором')),
+    ...(e ? e.rooms.map(r => t('{0}: {1} × {2} м', roomRu(r.name), fmt(r.l, 2), fmt(r.w, 2))) : []),
     ...(e ? e.lines.map(([n, v]) => `${n}: ${v}`) : []), e && k && t('Материала с запасом: {0} м²', fmt(e.total)),
-    t('Этап: {0}', $('fStage').value), city && t('Город: {0}', city), name && t('Имя или компания: {0}', name)].filter(Boolean).join('\n');
+    t('Этап: {0}', toRu($('fStage').value)), city && t('Город: {0}', toRu(city)), name && t('Имя или компания: {0}', name)].filter(Boolean).join('\n');
 }
 function drawRooms(focus) {
   $('rooms').replaceChildren(...calc.rooms.map((r, i) => {
@@ -180,7 +185,7 @@ function setMode(mode) {
   $('byRooms').hidden = mode !== 'rooms'; $('byArea').hidden = mode !== 'area';
   calculate();
 }
-$('add').onclick = () => { calc.rooms.push({ name: t('Помещение {0}', calc.rooms.length + 1), l: '6', w: '4' }); drawRooms(true); };
+$('add').onclick = () => { calc.rooms.push({ name: roomName(calc.rooms.length + 1), l: '6', w: '4' }); drawRooms(true); };
 $('fObject').innerHTML = Object.entries(OBJECTS).map(([id, o]) => `<option value="${id}">${o.name}</option>`).join('') + '<option value="other">' + t('Другой объект') + '</option>';
 $('fCover').innerHTML = Object.entries(COVERS).map(([id, k]) => `<option value="${id}">${k.name}</option>`).join('') + '<option value="help">' + t('Помогите выбрать') + '</option>';
 $('form').addEventListener('input', calculate);
