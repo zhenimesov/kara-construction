@@ -1,0 +1,133 @@
+'use strict';
+/* Общее для обеих страниц: контакты, рисование пола, кнопки выбора */
+const PHONE = '77788889393', MAIL = 'misterpol.kz@gmail.com';
+const $ = id => document.getElementById(id);
+const fmt = (n, d = 1) => n.toLocaleString('ru-RU', { maximumFractionDigits: d });
+const up = n => Math.ceil(n - 1e-9);
+const num = v => Number(String(v).replace(/\s/g, '').replace(',', '.'));
+const good = (v, max) => v > 0 && v <= max;
+const WOOD = [['Светлый дуб', '#d9b98c'], ['Натуральный дуб', '#bd8a55'], ['Орех', '#7d5033'], ['Серый дуб', '#a59c90'], ['Венге', '#46342b']];
+
+/* ---------- Рисование пола ---------- */
+function random(seed) {
+  return () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+}
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16);
+  return 'rgb(' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join() + ')';
+}
+// Доска вдоль оси X с волокнами. Контур задаёт вызывающий код через clip.
+function plank(c, len, w, color, r, gap = true) {
+  c.fillStyle = shade(color, .88 + r() * .24);
+  c.fillRect(0, 0, len, w);
+  c.lineWidth = Math.max(.7, w / 45);
+  for (let i = 0; i < 9; i++) {
+    const y = r() * w, a = (r() - .5) * w * .35;
+    c.strokeStyle = r() > .3 ? `rgba(50,25,8,${.06 + r() * .13})` : 'rgba(255,240,215,.16)';
+    c.beginPath(); c.moveTo(0, y);
+    c.bezierCurveTo(len * .3, y + a, len * .65, y - a, len, y + a * .4);
+    c.stroke();
+  }
+  if (gap) { c.strokeStyle = 'rgba(25,14,6,.5)'; c.lineWidth = Math.max(1, w / 32); c.strokeRect(0, 0, len, w); }
+}
+function boxed(c, x, y, len, w, vertical, color, r) {
+  c.save(); c.translate(x, y);
+  if (vertical) { c.translate(w, 0); c.rotate(Math.PI / 2); }
+  c.beginPath(); c.rect(0, 0, len, w); c.clip();
+  plank(c, len, w, color, r); c.restore();
+}
+// Вкрапления коммерческого линолеума
+function specks(c, x, y, w, h, r, n) {
+  for (let i = 0; i < n; i++) {
+    c.fillStyle = r() > .5 ? 'rgba(255,255,255,.28)' : 'rgba(10,30,50,.16)';
+    c.fillRect(x + r() * w, y + r() * h, 1.5 + r() * 3, 1 + r() * 2);
+  }
+}
+function paint(canvas, lay, color, w, second) {
+  const c = canvas.getContext('2d'), W = canvas.width, H = canvas.height, r = random(77);
+  c.clearRect(0, 0, W, H);
+  if (lay === 'deck' || lay === 'sheet') {
+    const len = w * 7;
+    for (let y = 0, row = 0; y < H; y += w, row++)
+      for (let x = -len * ((row * .37) % 1); x < W; x += len) {
+        if (lay === 'deck') boxed(c, x, y, len, w, false, color, r);
+        else { c.save(); c.translate(x, y); c.beginPath(); c.rect(0, 0, len + 1, w + 1); c.clip(); plank(c, len + 1, w + 1, color, r, false); c.restore(); }
+      }
+  } else if (lay === 'herring') {
+    const n = 5, R = Math.ceil(Math.hypot(W, H) / w / 2) + n * 2;
+    c.save(); c.translate(W / 2, H / 2); c.rotate(Math.PI / 4);
+    for (let k = -R; k <= R; k++)
+      for (let m = -Math.ceil(R / n) - 1; m <= Math.ceil(R / n) + 1; m++) {
+        const x = k + 2 * n * m;
+        if (Math.abs(x) > R + n) continue;
+        boxed(c, x * w, k * w, n * w, w, false, color, r);
+        boxed(c, x * w, (k - 2 * n + 1) * w, n * w, w, true, color, r);
+      }
+    c.restore();
+  } else if (lay === 'chevron') {
+    const col = w * 3.2;
+    for (let i = 0; i * col < W; i++)
+      for (let y = -col; y < H + col; y += w * 1.35) {
+        c.save();
+        if (i % 2) c.transform(1, -1, 0, 1, i * col, y + col); else c.transform(1, 1, 0, 1, i * col, y);
+        c.beginPath(); c.rect(0, 0, col, w * 1.35); c.clip();
+        plank(c, col, w * 1.35, color, r); c.restore();
+      }
+  } else if (lay === 'tile' || lay === 'mix') {
+    const s = w * 2.6;
+    for (let y = 0, j = 0; y < H; y += s, j++)
+      for (let x = 0, i = 0; x < W; x += s, i++) {
+        const v = lay === 'mix' && r() > .62 ? (r() > .5 ? '#ef9a26' : '#aab5be') : color;
+        c.fillStyle = shade(v, .9 + r() * .2); c.fillRect(x, y, s, s);
+        for (let k = 0; k < 26; k++) {
+          c.fillStyle = r() > .5 ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.15)';
+          const p = s * k / 26, a = r() * s * .5, l = s * (.3 + r() * .5), t = s / 40;
+          (i + j) % 2 ? c.fillRect(x + a, y + p, Math.min(l, s - a), t) : c.fillRect(x + p, y + a, t, Math.min(l, s - a));
+        }
+        c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 1; c.strokeRect(x, y, s, s);
+      }
+  } else if (lay === 'panels') {
+    const s = w * 2.8, ox = (W / 2 - s * 2.6) % s, open = [Math.floor((W / 2 - s * 2.6) / s) + 1, 1];
+    for (let y = 0, j = 0; y < H; y += s, j++)
+      for (let x = ox - s, i = 0; x < W; x += s, i++) {
+        c.fillStyle = shade(color, .95 + r() * .1); c.fillRect(x, y, s, s);
+        specks(c, x, y, s, s, r, 60);
+        if (i === open[0] && j === open[1]) {
+          c.fillStyle = '#0a141d'; c.fillRect(x + 3, y + 3, s - 6, s - 6);
+          [['#ef9a26', .3], ['#5a9cc9', .5], ['#6fe0a0', .7]].forEach(([v, k]) => { c.strokeStyle = v; c.lineWidth = s / 18; c.beginPath(); c.moveTo(x + 3, y + s * k); c.bezierCurveTo(x + s * .4, y + s * (k - .2), x + s * .6, y + s * (k + .2), x + s - 3, y + s * k); c.stroke(); });
+        }
+        c.strokeStyle = 'rgba(15,25,35,.6)'; c.lineWidth = Math.max(1.5, s / 45); c.strokeRect(x, y, s, s);
+      }
+  } else {
+    c.fillStyle = color; c.fillRect(0, 0, W, H);
+    if (lay === 'wave') {
+      c.fillStyle = second; c.beginPath(); c.moveTo(W / 2 - 60, 0);
+      c.bezierCurveTo(W / 2 - 260, 90, W / 2 + 120, 150, W / 2 - 60, 250);
+      c.bezierCurveTo(W / 2 - 200, 330, W / 2 - 60, 420, W / 2 - 80, H); c.lineTo(0, H); c.lineTo(0, 0); c.fill();
+      c.fillStyle = second; c.beginPath(); c.ellipse(W / 2 + 190, 215, 80, 50, 0, 0, 7); c.fill();
+    }
+    specks(c, 0, 0, W, H, r, W * H / 110);
+    if (lay === 'court') {
+      const x = W / 2, y = Math.min(150, H * .42), q = Math.min(1, W / 900);
+      c.strokeStyle = '#fff'; c.lineWidth = 9 * q;
+      c.beginPath(); c.moveTo(0, 22 * q); c.lineTo(W, 22 * q); c.moveTo(x - 190 * q, 22 * q); c.lineTo(x - 190 * q, H); c.stroke();
+      c.fillStyle = '#ef9a26'; c.beginPath(); c.arc(x - 190 * q, y, 100 * q, 0, 7); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(x - 190 * q, y - 100 * q); c.lineTo(x - 190 * q, y + 100 * q); c.stroke();
+      c.strokeRect(x + 110 * q, 22 * q, 220 * q, 170 * q);
+    }
+  }
+}
+
+const low = s => s.charAt(0).toLowerCase() + s.slice(1);
+function buttons(box, items, current, pick) {
+  const refocus = box.contains(document.activeElement);
+  box.replaceChildren(...items.map(([value, label, color]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', value === current);
+    if (color) { b.style.setProperty('--c', color); b.setAttribute('aria-label', label); b.title = label; } else b.textContent = label;
+    b.onclick = () => pick(value);
+    return b;
+  }));
+  if (refocus) box.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
+}

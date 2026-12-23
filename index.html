@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Полы для школ, больниц, офисов и спортзалов | KA&amp;RA Construction, Астана</title>
+<meta name="description" content="Коммерческий и спортивный линолеум, кварцвинил, ковровая плитка и фальшпол. Подбор по проекту, поставка и укладка. Астана и весь Казахстан, с 2020 года.">
+<meta property="og:title" content="Полы для школ, больниц, офисов и спортзалов">
+<meta property="og:description" content="Выберите объект, примерьте покрытие и отправьте заявку на расчёт.">
+<link rel="canonical" href="https://misterpol.kz/">
+<meta property="og:url" content="https://misterpol.kz/">
+<meta property="og:image" content="https://zhenimesov.github.io/kara-construction/assets/og.jpg">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_KZ">
+<meta name="robots" content="noindex"><!-- черновик: убрать при запуске на misterpol.kz -->
+<meta name="theme-color" content="#0c1b2a">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"LocalBusiness","url":"https://misterpol.kz/","name":"KA&RA Construction","description":"Поставка и укладка напольных покрытий для коммерческих объектов","telephone":"+77788889393","email":"misterpol.kz@gmail.com","foundingDate":"2020","areaServed":"KZ","address":{"@type":"PostalAddress","streetAddress":"ул. Керей, Жанибек хандар, 44/1","addressLocality":"Астана","addressCountry":"KZ"},"sameAs":["https://www.instagram.com/misterpol_astana/"]}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+
+<section class="hero" id="top">
+  <header>
+    <a class="logo" href="#top"><img src="assets/logo-header.png" width="661" height="240" alt="KA&amp;RA Construction"></a>
+    <nav aria-label="Разделы">
+      <a href="#objects">Объекты</a><a href="#covers">Покрытия</a><a href="#request">Калькулятор</a><a href="#work">Как работаем</a><a href="doma.html">Для дома</a><a href="#contacts">Контакты</a>
+    </nav>
+    <a class="tel" href="tel:+77788889393">+7 778 888 93 93</a>
+    <details class="menu"><summary>Меню</summary><div>
+      <a href="#objects">Объекты</a><a href="#covers">Покрытия</a><a href="#work">Как работаем</a><a href="#request">Калькулятор</a><a href="#faq">Вопросы</a><a href="doma.html">Для дома</a><a href="#contacts">Контакты</a>
+    </div></details>
+  </header>
+  <div class="pitch">
+    <h1>Полы для школ, больниц, офисов и спортзалов</h1>
+    <p>Поставляем оптом и укладываем по проекту. Астана и весь Казахстан, с 2020 года.</p>
+    <a class="btn" href="#request">Рассчитать пол</a>
+  </div>
+  <div class="room" aria-hidden="true">
+    <div class="sunbeam"></div>
+    <div class="floor"><canvas id="floor" width="1800" height="1100"></canvas></div>
+    <div class="skirting"></div>
+    <svg id="scene" viewBox="0 0 640 400"></svg>
+  </div>
+</section>
+
+<section class="picker" aria-label="Примерка пола">
+  <fieldset><legend>Ваш объект</legend><div id="object"></div></fieldset>
+  <fieldset><legend>Покрытие</legend><div id="cover"></div></fieldset>
+  <fieldset><legend>Цвет</legend><div id="tone"></div></fieldset>
+  <fieldset id="layBox"><legend>Рисунок</legend><div id="lay"></div></fieldset>
+  <div class="why"><p id="why" aria-live="polite"></p><a class="btn" href="#request">Рассчитать этот пол</a></div>
+</section>
+
+<main id="main">
+<section class="band" id="objects">
+  <h2>Здесь уже лежат наши полы</h2>
+  <ul class="done">
+    <li><b>BINOM School</b><span>школы</span></li>
+    <li><b>Комфортные школы</b><span>школы</span></li>
+    <li><b>Quantum STEM School</b><span>школа</span></li>
+    <li><b>Ardingly</b><span>британская школа</span></li>
+    <li><b>Riviera International School</b><span>школа</span></li>
+    <li><b>Zhibek Zholy</b><span>бизнес-центр</span></li>
+  </ul>
+</section>
+
+<section class="band grey" id="covers">
+  <h2>Семь покрытий под разные нагрузки</h2>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="band inside" id="inside">
+  <div>
+    <h2>Что внутри пола</h2>
+    <p>От слоёв зависит, сколько пол прослужит и как его потом чинить.</p>
+    <div class="tabs" id="tabs"></div>
+    <p id="layerText" aria-live="polite"></p>
+    <ol id="layerList"></ol>
+  </div>
+  <svg id="layers" viewBox="0 0 640 430" role="img" aria-labelledby="layersTitle"></svg>
+</section>
+
+<section class="band" id="work">
+  <h2>Один подрядчик от проекта до сдачи</h2>
+  <ol class="steps">
+    <li><img src="assets/photo/project.jpg" alt="Чертежи и каска на полу" loading="lazy"><h3>Смотрим проект</h3><p>Инженер изучает документы и подбирает материал под нагрузку каждого помещения.</p></li>
+    <li><img src="assets/photo/choose.jpg" alt="Специалисты выбирают образец" loading="lazy"><h3>Считаем</h3><p>Покрытие, грунтовка, клей, сварочный шнур, профили и плинтус в одном расчёте.</p></li>
+    <li><img src="assets/photo/delivery.jpg" alt="Водитель везёт заказ" loading="lazy"><h3>Поставляем</h3><p>Привозим всё для укладки. Вам не нужно собирать материалы у разных продавцов.</p></li>
+    <li><img src="assets/photo/laying.jpg" alt="Мастер укладывает пол" loading="lazy"><h3>Укладываем и сдаём</h3><p>Работают наши монтажные бригады, качество проверяет технический надзор.</p></li>
+  </ol>
+</section>
+
+<section class="band brands">
+  <h2>Материалы известных заводов</h2>
+  <ul>
+    <li><b>Tarkett</b>гомогенный, гетерогенный и спортивный линолеум</li>
+    <li><b>IVC Commercial</b>гетерогенный и спортивный линолеум</li>
+    <li><b>Mohawk</b>бельгийская ковровая плитка</li>
+    <li><b>Gerflor</b>коммерческий и спортивный линолеум</li>
+    <li><b>Juteks</b>линолеум</li>
+    <li><b>Quick-Step</b>виниловые полы</li>
+  </ul>
+</section>
+
+<section class="band request" id="request">
+  <div class="top">
+    <h2>Калькулятор пола</h2>
+    <p>Впишите размеры помещений и получите список материалов. Сейчас внутри пример.</p>
+  </div>
+  <form id="form" novalidate>
+    <div class="tabs" id="mode"></div>
+    <div id="byRooms">
+      <div class="room-row head" aria-hidden="true"><span>Помещение</span><span>Длина, м</span><span>Ширина, м</span></div>
+      <div id="rooms"></div>
+      <button type="button" class="add" id="add">+ Добавить помещение</button>
+    </div>
+    <label for="fArea" id="byArea" hidden>Общая площадь, м²<input id="fArea" inputmode="decimal" value="500"></label>
+    <div class="fields">
+      <label for="fCover">Покрытие<select id="fCover"></select></label>
+      <label for="fObject">Объект<select id="fObject"></select></label>
+      <label for="fStage">Что сейчас<select id="fStage"><option>Готовим проект</option><option>Идёт стройка</option><option>Делаем ремонт</option><option>Участвуем в тендере</option></select></label>
+      <label for="fCity">Город<input id="fCity" value="Астана" autocomplete="address-level2"></label>
+      <label for="fName" class="wide">Имя или компания<input id="fName" autocomplete="organization"></label>
+    </div>
+  </form>
+  <div class="result">
+    <div aria-live="polite"><span id="caption">Нужно материала</span><b id="total"></b><dl id="lines"></dl><p id="detail"></p></div>
+    <button class="btn" type="submit" form="form">Отправить расчёт в WhatsApp</button>
+    <a class="mail" id="mail" href="mailto:misterpol.kz@gmail.com">Отправить на почту</a>
+  </div>
+</section>
+
+<section class="band faq" id="faq">
+  <h2>Частые вопросы</h2>
+  <div>
+    <details open><summary>Можно заказать только материал, без укладки?</summary><p>Напишите, какой материал и сколько нужно. Посчитаем поставку отдельно и подскажем, что понадобится для укладки.</p></details>
+    <details><summary>Что нужно для расчёта?</summary><p>Хватит типа объекта и площади, остальное сделает калькулятор. Если есть проект или ведомость полов, расчёт будет точнее.</p></details>
+    <details><summary>Какой пол подойдёт для больницы?</summary><p>Для палат и коридоров обычно берут гомогенный линолеум: швы сваривают, а край заводят на стену, чтобы легче мыть. Для кабинета МРТ и лаборатории смотрят токопроводящий. Окончательно решает проект.</p></details>
+    <details><summary>Как быть с пожарными требованиями?</summary><p>Нужный класс зависит от помещения и указан в проекте. Пришлите его, и мы подберём покрытие под этот класс вместе с сертификатом.</p></details>
+    <details><summary>Какая гарантия?</summary><p>На покрытия до 25 лет, точный срок зависит от коллекции. Товар в целой упаковке можно вернуть или обменять в течение 14 дней.</p></details>
+    <details><summary>Можно починить пол, не меняя весь?</summary><p>Да. У ковровой плитки, кварцвинила и фальшпола меняют отдельные элементы. Гомогенный линолеум можно освежить полировкой.</p></details>
+  </div>
+</section>
+
+<section class="band shop" id="shop">
+  <div>
+    <h2>Нужен пол домой?</h2>
+    <p>В нашем розничном магазине MisterPol есть ламинат, кварцвинил, линолеум и ковровая плитка для квартиры и дома.</p>
+  </div>
+  <p class="acts">
+    <a class="btn" href="doma.html">Выбрать пол домой</a>
+    <a class="btn dark" href="https://www.instagram.com/misterpol_astana/" target="_blank" rel="noopener">Смотреть в Instagram</a>
+  </p>
+</section>
+</main>
+
+<footer class="band" id="contacts">
+  <div>
+    <h2>Обсудим ваш объект</h2>
+    <address>Астана, ул. Керей, Жанибек хандар, 44/1</address>
+    <p class="acts">
+      <a class="btn" href="https://wa.me/77788889393" target="_blank" rel="noopener">Написать в WhatsApp</a>
+      <a class="btn line" href="https://2gis.kz/astana/firm/70000001091752840" target="_blank" rel="noopener">Маршрут в 2ГИС</a>
+    </p>
+  </div>
+  <img src="assets/logo.png" alt="KA&amp;RA Construction" loading="lazy">
+  <ul>
+    <li><a href="tel:+77788889393">+7 778 888 93 93</a></li>
+    <li><a href="mailto:misterpol.kz@gmail.com">misterpol.kz@gmail.com</a></li>
+    <li><a href="https://www.instagram.com/misterpol_astana/" target="_blank" rel="noopener">Instagram @misterpol_astana</a></li>
+  </ul>
+  <small>© <span id="year">2026</span> ТОО «Ka&amp;Ra Construction».</small>
+</footer>
+
+<div class="dock"><a href="tel:+77788889393">Позвонить</a><a href="#request">Рассчитать пол</a></div>
+<script src="floor.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
