@@ -43,12 +43,20 @@
   <fieldset><legend>Объект</legend><div class="opts" id="uses"></div></fieldset>
   <fieldset><legend>Пожарный класс</legend><div class="opts" id="km"></div></fieldset>
   <label for="area">Сколько нужно, м²<input id="area" inputmode="decimal" autocomplete="off" placeholder="500"></label>
+  <details class="more wide" id="more"><summary>Ещё фильтры</summary><div>
+    <label for="fBrand">Производитель<select id="fBrand"></select></label>
+    <label for="fTh">Толщина<select id="fTh"></select></label>
+    <label for="fTop">Защитный слой<select id="fTop"></select></label>
+    <label for="fCls">Класс применения<select id="fCls"></select></label>
+    <label for="fW">Ширина рулона<select id="fW"></select></label>
+  </div></details>
 </section>
 <section class="band grey">
-  <div class="bar"><p id="found" aria-live="polite"></p><div class="opts" id="viewMode"></div><button type="button" class="btn dark" id="save">Скачать для Excel</button></div>
+  <div class="bar"><p id="found" aria-live="polite"></p><button type="button" class="clear" id="clear" hidden>Сбросить фильтры</button><div class="opts" id="viewMode"></div><button type="button" class="btn dark" id="save">Скачать для Excel</button></div>
   <div class="goods" id="goods"></div>
   <div class="sheet" id="sheet" tabindex="0" role="region" aria-label="Таблица характеристик" hidden></div>
   <p class="terms">Данные из открытых технических описаний коллекций, проверены 23.12.2026. Вес рулона расчётный, без упаковки. К площади добавлено 5% на подрезку. Для проекта и тендера сверяйте цифры с паспортом и сертификатом партии.</p>
+  <p class="terms">Цвет и рисунок на образцах показаны для примера. Толщина на срезе у всех в одном масштабе, слои внутри нарисованы условно.</p>
 </section>
 <section class="band docs" id="docs">
   <div><h2>Документы для проекта и тендера</h2><p>Напишите коллекцию и объём. Подберём документы на вашу партию.</p><a class="btn" href="https://wa.me/77788889393" target="_blank" rel="noopener">Запросить документы</a></div>

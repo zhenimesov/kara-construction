@@ -16,8 +16,43 @@ function shade(hex, k) {
   const n = parseInt(hex.slice(1), 16);
   return 'rgb(' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join() + ')';
 }
+// Съёмка настоящих материалов (assets/floor, CC0): средний цвет приведён к серому, нужный цвет ложится через hard-light
+const SHOT = {}, dyed = new Map();
+const shots = Promise.all(['wood', 'chip', 'pile'].map(n => new Promise(ok => {
+  const i = new Image(); i.onerror = ok;
+  i.onload = () => {
+    try { const c = document.createElement('canvas').getContext('2d'); c.drawImage(i, 0, 0, 1, 1); c.getImageData(0, 0, 1, 1); SHOT[n] = i; } catch { /* сайт открыт файлом с диска: остаётся рисунок */ }
+    ok();
+  };
+  i.src = `assets/floor/${n}.jpg`;
+})));
+function dye(name, color) {
+  const key = name + color; let v = dyed.get(key);
+  if (!v) {
+    const i = SHOT[name]; v = document.createElement('canvas'); v.width = i.width; v.height = i.height;
+    const c = v.getContext('2d'); c.fillStyle = color; c.fillRect(0, 0, v.width, v.height);
+    c.globalCompositeOperation = 'hard-light'; c.drawImage(i, 0, 0);
+    if (dyed.size > 4) dyed.delete(dyed.keys().next().value);
+    dyed.set(key, v);
+  }
+  return v;
+}
+// Залить фактурой: size — сторона одного снимка на рисунке
+function cover(c, name, color, x, y, w, h, size) {
+  if (!SHOT[name]) { c.fillStyle = color; c.fillRect(x, y, w, h); return; }
+  const v = dye(name, color), p = c.createPattern(v, 'repeat'); p.setTransform(new DOMMatrix().scale(size / v.width));
+  c.fillStyle = p; c.fillRect(x, y, w, h);
+}
 // Доска вдоль оси X с волокнами. Контур задаёт вызывающий код через clip.
 function plank(c, len, w, color, r, gap = true) {
+  if (SHOT.wood) {
+    const sl = Math.min(1024, 128 * len / w), v = r(), flip = r() > .5;
+    c.save(); if (flip) { c.translate(len, w); c.rotate(Math.PI); }
+    c.drawImage(dye('wood', color), r() * (1024 - sl), Math.floor(r() * 8) * 120 + 1, sl, 118, 0, 0, len, w); c.restore();
+    c.fillStyle = v > .5 ? `rgba(255,240,220,${(v - .5) * .22})` : `rgba(30,15,5,${(.5 - v) * .34})`; c.fillRect(0, 0, len, w);
+    c.lineWidth = Math.max(.8, w / 60); c.strokeStyle = gap ? 'rgba(20,11,5,.62)' : 'rgba(30,18,8,.3)'; c.strokeRect(0, 0, len, w);
+    return;
+  }
   c.fillStyle = shade(color, .88 + r() * .24);
   c.fillRect(0, 0, len, w);
   c.lineWidth = Math.max(.7, w / 45);
@@ -79,9 +114,11 @@ function paint(canvas, lay, color, w, second, k = 1) { // k: масштаб кр
     for (let y = 0, j = 0; y < H; y += s, j++)
       for (let x = 0, i = 0; x < W; x += s, i++) {
         const v = lay === 'mix' && r() > .62 ? (r() > .5 ? '#ef9a26' : '#aab5be') : color;
-        c.fillStyle = shade(v, .9 + r() * .2); c.fillRect(x, y, s, s);
+        const lit = .93 + r() * .14;
+        if (SHOT.pile) { cover(c, 'pile', v, x, y, s, s, s * 1.5); c.fillStyle = lit > 1 ? `rgba(255,255,255,${lit - 1})` : `rgba(0,0,0,${(1 - lit) * 1.6})`; c.fillRect(x, y, s, s); }
+        else { c.fillStyle = shade(v, lit); c.fillRect(x, y, s, s); }
         for (let k = 0; k < 26; k++) {
-          c.fillStyle = r() > .5 ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.15)';
+          c.fillStyle = r() > .5 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.09)';
           const p = s * k / 26, a = r() * s * .5, l = s * (.3 + r() * .5), t = s / 40;
           (i + j) % 2 ? c.fillRect(x + a, y + p, Math.min(l, s - a), t) : c.fillRect(x + p, y + a, t, Math.min(l, s - a));
         }
@@ -91,8 +128,8 @@ function paint(canvas, lay, color, w, second, k = 1) { // k: масштаб кр
     const s = w * 2.8, ox = (W / 2 - s * 2.6) % s, open = [Math.floor((W / 2 - s * 2.6) / s) + 1, 1];
     for (let y = 0, j = 0; y < H; y += s, j++)
       for (let x = ox - s, i = 0; x < W; x += s, i++) {
-        c.fillStyle = shade(color, .95 + r() * .1); c.fillRect(x, y, s, s);
-        specks(c, x, y, s, s, r, 60);
+        cover(c, 'chip', shade(color, .95 + r() * .1), x, y, s, s, s * 1.4);
+        if (!SHOT.chip) specks(c, x, y, s, s, r, 60);
         if (i === open[0] && j === open[1]) {
           c.fillStyle = '#0a141d'; c.fillRect(x + 3, y + 3, s - 6, s - 6);
           [['#ef9a26', .3], ['#5a9cc9', .5], ['#6fe0a0', .7]].forEach(([v, k]) => { c.strokeStyle = v; c.lineWidth = s / 18; c.beginPath(); c.moveTo(x + 3, y + s * k); c.bezierCurveTo(x + s * .4, y + s * (k - .2), x + s * .6, y + s * (k + .2), x + s - 3, y + s * k); c.stroke(); });
@@ -100,14 +137,14 @@ function paint(canvas, lay, color, w, second, k = 1) { // k: масштаб кр
         c.strokeStyle = 'rgba(15,25,35,.6)'; c.lineWidth = Math.max(1.5, s / 45); c.strokeRect(x, y, s, s);
       }
   } else {
-    c.fillStyle = color; c.fillRect(0, 0, W, H);
+    const grain = w * 7; cover(c, 'chip', color, 0, 0, W, H, grain);
     if (lay === 'wave') {
-      c.fillStyle = second; c.beginPath(); c.moveTo(W / 2 - 60, 0);
+      if (SHOT.chip) { const p = c.createPattern(dye('chip', second), 'repeat'); p.setTransform(new DOMMatrix().scale(grain / 512)); c.fillStyle = p; } else c.fillStyle = second; c.beginPath(); c.moveTo(W / 2 - 60, 0);
       c.bezierCurveTo(W / 2 - 260, 90, W / 2 + 120, 150, W / 2 - 60, 250);
       c.bezierCurveTo(W / 2 - 200, 330, W / 2 - 60, 420, W / 2 - 80, H); c.lineTo(0, H); c.lineTo(0, 0); c.fill();
-      c.fillStyle = second; c.beginPath(); c.ellipse(W / 2 + 190, 215, 80, 50, 0, 0, 7); c.fill();
+      c.beginPath(); c.ellipse(W / 2 + 190, 215, 80, 50, 0, 0, 7); c.fill();
     }
-    specks(c, 0, 0, W, H, r, W * H / 110);
+    if (!SHOT.chip) specks(c, 0, 0, W, H, r, W * H / 110);
     if (lay === 'court') {
       const x = W / 2, q = Math.min(1, W / 900, H / 270), y = Math.max(Math.min(150, H * .42), 134 * q);
       c.strokeStyle = '#fff'; c.lineWidth = 9 * q;
@@ -138,11 +175,12 @@ function showRoom(s) {
   showRoom.last = s;
   if (showRoom.engine) showRoom.engine(s); else paint($('floor'), s.lay, s.color, 38, s.second);
 }
+shots.then(() => { if (SHOT.wood && showRoom.last) { showRoom.engine?.fresh?.(); showRoom(showRoom.last); } });
 addEventListener('load', () => setTimeout(() => {
   if (!document.querySelector('.room')) return;
   if (navigator.deviceMemory <= 2 || navigator.connection?.saveData) return; // слабый телефон или экономия трафика: остаётся картинка
   const add = (src, next) => { const t = document.createElement('script'); t.src = src; t.onload = next; document.head.append(t); };
-  add('assets/three.min.js', () => { add('room3d.js'); if ($('hall')) add('hall3d.js', () => startHall3d()); });
+  add('assets/three.min.js', () => { add('room3d.js'); if ($('hall')) shots.then(() => add('hall3d.js', () => startHall3d())); });
 }, 50));
 
 /* ---------- Ссылка на выбранный пол ---------- */

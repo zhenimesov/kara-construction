@@ -26,9 +26,10 @@ const GOODS = [
   { c: 'carpet', brand: 'DESSO', name: 'Futurity', cls: '23/33', km: null, th: 7.5, kg: 4.15, pack: [5, 20], base: 'EcoBase', from: null, use: ['office'], lay: 'Плавающая', more: [['Ворс', 'Петлевой, полиамид PA6 Econyl'], ['Снижение ударного шума', '26 дБ']], skin: ['mix', '#4b5157'] },
 ];
 const pick = { c: 'all', use: 'all', km: false, area: '', view: 'cards', width: {} };
+const NONE = { c: 'all', use: 'all', km: false, brand: '', th: '', top: '', cls: '', w: '' }; Object.assign(pick, NONE);
 const has = v => v !== null && v !== undefined, isRoll = g => ['hetero', 'homo', 'sport'].includes(g.c);
 const mm = v => t('{0} мм', fmt(v, 2)), kilo = v => t('{0} кг', fmt(v, 1)), kindName = g => t(g.note ?? { hetero: 'Гетерогенный линолеум', homo: 'Гомогенный линолеум', sport: 'Спортивный линолеум', lvt: 'Клеевая LVT', carpet: 'Ковровая плитка' }[g.c]);
-const widthOf = g => pick.width[g.name] ?? (g.w?.includes(2) ? 2 : g.w?.[0]);
+const widthOf = g => pick.width[g.name] ?? (g.w?.includes(+pick.w) ? +pick.w : g.w?.includes(2) ? 2 : g.w?.[0]);
 // Вес м², погонного метра и рулона держим отдельно
 function specs(g) {
   const w = widthOf(g), rows = [['Класс применения', g.cls], ['Пожарный класс', has(g.km) ? t(g.km) : null], ['Общая толщина', has(g.th) ? mm(g.th) : null]];
@@ -48,8 +49,64 @@ function need(g) { // сколько рулонов или упаковок на
   const n = up(a * 1.05 / one); return t(isRoll(g) ? 'На {0} м²: {1} рул., {2} кг' : 'На {0} м²: {1} уп., {2} кг', fmt(a), fmt(n), fmt(Math.round(n * one * g.kg), 0));
 }
 const ask = g => `https://wa.me/${PHONE}?text=${encodeURIComponent(inRussian(() => `Здравствуйте! Пришлите, пожалуйста, цену и документы: ${g.brand} ${g.name}.${isRoll(g) && g.w ? ` Ширина ${fmt(widthOf(g))} м.` : ''}${area() ? ` Нужно ${fmt(area())} м².` : ''}`))}`;
-const chosen = () => GOODS.filter(g => (pick.c === 'all' || g.c === pick.c) && (pick.use === 'all' || g.use.includes(pick.use)) && (!pick.km || g.km === 'КМ2'));
+const between = (v, s) => { const [a, b] = s.split('-').map(Number); return has(v) && v >= a && v <= b; };
+const fits = (g, f) => (f.c === 'all' || g.c === f.c) && (f.use === 'all' || g.use.includes(f.use)) && (!f.km || g.km === 'КМ2') && (!f.brand || g.brand === f.brand)
+  && (!f.th || between(g.th, f.th)) && (!f.top || g.top >= +f.top) && (!f.cls || !!g.cls?.split('/').includes(f.cls)) && (!f.w || !!g.w?.includes(+f.w));
+const chosen = () => GOODS.filter(g => fits(g, pick));
+const uniq = a => [...new Set(a)];
+const SELECTS = {
+  fBrand: ['brand', uniq(GOODS.map(g => g.brand)).map(b => [b, () => b])],
+  fTh: ['th', [['0-2.4', '2–2,4'], ['3-4.3', '3–4,3'], ['5.5-7.5', '5,5–7,5']].map(([v, s]) => [v, () => t('{0} мм', LANG === 'en' ? s.replaceAll(',', '.') : s)])],
+  fTop: ['top', [.4, .6, .7, 1].map(v => [String(v), () => t('от {0} мм', fmt(v))])],
+  fCls: ['cls', uniq(GOODS.flatMap(g => g.cls?.split('/') ?? [])).sort().map(v => [v, () => v])],
+  fW: ['w', uniq(GOODS.flatMap(g => g.w ?? [])).sort((a, b) => a - b).map(v => [String(v), () => t('{0} м', fmt(v))])],
+};
+// В скобках видно, сколько коллекций останется; пустые варианты выбрать нельзя
+function drawSelects() {
+  for (const [id, [k, items]] of Object.entries(SELECTS)) {
+    const s = $(id);
+    s.replaceChildren(new Option(t('Любой вариант'), ''), ...items.map(([v, name]) => { const n = GOODS.filter(g => fits(g, { ...pick, [k]: v })).length, o = new Option(`${name()} (${n})`, v); o.disabled = !n && pick[k] !== v; return o; }));
+    s.value = pick[k]; s.classList.toggle('on', !!pick[k]);
+  }
+  $('clear').hidden = Object.keys(NONE).every(k => pick[k] === NONE[k]);
+}
+// Образец: пол в перспективе и торец. Толщина у всех в одном масштабе, 1 мм = 13 точек
+function sample(canvas, g) {
+  const W = canvas.width, H = canvas.height, c = canvas.getContext('2d'), mmPx = 13, th = has(g.th) ? g.th * mmPx : 0, edge = H - 44 - th, back = 0;
+  const [lay, color] = g.skin, flat = document.createElement('canvas'); flat.width = 1500; flat.height = lay === 'court' ? 480 : 900; paint(flat, lay, color, lay === 'court' ? 40 : lay === 'tile' || lay === 'mix' ? 118 : 92);
+  const grey = c.createLinearGradient(0, edge, 0, H); grey.addColorStop(0, '#c9ced1'); grey.addColorStop(1, '#e6e9ea'); c.fillStyle = grey; c.fillRect(0, 0, W, H);
+  // верх: каждая строка сжимается к дальнему краю
+  const far = .56, z = y => 1 / (far + (1 - far) * y), z0 = z(0), z1 = z(1), inset = 0;
+  for (let y = back; y < edge; y++) {
+    const q = (y - back) / (edge - back), v = (z0 - z(q)) / (z0 - z1), sc = 1 / z(q), half = W / 2 - inset, sw = Math.min(1500, 2 * half / sc * .82);
+    c.drawImage(flat, 750 - sw / 2, v * (flat.height - 2), sw, 1, inset, y, W - 2 * inset, 1.6);
+  }
+  const light = c.createLinearGradient(0, 0, W, edge); light.addColorStop(0, 'rgba(255,255,255,.3)'); light.addColorStop(.45, 'rgba(255,255,255,0)'); light.addColorStop(1, 'rgba(10,20,30,.2)'); c.fillStyle = light; c.fillRect(inset, 0, W - 2 * inset, edge);
+  if (!th) { c.fillStyle = 'rgba(10,20,30,.35)'; c.fillRect(inset, edge, W - 2 * inset, 3); return; }
+  // тень под образцом
+  c.save(); c.shadowColor = 'rgba(10,20,30,.5)'; c.shadowBlur = 22; c.shadowOffsetY = 12; c.fillStyle = '#555'; c.fillRect(inset, edge, W - 2 * inset, th); c.restore();
+  const band = (y, h, name, col, size) => { c.save(); c.translate(inset, y); cover(c, name, col, 0, 0, W - 2 * inset, h, size); c.restore(); };
+  if (g.c === 'carpet') { // ворс и подложка: деление условное, завод даёт только общую толщину
+    const pile = th * .55, r = random(9); band(edge + pile, th - pile, 'chip', '#3a3f43', 160); band(edge, pile, 'pile', shade(color, .8), 200);
+    for (let x = inset; x < W - inset; x += 7) { c.fillStyle = shade(color, .55 + r() * .75); c.beginPath(); c.ellipse(x + 3.5, edge + 3, 4.4, 6 + r() * 3, 0, 0, 7); c.fill(); c.fillStyle = `rgba(0,0,0,${.12 + r() * .2})`; c.fillRect(x, edge + 5, 1.6, pile - 5); }
+  } else if (g.top === g.th) band(edge, th, 'chip', shade(color, .9), 300);
+  else {
+    const top = Math.max(4, (g.top ?? 0) * mmPx), foam = /спен|пена/.test(g.base ?? '');
+    band(edge, th, 'chip', g.c === 'lvt' ? '#6b6f72' : foam ? '#d8d5cc' : '#aeb1ae', foam ? 420 : 200);
+    c.fillStyle = shade(color, .8); c.fillRect(inset, edge + top, W - 2 * inset, 3);
+    const film = c.createLinearGradient(0, edge, 0, edge + top); film.addColorStop(0, '#f7fafb'); film.addColorStop(1, '#bccbd3'); c.fillStyle = film; c.fillRect(inset, edge, W - 2 * inset, top);
+  }
+  const deep = c.createLinearGradient(0, edge, 0, edge + th); deep.addColorStop(0, 'rgba(0,0,0,0)'); deep.addColorStop(1, 'rgba(0,0,0,.28)'); c.fillStyle = deep; c.fillRect(inset, edge, W - 2 * inset, th);
+  c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(inset, edge - 1, W - 2 * inset, 2);
+}
+const samples = new Map(); // готовые образцы, чтобы не рисовать заново при каждом фильтре
+function sampleOf(g) {
+  let c = samples.get(g);
+  if (!c) { c = document.createElement('canvas'); c.width = 1200; c.height = 430; c.setAttribute('aria-hidden', 'true'); sample(c, g); samples.set(g, c); }
+  return c;
+}
 function show() {
+  drawSelects();
   const list = chosen(), chips = (id, items, now, set) => buttons($(id), items, now, v => { set(v); show(); });
   chips('kinds', [['all', t('Все')], ...Object.entries(KINDS).map(([k, v]) => [k, t(v)])], pick.c, v => { pick.c = v; });
   chips('uses', [['all', t('Любой')], ...Object.entries(USES).map(([k, v]) => [k, t(v)])], pick.use, v => { pick.use = v; });
@@ -62,13 +119,13 @@ function show() {
       const a = document.createElement('article'), id = GOODS.indexOf(g);
       const top = [[has(g.km) && t(g.km), 'Пожарный класс'], [g.cls, 'Класс применения'], [has(g.th) && mm(g.th), 'Толщина'], [has(g.kg) && t('{0} кг', fmt(g.kg, 2)), 'Вес 1 м²']];
       const size = isRoll(g) ? g.w && t('{0} м', fmt(g.w[0])) : g.pack && t('{0} м², {1} шт.', ...g.pack);
-      a.innerHTML = `<canvas width="900" height="150" aria-hidden="true"></canvas><div class="name"><h3>${g.brand} ${g.name}</h3><p>${kindName(g)}</p></div>
+      a.innerHTML = `<div class="shot">${has(g.th) ? `<p>${t('Толщина')} <b>${mm(g.th)}</b>${has(g.top) && g.top !== g.th ? `<br>${t('Защитный слой')} <b>${mm(g.top)}</b>` : ''}</p>` : ''}</div><div class="name"><h3>${g.brand} ${g.name}</h3><p>${kindName(g)}</p></div>
         <ul class="key">${top.map(([v, k]) => `<li><b${v ? '' : ' class="tbc"'}>${v || t('уточняем')}</b>${t(k)}</li>`).join('')}</ul>
         ${g.w?.length > 1 ? `<label for="w${id}">${t('Ширина рулона')}<select id="w${id}">${g.w.map(x => `<option value="${x}"${x === widthOf(g) ? ' selected' : ''}>${t('{0} м', fmt(x))}</option>`).join('')}</select></label>` : `<div class="size">${t(isRoll(g) ? 'Ширина рулона' : 'В упаковке')}<span>${size || t('уточняем')}</span></div>`}
         <p class="need"${area() ? '' : ' hidden'}>${need(g)}</p>
         <details><summary>${t('Все характеристики')}</summary><dl>${specs(g).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></details>
         <a class="btn" href="${ask(g)}" target="_blank" rel="noopener">${t('Запросить цену и паспорт')}</a>`;
-      paint(a.querySelector('canvas'), g.skin[0], g.skin[1], 30, null, g.skin[0] === 'court' ? .8 : 1);
+      a.querySelector('.shot').prepend(sampleOf(g));
       const d = a.querySelector('details'); d.open = !!show.open?.has(g.name); d.ontoggle = () => {
         (show.open ??= new Set())[d.open ? 'add' : 'delete'](g.name);
         // Соседняя карточка в ряду раскрывается вместе: ряд остаётся ровным, коллекции удобно сравнить
@@ -93,8 +150,11 @@ function saveTable() {
   const a = document.createElement('a'); a.download = 'KARA-katalog.csv'; a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 $('area').addEventListener('input', e => { pick.area = e.target.value; e.target.setAttribute('aria-invalid', !!pick.area.trim() && !area()); show(); });
+for (const [id, [k]] of Object.entries(SELECTS)) $(id).onchange = e => { pick[k] = e.target.value; if (k === 'w') pick.width = {}; show(); };
+$('clear').onclick = () => { Object.assign(pick, NONE); show(); $('found').tabIndex = -1; $('found').focus({ preventScroll: true }); };
+$('more').open = innerWidth > 800;
 $('save').onclick = saveTable;
 document.querySelectorAll('.menu a').forEach(a => a.addEventListener('click', () => a.closest('details').open = false));
 $('year').textContent = new Date().getFullYear();
 { const k = location.hash.slice(1); if (Object.hasOwn(KINDS, k)) pick.c = k; }
-show();
+show(); shots.then(() => { if (SHOT.wood) { samples.clear(); show(); } });

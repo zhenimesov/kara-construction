@@ -216,7 +216,7 @@ $('form').addEventListener('submit', e => {
 for (const [id, k] of Object.entries(COVERS)) {
   const a = document.createElement('article');
   a.innerHTML = `<canvas width="560" height="420" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p>${ROLLS[id] ? `<small>${t('Класс КМ2, рулон 2 × {0} м', ROLLS[id].m)}</small>` : ''}<button type="button">${t('Примерить')}</button>`;
-  paint(a.querySelector('canvas'), k.demo[0], k.tones[k.demo[1]][1], 48);
+  shots.then(() => paint(a.querySelector('canvas'), k.demo[0], k.tones[k.demo[1]][1], 48));
   a.querySelector('button').onclick = () => { state.object = k.object; setCover(id, ...k.demo); $('top').scrollIntoView(); };
   $('cards').append(a);
 }

@@ -85,6 +85,7 @@ function hallEngine(holder, onPick) {
     c.setTransform(k, 0, 0, k, TW / 2, h / 2);
     const wood = c.createPattern(boards, 'repeat'); wood.setTransform(new DOMMatrix().scale(.01));
     p.parts.forEach(x => { const [n, color] = HALL_COLORS[colorOf(x.id)]; c.fillStyle = n === 'Под дерево' ? wood : color; c.fill(new Path2D(x.d)); });
+    if (SHOT.chip) { c.save(); const g = c.createPattern(SHOT.chip, 'repeat'); g.setTransform(new DOMMatrix().scale(1.6 / 512)); c.globalCompositeOperation = 'hard-light'; c.globalAlpha = .6; c.fillStyle = g; c.fillRect(-p.L / 2, -p.W / 2, p.L, p.W); c.restore(); }
     c.lineWidth = Math.max(.09, p.L / 330); c.lineJoin = 'miter'; p.lines.forEach(x => { c.strokeStyle = HALL_COLORS[colorOf(x.id)][1]; c.stroke(new Path2D(x.d)); });
     if (hall.mark) { const m = [...p.parts, ...p.lines].find(x => x.id === hall.part); c.strokeStyle = '#ffb648'; c.lineWidth *= 1.6; c.setLineDash([.55, .35]); if (m) c.stroke(new Path2D(m.d)); c.setLineDash([]); }
     floorTex?.dispose(); floorTex = new T.Texture(sheet); floorTex.colorSpace = T.SRGBColorSpace; floorTex.anisotropy = gl.capabilities.getMaxAnisotropy();

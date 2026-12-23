@@ -218,6 +218,7 @@
   holder.append(el, hint);
   size(); set(showRoom.last);
   new ResizeObserver(size).observe(holder);
+  set.fresh = () => { if (spreading) finish(); key = ''; }; // перерисовать пол, когда загрузилась съёмка материалов
   showRoom.engine = set;
   holder.classList.add('live');
   requestAnimationFrame(frame);
