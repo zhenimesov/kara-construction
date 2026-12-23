@@ -1,0 +1,1 @@
+Комнаты в assets/live просчитаны в Blender из моделей и фактур Poly Haven (polyhaven.com), лицензия CC0.
