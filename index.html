@@ -34,11 +34,11 @@
   <header>
     <a class="logo" href="#top"><img src="assets/logo-header.png" width="661" height="240" alt="KA&amp;RA Construction"></a>
     <nav aria-label="Разделы">
-      <a href="#objects">Объекты</a><a href="#covers">Покрытия</a><a href="#request">Калькулятор</a><a href="#work">Как работаем</a><a href="#contacts">Контакты</a>
+      <a href="#objects">Объекты</a><a href="#covers">Покрытия</a><a href="#hall">Спортзал</a><a href="#request">Калькулятор</a><a href="#work">Как работаем</a><a href="#contacts">Контакты</a>
     </nav>
     <a class="tel" href="tel:+77788889393">+7 778 888 93 93</a>
     <details class="menu"><summary>Меню</summary><div>
-      <a href="#objects">Объекты</a><a href="#covers">Покрытия</a><a href="#work">Как работаем</a><a href="#request">Калькулятор</a><a href="#faq">Вопросы</a><a href="#contacts">Контакты</a>
+      <a href="#objects">Объекты</a><a href="#covers">Покрытия</a><a href="#work">Как работаем</a><a href="#hall">Спортзал с разметкой</a><a href="#request">Калькулятор</a><a href="#faq">Вопросы</a><a href="#contacts">Контакты</a>
     </div></details>
   </header>
   <div class="pitch">
@@ -59,7 +59,7 @@
   <fieldset><legend>Покрытие</legend><div id="cover"></div></fieldset>
   <fieldset><legend>Цвет</legend><div id="tone"></div></fieldset>
   <fieldset id="layBox"><legend>Рисунок</legend><div id="lay"></div></fieldset>
-  <div class="why"><p id="why" aria-live="polite"></p><span><button type="button" class="share" id="share">Поделиться этим полом</button><a class="btn" href="#request">Рассчитать этот пол</a></span></div>
+  <div class="why"><p id="why" aria-live="polite"></p><span><button type="button" class="share" id="share">Поделиться этим полом</button><a class="btn" id="toCalc" href="#request">Рассчитать этот пол</a></span></div>
 </section>
 
 <main id="main">
@@ -111,6 +111,31 @@
     <li><b>Juteks</b>линолеум</li>
     <li><b>Quick-Step</b>виниловые полы</li>
   </ul>
+</section>
+
+<section class="band hall" id="hall">
+  <div class="top">
+    <h2>Спортзал с разметкой</h2>
+    <p>Впишите размеры зала. Линии встанут по правилам игры, а цвет можно менять нажатием на пол.</p>
+  </div>
+  <div class="setup">
+    <div class="two"><label for="hallL">Длина, м<input id="hallL" inputmode="decimal" autocomplete="off"></label><label for="hallW">Ширина, м<input id="hallW" inputmode="decimal" autocomplete="off"></label></div>
+    <div class="opts" id="hallPresets"><button type="button" data-size="24x12">24 × 12</button><button type="button" data-size="30x18">30 × 18</button><button type="button" data-size="42x24">42 × 24</button></div>
+    <fieldset><legend>Какие игры</legend><div class="opts" id="hallSports"></div></fieldset>
+    <p id="hallError" role="alert" hidden>Впишите размеры от 6 до 100 метров.</p>
+  </div>
+  <div id="planBox"><svg id="plan" role="img" aria-label="План зала с разметкой"></svg><ul id="fits"></ul></div>
+  <div class="paint" id="paintBox">
+    <fieldset><legend id="paintName" aria-live="polite"></legend><div class="opts" id="paints"></div></fieldset>
+    <fieldset><legend>Что красим</legend><div class="opts" id="parts"></div></fieldset>
+  </div>
+  <div class="result" id="hallOut">
+    <div><span>Нужно спортивного линолеума</span><b id="hallTotal" aria-live="polite"></b></div>
+    <dl id="hallLines"></dl>
+    <dl id="hallAreas"></dl>
+    <div class="acts"><button type="button" class="btn" id="hallSend">Отправить зал в WhatsApp</button><button type="button" class="btn line" id="hallSave">Скачать план</button></div>
+    <p>Рулон шириной 2 м и 3% на подрезку. Двери и выступы не учтены, точное количество посчитает инженер. Цвета на экране примерные.</p>
+  </div>
 </section>
 
 <section class="band request" id="request">
@@ -187,5 +212,6 @@
 <script src="i18n.js"></script>
 <script src="floor.js"></script>
 <script src="main.js"></script>
+<script src="hall.js"></script>
 </body>
 </html>

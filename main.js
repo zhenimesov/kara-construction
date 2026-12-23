@@ -80,6 +80,8 @@ function render() {
   buttons($('lay'), k.lays.map(id => [id, LAYS[id]]), state.lay, v => { state.lay = v; render(); });
   $('scene').innerHTML = SCENES[state.object];
   $('why').textContent = k.why;
+  const sport = state.object === 'sport'; // для спортзала свой расчёт, с разметкой
+  $('toCalc').textContent = t(sport ? 'Рассчитать зал с разметкой' : 'Рассчитать этот пол'); $('toCalc').href = sport ? '#hall' : '#request';
   showRoom({ object: state.object, lay: state.lay, color: k.tones[state.tone][1], second: k.tones[(state.tone + 1) % k.tones.length][1] });
   $('fObject').value = state.object; $('fCover').value = state.cover;
   calculate();

@@ -2,6 +2,19 @@
 /* Три языка. Ключ: русский текст со страницы, значение: [казахский, английский].
    Чтобы поправить перевод, меняйте строку здесь. */
 const DICT = {
+  // Спортзал. Новые слова добавлены в начало, чтобы обратный перевод заявок не менялся
+  'Спортзал с разметкой': ['Белгіленген спорт залы', 'Sports hall with court lines'], 'Впишите размеры зала. Линии встанут по правилам игры, а цвет можно менять нажатием на пол.': ['Залдың өлшемін жазыңыз. Сызықтар ойын ережесіне сай түседі, ал түсін еденді басып ауыстыруға болады.', 'Enter the hall size. The lines follow the rules of the game, and you change colours by tapping the floor.'],
+  'Какие игры': ['Қандай ойындар', 'Games'], 'Впишите размеры от 6 до 100 метров.': ['6-дан 100 метрге дейінгі өлшемді жазыңыз.', 'Enter sizes from 6 to 100 metres.'], 'План зала с разметкой': ['Белгіленген зал жоспары', 'Hall plan with court lines'], 'Что красим': ['Нені бояймыз', 'What to colour'],
+  'Нужно спортивного линолеума': ['Керек спорттық линолеум', 'Sports vinyl needed'], 'Отправить зал в WhatsApp': ['Залды WhatsApp-қа жіберу', 'Send this hall to WhatsApp'], 'Скачать план': ['Жоспарды жүктеп алу', 'Download the plan'], 'Рассчитать зал с разметкой': ['Белгіленген залды есептеу', 'Calculate a hall with lines'],
+  'Рулон шириной 2 м и 3% на подрезку. Двери и выступы не учтены, точное количество посчитает инженер. Цвета на экране примерные.': ['Рулон ені 2 м, кесуге 3% қосылған. Есіктер мен шығыңқы жерлер ескерілмеген, нақты мөлшерін инженер есептейді. Экрандағы түстер шамамен берілген.', 'Rolls are 2 m wide plus 3% for trimming. Doors and recesses are not included, an engineer will give the exact amount. On-screen colours are approximate.'],
+  'Баскетбол': ['Баскетбол', 'Basketball'], 'Мини-футбол': ['Шағын футбол', 'Futsal'], 'Волейбол': ['Волейбол', 'Volleyball'], 'Бадминтон': ['Бадминтон', 'Badminton'],
+  'Линии баскетбола': ['Баскетбол сызықтары', 'Basketball lines'], 'Линии мини-футбола': ['Шағын футбол сызықтары', 'Futsal lines'], 'Линии волейбола': ['Волейбол сызықтары', 'Volleyball lines'], 'Линии бадминтона': ['Бадминтон сызықтары', 'Badminton lines'],
+  'Пол вокруг площадки': ['Алаңның айналасы', 'Floor around the court'], 'Весь пол': ['Бүкіл еден', 'Whole floor'], 'Площадка': ['Алаң', 'Court'], 'Зоны под кольцом': ['Себет астындағы аймақтар', 'Areas under the baskets'], 'Штрафные площади': ['Айып алаңдары', 'Penalty areas'], 'Передняя зона у сетки': ['Тор алдындағы аймақ', 'Front zone at the net'], 'Центральный круг': ['Орталық шеңбер', 'Centre circle'],
+  'Оранжевый': ['Қызғылт сары', 'Orange'], 'Красный': ['Қызыл', 'Red'], 'Жёлтый': ['Сары', 'Yellow'], 'Белый': ['Ақ', 'White'], 'Чёрный': ['Қара', 'Black'],
+  'До стен {0} м по длине и {1} м по ширине.': ['Қабырғаға дейін ұзындығынан {0} м, енінен {1} м.', 'To the walls: {0} m at the ends and {1} m at the sides.'], 'Полный размер {0} × {1} м.': ['Толық өлшемі {0} × {1} м.', 'Full size, {0} × {1} m.'],
+  'Полный размер {0} × {1} м, но для матчей по правилам нужно ещё {2} м свободного пола со всех сторон.': ['Толық өлшемі {0} × {1} м, бірақ ереже бойынша матч өткізу үшін жан-жағынан {2} м бос орын керек.', 'Full size, {0} × {1} m, but official matches need {2} m of free floor on every side.'],
+  'Площадка {0} × {1} м, правила это разрешают.': ['Алаң {0} × {1} м, ережеде рұқсат етілген.', 'Court of {0} × {1} m, allowed by the rules.'], 'Полная {0} × {1} м не помещается, нарисовали уменьшенную {2} × {3} м.': ['Толық {0} × {1} м алаң сыймайды, кішірейтілген {2} × {3} м алаң сызылды.', 'The full {0} × {1} m court does not fit, so we drew a reduced one of {2} × {3} m.'], 'В этот зал не помещается.': ['Бұл залға сыймайды.', 'Does not fit in this hall.'],
+  'Площадь зала': ['Зал ауданы', 'Hall area'], 'Линии разметки': ['Белгілеу сызықтары', 'Court lines'], '{0} м': ['{0} м', '{0} m'],
   // Шапка и общее
   'К содержанию': ['Мазмұнға өту', 'Skip to content'], 'Для бизнеса': ['Бизнеске', 'For business'], 'Для дома': ['Үйге', 'For home'], 'Язык': ['Тіл', 'Language'],
   'Разделы': ['Бөлімдер', 'Sections'], 'Меню': ['Мәзір', 'Menu'], 'Объекты': ['Нысандар', 'Projects'], 'Покрытия': ['Жабындар', 'Flooring'], 'Калькулятор': ['Калькулятор', 'Calculator'], 'Как работаем': ['Қалай жұмыс істейміз', 'How we work'], 'Вопросы': ['Сұрақтар', 'FAQ'], 'Контакты': ['Байланыс', 'Contacts'],
@@ -70,7 +83,7 @@ const LANG = (() => {
   try { localStorage.setItem('lang', ok); } catch {}
   return ok;
 })();
-const LOCALE = { ru: 'ru-RU', kk: 'kk-KZ', en: 'en-US' }[LANG];
+const LOCALE = { ru: 'ru-RU', kk: 'ru-RU', en: 'en-US' }[LANG]; // числа по-казахски пишутся как по-русски: 1 039,5
 const untranslated = new Set();
 // Заявка магазину всегда на русском, на каком бы языке ни был сайт
 function inRussian(make) { inRussian.on = true; try { return make(); } finally { inRussian.on = false; } }
@@ -104,4 +117,4 @@ document.getElementById('lang').setAttribute('role', 'group');
 document.getElementById('lang').setAttribute('aria-label', t('Язык'));
 document.getElementById('lang').innerHTML = Object.entries(LANGS).map(([id, n]) => `<a href="?lang=${id}" lang="${id}"${id === LANG ? ' aria-current="true"' : ''}>${n}</a>`).join('');
 // При смене языка выбранный пол сохраняется
-document.getElementById('lang').addEventListener('click', e => { const a = e.target.closest('a'); if (a && typeof floorCode === 'function') a.href = `?lang=${a.lang}#pol=${floorCode()}`; });
+document.getElementById('lang').addEventListener('click', e => { const a = e.target.closest('a'); if (a && typeof hall === 'object' && hall.touched && hallSize()) a.href = `?lang=${a.lang}#zal=${hallCode()}`; else if (a && typeof floorCode === 'function') a.href = `?lang=${a.lang}#pol=${floorCode()}`; });
