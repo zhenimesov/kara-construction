@@ -219,6 +219,32 @@ addEventListener('load', () => setTimeout(() => {
   load3d();
 }, 50));
 
+/* ---------- Клей: цифры завода Goldbastik. kg: расход на м², pack: какие есть вёдра, count: обычное ведро ---------- */
+const GLUE = {
+  bf55: { name: 'Goldbastik BF 55', kg: [.28, .35], pack: [7, 14, 21], count: 14 },
+  bf53: { name: 'Goldbastik BF 53', kg: [.1, .2], pack: [1.2, 12], count: 12 },
+  bf60: { name: 'Goldbastik BF 60', kg: [.25, .45], pack: [6.5, 13, 19.5], count: 13 },
+  bf59: { name: 'Goldbastik BF 59', kg: [.25, .45], pack: [12], count: 12 },
+  knp: { name: 'NaPol Напольный профи', kg: [.3, .5], pack: [15], count: 15 },
+  bm83: { name: 'Goldbastik BM 83', kg: [.8, 1.2] },
+  bp85: { name: 'Goldbastik BP 85', kg: [.45, .95], pack: [4.76, 9.35], count: 9.35 },
+  kit: { name: 'NaPol КИТ', pack: [12.1] },
+};
+// Какой клей советуем к покрытию из калькулятора. Другая марка? Поменяйте здесь
+const GLUE_OF = { homo: 'bf55', hetero: 'bf55', sport: 'bf55', cond: 'bf59', vinyl: 'bf60', carpet: 'bf53' };
+const GLUE_NOTE = { bf55: 'BF 55 подходит для впитывающего основания, для невпитывающего возьмите BF 60.', bf59: 'BF 59 кладут на токопроводящий грунт или медную ленту.', bf53: 'Ковровую плитку на BF 53 можно снять и заменить.' };
+const span = (a, b) => a === b ? `${a}` : `${a}–${b}`;
+const glueKg = (g, area) => span(...g.kg.map(k => fmt(up(area * k), 0)));
+function glueCans(g, area) { // хватает одного маленького ведра: берём его, иначе считаем обычными
+  const size = g.pack.find(p => p >= area * g.kg[1] - 1e-9) ?? g.count;
+  return { size: fmt(size, 2), n: span(...g.kg.map(k => fmt(up(area * k / size), 0))) };
+}
+function glueLines(cover, area) {
+  const id = GLUE_OF[cover], g = GLUE[id]; if (!g) return { lines: [], note: '' };
+  const c = glueCans(g, area);
+  return { lines: [['Клей', t('{0} кг', glueKg(g, area))], ['Марка клея', g.name], ['Вёдра с клеем', t('{0} по {1} кг', c.n, c.size)]], note: GLUE_NOTE[id] ? t(GLUE_NOTE[id]) : '' };
+}
+
 /* ---------- Ссылка на выбранный пол ---------- */
 async function shareFloor(code, button) {
   const url = withLook(location.href.split('#')[0]) + '#pol=' + code, label = button.dataset.label ??= button.textContent;

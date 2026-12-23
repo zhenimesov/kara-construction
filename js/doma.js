@@ -68,4 +68,5 @@ $('year').textContent = new Date().getFullYear();
 }
 const floorCode = () => [state.cover, state.tone, state.lay].join('.');
 $('share').onclick = e => shareFloor(floorCode(), e.currentTarget);
+if (kept) { Object.assign(state, kept.state); keptFields(); }
 render();

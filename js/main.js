@@ -89,8 +89,8 @@ function render() {
 
 /* ---------- Калькулятор ----------
    Линолеум считается полосами из рулона шириной 2 м, фальшпол целыми плитами 60×60 см,
-   плитка и кварцвинил по площади с запасом. Клей: 250–400 г/м² по техкартам клеёв для ПВХ. */
-const ROLL = 2, PANEL = .6, GLUE = [.25, .4];
+   плитка и кварцвинил по площади с запасом. Марка и расход клея: GLUE в floor.js. */
+const ROLL = 2, PANEL = .6;
 const ROLLED = ['homo', 'hetero', 'sport', 'cond'];
 /* Рулоны шириной 2 м: длина и вес м² из паспортов этих марок, у всех класс КМ2.
    Возите другую марку? Поменяйте числа и название здесь. */
@@ -149,7 +149,7 @@ function estimate() {
     note = t('Запас на подрезку {0}%.', spare) + ' ' + note;
   }
   if (ROLLED.includes(id)) { const r = rolls(id, total, pieces); r.lines.forEach(([n, v]) => add(t(n), v)); note = r.note + ' ' + note; }
-  if (ROLLED.includes(id) || id === 'vinyl') add(t('Клей'), t('{0}–{1} кг', fmt(up(area * GLUE[0]), 0), fmt(up(area * GLUE[1]), 0)));
+  const stick = glueLines(id, area); stick.lines.forEach(([n, v]) => add(t(n), v)); if (stick.note) note = stick.note + ' ' + note;
   if (id === 'vinyl') note = t('Клей нужен для LVT, замковый SPC кладут без него.') + ' ' + note;
   if (byRooms) add(t('Плинтус'), t('до {0} м', fmt(up(rooms.reduce((s, r) => s + 2 * (r.l + r.w), 0)))));
   if (PRICES[id] > 0) add(t('Материал примерно'), `${fmt(total * PRICES[id], 0)} ₸`);
@@ -162,6 +162,7 @@ function calculate() {
   $('caption').textContent = e ? e.caption : t('Проверьте размеры');
   $('total').textContent = e ? t('{0} м²', fmt(e.total)) : t('– м²');
   $('lines').innerHTML = e ? e.lines.map(([n, v]) => `<div><dt>${n}</dt><dd>${v}</dd></div>`).join('') : '';
+  $('aboutGlue').hidden = !e || !GLUE_OF[$('fCover').value];
   $('detail').textContent = e ? e.note : t('Проверьте размеры: числа от 0,1 до 1000, например 4,5.');
   const text = inRussian(() => message(estimate()));
   $('mail').href = `mailto:${MAIL}?subject=${encodeURIComponent(inRussian(() => t('Заявка на расчёт: {0}', toRu(objectName(), 'Офис'))))}&body=${encodeURIComponent(text.replaceAll('*', '') + '\nТелефон: ')}`;
@@ -292,6 +293,8 @@ showLayers('hetero');
 }
 const floorCode = () => [state.object, state.cover, state.tone, state.lay].join('.');
 $('share').onclick = e => shareFloor(floorCode(), e.currentTarget);
+if (kept) Object.assign(state, kept.state);
 render();
+if (kept) { calc.rooms = kept.rooms.map(r => ({ ...r, name: relang(r.name) })); keptFields(); }
 drawRooms();
-setMode('rooms');
+setMode(kept?.mode ?? 'rooms');

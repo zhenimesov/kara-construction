@@ -159,31 +159,30 @@ $('more').open = innerWidth > 800;
 $('save').onclick = saveTable;
 $('year').textContent = new Date().getFullYear();
 { const k = location.hash.slice(1); if (Object.hasOwn(KINDS, k)) pick.c = k; }
+if (kept) { Object.assign(pick, kept.pick); keptFields(); }
 show(); shots.then(() => { if (SHOT.wood) { samples.clear(); show(); } });
 
-/* ---------- Клей: данные с сайта производителя goldbastik.com и goldbastik.ru. kg: расход на м², pack: вёдра, кг ---------- */
+/* ---------- Клей: данные с сайта производителя goldbastik.com и goldbastik.ru, цифры в GLUE в floor.js ---------- */
 const GLUES = [
-  { id: 'bf55', name: 'Goldbastik BF 55', top: true, to: ['lino', 'carpet'], about: 'Для коммерческого линолеума и ковровых покрытий', base: 'Только впитывающее основание', tool: 'A2 или B1', kg: [.28, .35], pack: [7, 14, 21], count: 14 },
-  { id: 'bf53', name: 'Goldbastik BF 53', to: ['lvt', 'carpet'], about: 'Фиксатор: плитку можно снять и заменить', base: 'Любое основание', tool: 'A1 или валик', kg: [.1, .2], pack: [1.2, 12], count: 12 },
-  { id: 'bf60', name: 'Goldbastik BF 60', to: ['lino', 'lvt', 'carpet'], about: 'Универсальный, для пола и стен', base: 'Любое основание', tool: 'A1, A2, B1 или B2', kg: [.25, .45], pack: [6.5, 13, 19.5], count: 13 },
-  { id: 'bf59', name: 'Goldbastik BF 59', to: ['static'], about: 'Токопроводящий: для операционных и серверных', base: 'Токопроводящий грунт или медная лента', tool: 'S1 или S2', kg: [.25, .45], pack: [12], count: 12 },
-  { id: 'knp', name: 'NaPol Напольный профи', to: ['lino', 'carpet'], about: 'Для бытового и полукоммерческого линолеума', base: 'Только впитывающее основание', tool: 'A2 или B1', kg: [.3, .5], pack: [15], count: 15 },
-  { id: 'bm83', name: 'Goldbastik BM 83', to: ['wood'], about: 'Силановый, эластичный, для паркета и инженерной доски', base: 'Любое основание', tool: 'B3, B5 или B11', kg: [.8, 1.2] },
-  { id: 'bp85', name: 'Goldbastik BP 85', to: ['wood'], about: 'Двухкомпонентный, для паркета и резиновых покрытий', base: 'Любое основание', tool: 'A1, A2, B3 или B11', kg: [.45, .95], pack: [4.76, 9.35], count: 9.35 },
-  { id: 'kit', name: 'NaPol КИТ', to: ['grass'], about: 'Двухкомпонентный, для швов искусственной травы', base: 'Шовная лента, в помещении и на улице', tool: 'B3 или B11', seam: true, pack: [12.1] },
-];
+  { id: 'bf55', top: true, to: ['lino', 'carpet'], about: 'Для коммерческого линолеума и ковровых покрытий', base: 'Только впитывающее основание', tool: 'A2 или B1' },
+  { id: 'bf53', to: ['lvt', 'carpet'], about: 'Фиксатор: плитку можно снять и заменить', base: 'Любое основание', tool: 'A1 или валик' },
+  { id: 'bf60', to: ['lino', 'lvt', 'carpet'], about: 'Универсальный, для пола и стен', base: 'Любое основание', tool: 'A1, A2, B1 или B2' },
+  { id: 'bf59', to: ['static'], about: 'Токопроводящий: для операционных и серверных', base: 'Токопроводящий грунт или медная лента', tool: 'S1 или S2' },
+  { id: 'knp', to: ['lino', 'carpet'], about: 'Для бытового и полукоммерческого линолеума', base: 'Только впитывающее основание', tool: 'A2 или B1' },
+  { id: 'bm83', to: ['wood'], about: 'Силановый, эластичный, для паркета и инженерной доски', base: 'Любое основание', tool: 'B3, B5 или B11' },
+  { id: 'bp85', to: ['wood'], about: 'Двухкомпонентный, для паркета и резиновых покрытий', base: 'Любое основание', tool: 'A1, A2, B3 или B11' },
+  { id: 'kit', to: ['grass'], about: 'Двухкомпонентный, для швов искусственной травы', base: 'Шовная лента, в помещении и на улице', tool: 'B3 или B11', seam: true },
+].map(g => ({ ...GLUE[g.id], ...g }));
 const GLUE_FOR = { all: 'Всё', lino: 'Линолеум', lvt: 'LVT-плитка', carpet: 'Ковровые покрытия', wood: 'Паркет', static: 'Токопроводящий пол', grass: 'Искусственная трава' };
-const glue = { to: 'all' };
+const glue = { to: kept?.glue ?? 'all' };
 function drawGlues() {
   const a = num($('glueArea').value), ok = good(a, 1e6); $('glueArea').setAttribute('aria-invalid', !ok);
   buttons($('glueFor'), Object.entries(GLUE_FOR).map(([k, n]) => [k, t(n)]), glue.to, v => { glue.to = v; drawGlues(); });
-  const span = g => g.kg.map(k => fmt(up(a * k), 0)).join('–');
-  const buckets = g => { const [x, y] = g.kg.map(k => up(a * k / g.count)); return x === y ? `${x}` : `${x}–${y}`; };
   $('glues').innerHTML = GLUES.filter(g => glue.to === 'all' || g.to.includes(glue.to)).map(g => {
-    const send = wa(inRussian(() => letter('Здравствуйте! Пишу с сайта KA&RA, интересует клей.', ['Клей', g.name, ok && `Площадь: ${fmt(a)} м²`, ok && g.kg && `Расчёт с сайта: ${span(g)} кг`], ['Пришлите, пожалуйста', 'Цену за ведро и наличие', 'Срок доставки'], ['Об объекте', 'Покрытие: ', 'Основание (стяжка, фанера, старый пол): ', 'Город: '], ['Контакты', 'Имя и компания: '])));
+    const send = wa(inRussian(() => letter('Здравствуйте! Пишу с сайта KA&RA, интересует клей.', ['Клей', g.name, ok && `Площадь: ${fmt(a)} м²`, ok && g.kg && `Расчёт с сайта: ${glueKg(g, a)} кг`, ok && g.count && `Вёдра: ${glueCans(g, a).n} по ${glueCans(g, a).size} кг`], ['Пришлите, пожалуйста', 'Цену за ведро и наличие', 'Срок доставки'], ['Об объекте', 'Покрытие: ', 'Основание (стяжка, фанера, старый пол): ', 'Город: '], ['Контакты', 'Имя и компания: '])));
     return `<li><div class="can"><img src="assets/klej/${g.id}.webp" width="320" height="320" loading="lazy" alt="${t(g.name)}">${g.top ? `<b>${t('Берут чаще всего')}</b>` : ''}</div><h3>${t(g.name)}</h3><p>${t(g.about)}</p>
       <dl><div><dt>${t('Основание')}</dt><dd>${t(g.base)}</dd></div><div><dt>${t('Шпатель')}</dt><dd>${t(g.tool)}</dd></div><div><dt>${t('Расход')}</dt><dd>${g.seam ? t('210–270 г на метр шва') : t('{0} г/м²', g.kg.map(k => fmt(k * 1000, 0)).join('–'))}</dd></div><div><dt>${t('Ведро')}</dt><dd>${g.pack ? t('{0} кг', g.pack.map(p => fmt(p, 2)).join(' / ')) : t('уточняем')}</dd></div></dl>
-      <p class="sum">${!ok || !g.kg ? '' : t('На {0} м²: {1} кг', fmt(a), span(g)) + (g.count ? '<br>' + t('Вёдер по {0} кг: {1}', fmt(g.count, 2), buckets(g)) : '')}</p><a class="btn" href="${send}" target="_blank" rel="noopener">${t('Узнать цену')}</a></li>`;
+      <p class="sum">${!ok || !g.kg ? '' : t('На {0} м²: {1} кг', fmt(a), glueKg(g, a)) + (g.count ? '<br>' + t('Вёдер по {0} кг: {1}', glueCans(g, a).size, glueCans(g, a).n) : '')}</p><a class="btn" href="${send}" target="_blank" rel="noopener">${t('Узнать цену')}</a></li>`;
   }).join('');
 }
 $('glueArea').addEventListener('input', drawGlues); drawGlues();

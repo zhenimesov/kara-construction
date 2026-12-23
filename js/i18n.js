@@ -3,6 +3,13 @@
    Чтобы поправить перевод, меняйте строку здесь. */
 const DICT = {
   /* Клей */
+  'Марка клея': ['Желім маркасы', 'Adhesive brand'],
+  'Вёдра с клеем': ['Желім шелектері', 'Adhesive buckets'],
+  '{0} по {1} кг': ['{1} кг-нан {0}', '{0} of {1} kg'],
+  'BF 55 подходит для впитывающего основания, для невпитывающего возьмите BF 60.': ['BF 55 сіңіретін негізге жарайды, сіңірмейтініне BF 60 алыңыз.', 'BF 55 suits absorbent subfloors; for non-absorbent ones take BF 60.'],
+  'BF 59 кладут на токопроводящий грунт или медную ленту.': ['BF 59 ток өткізгіш грунтқа немесе мыс таспаға жағылады.', 'BF 59 goes over conductive primer or copper tape.'],
+  'Ковровую плитку на BF 53 можно снять и заменить.': ['BF 53-ке жапсырылған кілем плиткасын алып, ауыстыруға болады.', 'Carpet tiles on BF 53 can be lifted and replaced.'],
+  'Фото и характеристики клея': ['Желімнің фотосы мен сипаттамалары', 'Adhesive photos and specs'],
   'Клей для напольных покрытий': ['Еден жабындарына арналған желім', 'Flooring adhesives'],
   'Goldbastik и NaPol. Выберите, что клеите, и впишите площадь: посчитаем клей и вёдра.': ['Goldbastik және NaPol. Не жапсыратыныңызды таңдап, ауданын жазыңыз: желім мен шелек санын есептейміз.', 'Goldbastik and NaPol. Choose what you are gluing and enter the area: we will count the adhesive and buckets.'],
   'Что клеим': ['Не жапсырамыз', 'What you are gluing'],
@@ -328,5 +335,26 @@ document.querySelectorAll('a[href^="index.html"],a[href^="doma.html"],a[href^="k
 document.getElementById('lang').setAttribute('role', 'group');
 document.getElementById('lang').setAttribute('aria-label', t('Язык'));
 document.getElementById('lang').innerHTML = Object.entries(LANGS).map(([id, n]) => `<a href="?lang=${id}" lang="${id}"${id === LANG ? ' aria-current="true"' : ''}>${n}</a>`).join('');
+// При смене языка всё введённое сохраняется: запоминаем перед переходом и один раз возвращаем на той же странице
+const kept = (() => { try { const k = JSON.parse(sessionStorage.getItem('kept')); sessionStorage.removeItem('kept'); return k?.page === location.pathname ? k : null; } catch { return null; } })();
+const relang = s => { const ru = kept.ru[s] ?? s, n = ru.match(/^Помещение (\d+)$/)?.[1]; return n ? roomName(n) : Object.hasOwn(DICT, ru) ? t(ru) : ru; }; // «Кабинет» станет «Office», а своё название останется как есть
+const FIELDS = 'form input[id],form select[id],.filters input[id],#glueArea';
+function keep() {
+  const k = { page: location.pathname, fields: {}, ru: {} }, ru = v => { const r = toRu(v); if (r !== v) k.ru[v] = r; return v; };
+  document.querySelectorAll(FIELDS).forEach(e => { if (!/^room-/.test(e.id)) k.fields[e.id] = e.tagName === 'SELECT' ? e.selectedIndex : ru(e.value); });
+  if (typeof state === 'object') k.state = state;
+  if (typeof calc === 'object') { k.mode = calc.mode; k.rooms = calc.rooms; k.rooms.forEach(r => { const n = r.name.match(/\d+/)?.[0]; if (n && r.name === roomName(n)) k.ru[r.name] = `Помещение ${n}`; else ru(r.name); }); }
+  if (typeof pick === 'object') { k.pick = pick; k.glue = glue.to; }
+  const all = [...document.querySelectorAll('section')], at = all.findLastIndex(s => s.getBoundingClientRect().top <= 120);
+  if (scrollY > 60 && at >= 0) { const r = all[at].getBoundingClientRect(); k.at = [at, Math.min(1, (120 - r.top) / r.height)]; }
+  try { sessionStorage.setItem('kept', JSON.stringify(k)); } catch {}
+}
+function keptFields() {
+  for (const [id, v] of Object.entries(kept.fields)) { const e = document.getElementById(id); if (!e) continue; if (e.tagName === 'SELECT') e.selectedIndex = v; else e.value = relang(v); }
+}
+if (kept) addEventListener('load', () => setTimeout(() => { // остаёмся на том же месте страницы
+  const s = kept.at && document.querySelectorAll('section')[kept.at[0]], r = s?.getBoundingClientRect();
+  scrollTo({ top: r ? scrollY + r.top + r.height * kept.at[1] - 120 : 0, behavior: 'instant' });
+}));
 // При смене языка выбранный пол сохраняется
-document.getElementById('lang').addEventListener('click', e => { const a = e.target.closest('a'); if (a && typeof hall === 'object' && hall.touched && hallSize()) a.href = `?lang=${a.lang}#zal=${hallCode()}`; else if (a && typeof floorCode === 'function') a.href = `?lang=${a.lang}#pol=${floorCode()}`; });
+document.getElementById('lang').addEventListener('click', e => { const a = e.target.closest('a'); if (a) keep(); if (a && typeof hall === 'object' && hall.touched && hallSize()) a.href = `?lang=${a.lang}#zal=${hallCode()}`; else if (a && typeof floorCode === 'function') a.href = `?lang=${a.lang}#pol=${floorCode()}`; });

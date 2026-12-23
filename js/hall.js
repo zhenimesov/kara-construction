@@ -74,8 +74,8 @@ function fitNote(id, f, { L, W }) {
 function hallEstimate(p) {
   const cut = strips(p.L, p.W, ROLLS.sport.m), area = p.L * p.W, total = up(cut.area * 1.03);
   const paint = [...document.querySelectorAll('#plan [data-line]')].reduce((s, e) => s + e.getTotalLength(), 0);
-  const roll = rolls('sport', total, cut.pieces);
-  return { total, note: roll.note, lines: [['Площадь зала', t('{0} м²', fmt(area))], ...roll.lines, cut.weld && ['Сварочный шнур', t('около {0} м', fmt(up(cut.weld * 1.05)))], ['Клей', t('{0}–{1} кг', fmt(up(area * GLUE[0]), 0), fmt(up(area * GLUE[1]), 0))], ['Плинтус', t('до {0} м', fmt(up(2 * (p.L + p.W))))],
+  const roll = rolls('sport', total, cut.pieces), stick = glueLines('sport', area);
+  return { total, note: roll.note + ' ' + stick.note, lines: [['Площадь зала', t('{0} м²', fmt(area))], ...roll.lines, cut.weld && ['Сварочный шнур', t('около {0} м', fmt(up(cut.weld * 1.05)))], ...stick.lines, ['Плинтус', t('до {0} м', fmt(up(2 * (p.L + p.W))))],
     paint && ['Линии разметки', t('около {0} м', fmt(up(paint), 0))], PRICES.sport > 0 && ['Материал примерно', `${fmt(total * PRICES.sport, 0)} ₸`]].filter(Boolean) };
 }
 const hallCode = () => [`${num(hall.l)}x${num(hall.w)}`, hall.on.join(''), Object.values(hall.fill).join('-'), Object.values(hall.line).join('-')].join('_');
