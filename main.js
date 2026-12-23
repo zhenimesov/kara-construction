@@ -233,13 +233,24 @@ function showLayers(id) { // слои плавно раздвигаются
   const step = now => { if (run !== layersRun) return; const t = Math.min(1, Math.max(0, now - t0) / 900); drawLayers(id, 34 * (1 - (1 - t) ** 4)); if (t < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
+// Фактура слоя: доски, ворс или крошка с тех же снимков
+const faces = new Map();
+function face(name, color, i, id) {
+  if (!SHOT.wood) return ''; const key = id + i;
+  if (!faces.has(key)) {
+    const c = document.createElement('canvas'); c.width = c.height = 420; const wood = id === 'hetero' ? i === 1 : id === 'vinyl' && i === 2;
+    if (wood) paint(c, 'deck', color, 52); else if (id === 'raised' && !i) paint(c, 'tile', color, 54); else cover(c.getContext('2d'), 'chip', color, 0, 0, 420, 420, 420);
+    faces.set(key, c.toDataURL('image/jpeg', .85));
+  }
+  return faces.get(key);
+}
 function drawLayers(id, gap) {
   const d = LAYERS[id], X = 20, A = 170, B = 62; // A,B: половины ромба
   const sum = d.list.reduce((s, l) => s + l[2], 0) + gap * (d.list.length - 1) + (d.legs ? 110 : 0);
   let y = (430 - sum - B * 2) / 2 + B, out = [];
   d.list.forEach(([name, color, t], i) => {
-    const cx = X + A;
-    out.push(`<path d="M${cx - A} ${y}L${cx} ${y + B}V${y + B + t}L${cx - A} ${y + t}z" fill="${shade(color, .78)}"/><path d="M${cx + A} ${y}L${cx} ${y + B}V${y + B + t}L${cx + A} ${y + t}z" fill="${shade(color, .6)}"/><path d="M${cx} ${y - B}L${cx + A} ${y}L${cx} ${y + B}L${cx - A} ${y}z" fill="${color}"/>
+    const cx = X + A, skin = face(name, color, i, id), clear = i === 0 && id !== 'homo' && id !== 'raised' || id === 'vinyl' && i === 1;
+    out.push(`<path d="M${cx - A} ${y}L${cx} ${y + B}V${y + B + t}L${cx - A} ${y + t}z" fill="${shade(color, .78)}"/><path d="M${cx + A} ${y}L${cx} ${y + B}V${y + B + t}L${cx + A} ${y + t}z" fill="${shade(color, .6)}"/><path d="M${cx} ${y - B}L${cx + A} ${y}L${cx} ${y + B}L${cx - A} ${y}z" fill="${color}"/>${skin ? `<image href="${skin}" width="420" height="420" preserveAspectRatio="none" opacity="${clear ? .35 : 1}" transform="matrix(${A / 420} ${-B / 420} ${A / 420} ${B / 420} ${cx - A} ${y})"/>` : ''}${clear ? `<path d="M${cx - A * .45} ${y - B * .1}L${cx + A * .1} ${y - B * .8}L${cx + A * .34} ${y - B * .62}L${cx - A * .22} ${y + B * .12}z" fill="#fff" opacity=".35"/>` : ''}
       <path d="M${cx + A - 14} ${y + t / 2}H${cx + A + 26}" stroke="#ef9a26" stroke-width="3"/>` + label(name, cx + A + 36, y + t / 2));
     y += t + gap;
   });

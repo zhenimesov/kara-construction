@@ -1,6 +1,10 @@
 'use strict';
 /* Общее для обеих страниц: контакты, рисование пола, кнопки выбора */
 const PHONE = '77788889393', MAIL = 'misterpol.kz@gmail.com';
+// Два варианта сайта для выбора: 1 — нарисованные 3D-комнаты, 2 — настоящие съёмки. Ссылка ?v=2 запоминается
+const LOOK = (() => { let s; try { s = localStorage.getItem('look'); } catch {} const v = new URLSearchParams(location.search).get('v') ?? s; const ok = v === '2' ? 2 : 1; try { localStorage.setItem('look', ok); } catch {} return ok; })();
+const withLook = url => LOOK === 2 && !/[?&]v=2/.test(url) ? url + (url.includes('?') ? '&' : '?') + 'v=2' : url.replace(/([?&])v=1&?/, '$1').replace(/[?&]$/, '');
+document.documentElement.classList.add('look' + LOOK);
 const $ = id => document.getElementById(id);
 const fmt = (n, d = 1) => n.toLocaleString(inRussian.on ? 'ru-RU' : LOCALE, { maximumFractionDigits: d });
 const up = n => Math.ceil(n - 1e-9);
@@ -180,12 +184,13 @@ addEventListener('load', () => setTimeout(() => {
   if (!document.querySelector('.room')) return;
   if (navigator.deviceMemory <= 2 || navigator.connection?.saveData) return; // слабый телефон или экономия трафика: остаётся картинка
   const add = (src, next) => { const t = document.createElement('script'); t.src = src; t.onload = next; document.head.append(t); };
+  if (LOOK === 2 && SHOT.failed !== true) { shots.then(() => add('assets/three.min.js', () => add('photo.js', () => { if ($('hall')) startHall3d(); }))); return; }
   add('assets/three.min.js', () => { add('room3d.js'); if ($('hall')) shots.then(() => add('hall3d.js', () => startHall3d())); });
 }, 50));
 
 /* ---------- Ссылка на выбранный пол ---------- */
 async function shareFloor(code, button) {
-  const url = location.href.split('#')[0] + '#pol=' + code, label = button.textContent;
+  const url = withLook(location.href.split('#')[0]) + '#pol=' + code, label = button.textContent;
   try {
     if (navigator.share && matchMedia('(pointer:coarse)').matches) return await navigator.share({ title: document.title, url });
     await navigator.clipboard.writeText(url); button.textContent = t('Ссылка скопирована');
@@ -193,3 +198,12 @@ async function shareFloor(code, button) {
   setTimeout(() => { button.textContent = label; }, 2500);
 }
 const sharedFloor = () => (location.hash.match(/^#pol=([\w.]+)$/)?.[1] || '').split('.');
+
+/* ---------- Переключатель вариантов, пока сайт на согласовании ---------- */
+{
+  const box = document.createElement('div'); box.className = 'looks'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', t('Вариант сайта'));
+  box.innerHTML = [1, 2].map(v => `<button type="button" data-v="${v}" aria-pressed="${v === LOOK}">${t('Вариант {0}', v)}</button>`).join('');
+  box.onclick = e => { const v = e.target.dataset.v; if (!v || +v === LOOK) return; const u = new URL(location.href); u.searchParams.set('v', v); if (typeof hall === 'object' && hall.touched && hallSize()) u.hash = 'zal=' + hallCode(); else if (typeof floorCode === 'function') u.hash = 'pol=' + floorCode(); location.href = u.href; };
+  const bar = document.getElementById('lang'), wide = matchMedia('(min-width:901px)'), put = () => wide.matches ? bar.before(box) : document.body.append(box); // на широком экране в шапке, на телефоне внизу
+  wide.onchange = put; put();
+}

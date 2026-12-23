@@ -147,7 +147,7 @@ html[lang=kk] h1{font-size:clamp(28px,3.2vw,44px)}html[lang=kk] .pitch h1{max-wi
 .hall .result{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px clamp(24px,4vw,56px);align-items:start;background:var(--navy2)}.hall .result b{margin-bottom:0;color:var(--orange2)}.hall .result dl div:first-child{border-top:0}.hall dd{white-space:nowrap;flex:none}.hall .result .acts,.hall .result>p{grid-column:1/-1}.hall .result>p{font-size:15px;color:#c8d2da}.hall :focus-visible{outline-color:#fff}
 @media(max-width:1000px){.hall .result{grid-template-columns:1fr 1fr}.hall .result>div:first-child{grid-column:1/-1}.paint{grid-template-columns:1fr}#paints{max-width:none}}
 @media(max-width:640px){.stage{height:460px}.stage .hint{bottom:10px;font-size:14px}.hall .two{grid-template-columns:1fr 1fr;width:100%}.hall .result{grid-template-columns:1fr;gap:16px}.hall .acts .btn{width:100%}}
-@media(max-width:1200px){nav{display:none}.menu{display:block}.tel{margin-left:auto}}
+@media(max-width:1270px){nav{display:none}.menu{display:block}.tel{margin-left:auto}}
 @media(max-width:340px){.seg a{padding:0 11px}.lang a{padding:0 6px}}
 
 /* Технический каталог */
@@ -166,3 +166,10 @@ html[lang=kk] h1{font-size:clamp(28px,3.2vw,44px)}html[lang=kk] .pitch h1{max-wi
 @media(max-width:800px){.goods{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.goods article{padding-inline:18px}.shot{margin-inline:-18px}.shot p{top:8px;right:8px;font-size:13px}.filters label,.filters input{width:100%}.sheet tbody th{min-width:120px}}
 @media print{.topbar,nav,.menu,.filters,.bar .btn,.dock,.goods .btn,.docs .btn{display:none!important}.goods article{break-inside:avoid;border:1px solid #c3cacf}}
+
+/* Вариант 2: настоящие съёмки */
+.look2 .room.live::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0c1b2af0,#0c1b2ab8 34%,#0c1b2a00 60%),linear-gradient(#0c1b2af0,#0c1b2a99 14%,#0c1b2a00 32%)}.look2 .hint{z-index:1}
+.looks{position:fixed;left:16px;bottom:16px;z-index:20;display:flex;gap:4px;padding:4px;border-radius:8px;background:#0c1b2af2;box-shadow:0 4px 18px #0006}.looks button{min-height:40px;padding:0 14px;border:0;border-radius:5px;background:none;color:#fff;font:600 15px Montserrat,system-ui,sans-serif;cursor:pointer}.looks button[aria-pressed=true]{background:var(--orange);color:var(--ink)}
+@media(max-width:640px){.look2 .room.live::after{background:linear-gradient(#0c1b2af2 34%,#0c1b2a8c 56%,#0c1b2a00 74%)}.looks{left:8px;bottom:66px}.looks button{min-height:36px;padding:0 10px;font-size:13px}}
+@media(min-width:901px){.looks{position:static;margin-left:auto;margin-right:20px;align-self:center;padding:3px;box-shadow:none;background:var(--navy)}.looks button{min-height:32px;padding:0 12px;font-size:14px}}
+@media print{.looks{display:none}}

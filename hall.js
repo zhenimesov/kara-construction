@@ -79,7 +79,7 @@ function hallEstimate(p) {
     paint && ['Линии разметки', t('около {0} м', fmt(up(paint), 0))], PRICES.sport > 0 && ['Материал примерно', `${fmt(total * PRICES.sport, 0)} ₸`]].filter(Boolean) };
 }
 const hallCode = () => [`${num(hall.l)}x${num(hall.w)}`, hall.on.join(''), Object.values(hall.fill).join('-'), Object.values(hall.line).join('-')].join('_');
-const hallLink = () => location.href.split(/[?#]/)[0] + '?lang=ru#zal=' + hallCode();
+const hallLink = () => withLook(location.href.split(/[?#]/)[0] + '?lang=ru') + '#zal=' + hallCode();
 function drawHall() {
   const p = plan(), svg = $('plan');
   ['hallL', 'hallW'].forEach(id => $(id).setAttribute('aria-invalid', !p));
@@ -162,6 +162,7 @@ function startHall3d() {
     hall.engine = hallEngine($('stage'), part => { hall.part = part; hall.mark = hall.touched = true; drawHall(); });
     if (!hall.engine) return;
     $('stage').addEventListener('lost', () => { hall.engine = null; $('hallMode').hidden = true; setMode3d('plan'); });
+    if (LOOK === 2) { document.querySelector('#hallMode [data-mode="3d"]').textContent = t('Фото'); $('hallHint').textContent = t('Зал на фото для примера, разметка вписана в его размер'); }
     $('hallMode').hidden = false; setMode3d('3d'); drawHall();
   }, { rootMargin: '300px' }).observe($('stage'));
 }
