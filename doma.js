@@ -15,7 +15,6 @@ const BRANDS = tr([
   ['Wood Style', 'Прочный и простой в уходе', [['Crossbow', 'Классический стиль, защита от влаги'], ['Arrow', 'Легко уложить, устойчив к царапинам']]],
 ]);
 const state = { cover: 'laminate', tone: 1, lay: 'herring' };
-const wa = text => `https://wa.me/${PHONE}?text=${encodeURIComponent(text)}`;
 
 function render() {
   const k = COVERS[state.cover];
@@ -40,8 +39,11 @@ function calculate() {
   if (!lines.length) return null;
   return inRussian(() => {
     const floor = `${toRu(k.name)}, ${low(toRu(k.tones[state.tone][0]))}${k.lays.length > 1 ? ', ' + low(toRu(LAYS[state.lay])) : ''}`, name = $('name').value.trim();
-    return [t('Здравствуйте! Нужен пол для дома.'), floor, t('Размер: {0} × {1} м', fmt(l, 2), fmt(w, 2)), t('Нужно с запасом: {0} м²', fmt(total)),
-      p > 0 && state.cover !== 'lino' && `${t('Пачек')}: ${up(total / p)}`, `${t('Плинтус')}: ${t('до {0} м', fmt(up(2 * (l + w))))}`, name && t('Имя: {0}', name)].filter(Boolean).join('\n');
+    return letter('Здравствуйте! Пишу с сайта MisterPol, нужен пол для дома.',
+      ['Покрытие', floor, `Посмотреть этот пол: ${withLook(location.href.split(/[?#]/)[0] + '?lang=ru')}#pol=${floorCode()}`],
+      ['Расчёт с сайта', `Комната: ${fmt(l, 2)} × ${fmt(w, 2)} м`, `Нужно с запасом ${spare}%: ${fmt(total)} м²`, p > 0 && state.cover !== 'lino' && `Пачек: ${up(total / p)}`, `Плинтус: до ${fmt(up(2 * (l + w)))} м`],
+      ['Что нужно', toRu($('need').value), 'Подскажите, пожалуйста: цену за м², наличие и срок доставки.'],
+      ['Контакты', `Имя: ${name}`, `Город и адрес: ${$('city').value.trim()}`, 'Когда удобно позвонить: ']);
   });
 }
 $('form').addEventListener('input', calculate);
@@ -51,7 +53,7 @@ $('form').addEventListener('submit', e => {
   if (!text) { document.querySelector('#form [aria-invalid=true]').focus(); return; }
   window.open(wa(text), '_blank', 'noopener');
 });
-$('brands').innerHTML = BRANDS.map(([b, about, list]) => `<div><h3>${b}</h3><p>${about}</p><ul>${list.map(([n, note]) => `<li><a href="${wa(inRussian(() => t('Здравствуйте! Подскажите цену и наличие: ламинат {0}.', `${b} ${n}`)))}" target="_blank" rel="noopener"><b>${n}</b><i>${t('Узнать цену')}</i><span>${note}</span></a></li>`).join('')}</ul></div>`).join('');
+$('brands').innerHTML = BRANDS.map(([b, about, list]) => `<div><h3>${b}</h3><p>${about}</p><ul>${list.map(([n, note]) => `<li><a href="${wa(inRussian(() => letter('Здравствуйте! Пишу с сайта MisterPol, интересует ламинат.', ['Коллекция', `${b} ${n}`], ['Подскажите, пожалуйста', 'Цену за м² и что есть в наличии', 'Какие есть цвета', 'Сколько стоит доставка и укладка'], ['О комнате', 'Площадь, м²: ', 'Город и адрес: '], ['Контакты', 'Имя: '])))}" target="_blank" rel="noopener"><b>${n}</b><i>${t('Узнать цену')}</i><span>${note}</span></a></li>`).join('')}</ul></div>`).join('');
 document.querySelectorAll('.menu a').forEach(a => a.addEventListener('click', () => a.closest('details').open = false));
 $('year').textContent = new Date().getFullYear();
 { // открыли ссылку на готовый пол

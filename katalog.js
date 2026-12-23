@@ -48,7 +48,10 @@ function need(g) { // сколько рулонов или упаковок на
   if (!one || !has(g.kg)) return t('Количество посчитаем, когда подтвердим размер.');
   const n = up(a * 1.05 / one); return t(isRoll(g) ? 'На {0} м²: {1} рул., {2} кг' : 'На {0} м²: {1} уп., {2} кг', fmt(a), fmt(n), fmt(Math.round(n * one * g.kg), 0));
 }
-const ask = g => `https://wa.me/${PHONE}?text=${encodeURIComponent(inRussian(() => `Здравствуйте! Пришлите, пожалуйста, цену и документы: ${g.brand} ${g.name}.${isRoll(g) && g.w ? ` Ширина ${fmt(widthOf(g))} м.` : ''}${area() ? ` Нужно ${fmt(area())} м².` : ''}`))}`;
+const ask = g => wa(inRussian(() => letter('Здравствуйте! Пишу с сайта KA&RA, интересует покрытие из каталога.',
+  ['Коллекция', `${g.brand} ${g.name}`, isRoll(g) && g.w && `Ширина рулона: ${fmt(widthOf(g))} м`, `Площадь, м²: ${area() ? fmt(area()) : ''}`],
+  ['Пришлите, пожалуйста', 'Цену за м² и наличие', 'Срок доставки', 'Паспорт и пожарный сертификат'],
+  ['Об объекте', 'Объект и город: ', 'Когда нужно: '], ['Контакты', 'Имя и компания: ', 'Почта для документов: '])));
 const between = (v, s) => { const [a, b] = s.split('-').map(Number); return has(v) && v >= a && v <= b; };
 const fits = (g, f) => (f.c === 'all' || g.c === f.c) && (f.use === 'all' || g.use.includes(f.use)) && (!f.km || g.km === 'КМ2') && (!f.brand || g.brand === f.brand)
   && (!f.th || between(g.th, f.th)) && (!f.top || g.top >= +f.top) && (!f.cls || !!g.cls?.split('/').includes(f.cls)) && (!f.w || !!g.w?.includes(+f.w));

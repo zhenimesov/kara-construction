@@ -1,7 +1,0 @@
-Круговые съёмки Poly Haven, лицензия CC0 (можно использовать в коммерческих проектах). Пол на сайте заменяется на выбранный.
-school: https://polyhaven.com/a/newman_locker_room
-medical: https://polyhaven.com/a/hospital_room_2
-office: https://polyhaven.com/a/small_empty_room_1
-sport: https://polyhaven.com/a/wrestling_gym
-server: https://polyhaven.com/a/small_empty_room_3
-home: https://polyhaven.com/a/lebombo

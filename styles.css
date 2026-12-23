@@ -122,8 +122,8 @@ footer ul{font-size:18px;font-weight:600}footer li a{display:inline-block;paddin
   .cards{gap:32px 14px}.cards canvas{aspect-ratio:1}.cards h3{font-size:18px;overflow-wrap:anywhere;hyphens:auto}.cards .extra{grid-column:1/-1}
   .steps,.fields,.catalog{grid-template-columns:1fr}.room-row{grid-template-columns:1fr 80px 80px 34px;gap:6px}.room-row input{padding:0 10px}.head{font-size:13px;white-space:nowrap}.result{padding:24px 20px}#layerList{display:block;margin-top:16px}#layers{max-height:300px}#layers text,#layers path[stroke="#ef9a26"]{display:none}.done{column-gap:16px}.done b{font-size:19px}.brands ul{grid-template-columns:1fr 1fr;gap:18px}
   .faq details p{padding-right:0}
-  .dock{position:fixed;z-index:5;inset:auto 0 0;display:grid;grid-template-columns:1fr 1.4fr;padding-bottom:env(safe-area-inset-bottom);background:var(--navy);box-shadow:0 -1px 0 #ffffff33}
-  .dock a{padding:17px 8px;text-align:center;font-weight:600;font-size:16px;text-decoration:none;color:#fff}.dock a+a{background:var(--orange);color:var(--ink)}
+  .dock{position:fixed;z-index:5;inset:auto 0 0;display:grid;grid-template-columns:repeat(3,auto);padding-bottom:env(safe-area-inset-bottom);background:var(--navy);box-shadow:0 -1px 0 #ffffff33}
+  .dock a{padding:17px 8px;text-align:center;font-weight:600;font-size:16px;text-decoration:none;color:#fff}.dock a+a{background:#1f7a4d}.dock a:last-child{background:var(--orange);color:var(--ink)}
   footer{padding-bottom:110px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.room.live #view{animation:none;opacity:1}}
@@ -151,7 +151,9 @@ html[lang=kk] h1{font-size:clamp(28px,3.2vw,44px)}html[lang=kk] .pitch h1{max-wi
 @media(max-width:340px){.seg a{padding:0 11px}.lang a{padding:0 6px}}
 
 /* Технический каталог */
-.masthead{background:var(--navy);color:#fff}.masthead .pitch{padding-block:clamp(24px,4vw,56px)}.masthead .pitch p{margin-bottom:0}.tocat{margin-top:40px}
+.masthead{position:relative;isolation:isolate;min-height:clamp(600px,46vw,780px);background:var(--navy);color:#fff}
+.masthead::before{content:"";position:absolute;z-index:-1;inset:auto 0 0 auto;height:calc(100% - 64px);aspect-ratio:16/9;max-width:100%;background:url(assets/photo/katalog.webp) right bottom/cover;-webkit-mask:linear-gradient(90deg,#0000,#000 45%),linear-gradient(#0000,#000 14%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 45%) intersect,linear-gradient(#0000,#000 14%)}
+.masthead .pitch{padding-block:clamp(40px,7vw,110px)}.masthead .pitch p{margin-bottom:0}.tocat{margin-top:40px}
 .filters{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:end;padding:24px max(20px,calc((100vw - 1240px)/2)) 28px;background:var(--navy2);color:#fff}.filters .wide{flex:1 1 100%}.filters legend{line-height:1.5;padding-bottom:8px}.filters label{line-height:1.5;font-size:15px;font-weight:400;color:#c8d2da}.filters input{width:170px;height:44px;margin-top:8px}.filters :focus-visible{outline-color:#fff}.more summary{display:inline-block;padding:6px 0;font-weight:600;cursor:pointer}.more>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 16px;margin-top:8px}.more select{height:44px;margin-top:6px;font-size:16px}.more select.on{background-color:var(--orange)}.clear{min-height:44px;padding:0 4px;border:0;background:none;color:var(--ink);font:600 16px Montserrat,system-ui,sans-serif;text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:3px;text-underline-offset:.3em;cursor:pointer}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}#found{margin-right:auto;font-weight:600;font-size:20px}.bar .btn{min-height:44px;padding-block:8px;font-size:16px}
 .goods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin-top:28px}.goods article{display:grid;grid-row:span 6;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);margin-bottom:6px;padding:0 24px 24px;border-radius:6px;background:#fff;overflow:hidden}.shot{position:relative;margin-inline:-24px;background:#e6e9ea}.shot canvas{display:block;width:100%;height:auto}.shot p{position:absolute;top:12px;right:12px;padding:6px 10px;border-radius:6px;background:#0c1b2ae0;color:#fff;font-size:14px;line-height:1.45}
@@ -167,9 +169,11 @@ html[lang=kk] h1{font-size:clamp(28px,3.2vw,44px)}html[lang=kk] .pitch h1{max-wi
 @media(max-width:640px){.goods article{padding-inline:18px}.shot{margin-inline:-18px}.shot p{top:8px;right:8px;font-size:13px}.filters label,.filters input{width:100%}.sheet tbody th{min-width:120px}}
 @media print{.topbar,nav,.menu,.filters,.bar .btn,.dock,.goods .btn,.docs .btn{display:none!important}.goods article{break-inside:avoid;border:1px solid #c3cacf}}
 
-/* Вариант 2: настоящие съёмки */
+/* Вариант 2: реалистичные комнаты */
 .look2 .room.live::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0c1b2af0,#0c1b2ab8 34%,#0c1b2a00 60%),linear-gradient(#0c1b2af0,#0c1b2a99 14%,#0c1b2a00 32%)}.look2 .hint{z-index:1}
 .looks{position:fixed;left:16px;bottom:16px;z-index:20;display:flex;gap:4px;padding:4px;border-radius:8px;background:#0c1b2af2;box-shadow:0 4px 18px #0006}.looks button{min-height:40px;padding:0 14px;border:0;border-radius:5px;background:none;color:#fff;font:600 15px Montserrat,system-ui,sans-serif;cursor:pointer}.looks button[aria-pressed=true]{background:var(--orange);color:var(--ink)}
 @media(max-width:640px){.look2 .room.live::after{background:linear-gradient(#0c1b2af2 34%,#0c1b2a8c 56%,#0c1b2a00 74%)}.looks{left:8px;bottom:66px}.looks button{min-height:36px;padding:0 10px;font-size:13px}}
 @media(min-width:901px){.looks{position:static;margin-left:auto;margin-right:20px;align-self:center;padding:3px;box-shadow:none;background:var(--navy)}.looks button{min-height:32px;padding:0 12px;font-size:14px}}
 @media print{.looks{display:none}}
+@media(max-width:900px){.masthead{min-height:0;padding-bottom:56vw}.masthead::before{height:56vw;width:100%;-webkit-mask:linear-gradient(#0000,#000 14%);mask:linear-gradient(#0000,#000 14%)}.masthead .pitch{padding-block:20px 8px}}
+@media(max-width:560px){.masthead{padding-bottom:96vw}.masthead::before{height:96vw;aspect-ratio:auto;background-image:url(assets/photo/katalog-s.webp);background-position:50% 100%}}

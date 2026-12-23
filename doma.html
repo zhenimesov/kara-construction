@@ -71,6 +71,8 @@
     <div class="two"><label for="len">Длина, м<input id="len" inputmode="decimal" value="5"></label><label for="wid">Ширина, м<input id="wid" inputmode="decimal" value="4"></label></div>
     <label for="pack">В пачке, м², если знаете<input id="pack" inputmode="decimal" placeholder="указано на упаковке"></label>
     <label for="name">Ваше имя<input id="name" autocomplete="given-name"></label>
+    <label for="need">Что нужно<select id="need"><option>Материал и укладка</option><option>Только материал</option></select></label>
+    <label for="city">Город и адрес<input id="city" autocomplete="street-address"></label>
   </form>
   <div class="result"><div aria-live="polite"><span>Нужно материала</span><b id="total"></b><dl id="lines"></dl><p id="detail"></p></div>
     <button class="btn" type="submit" form="form">Отправить расчёт в WhatsApp</button></div>
@@ -95,14 +97,14 @@
   <li><h3>Подтверждаем</h3><p>Менеджер уточняет детали, цену и наличие.</p></li>
   <li><h3>Привозим</h3><p>В удобное вам время. Доставляем по всему Казахстану.</p></li>
   <li><h3>Укладываем</h3><p>Если нужно, пришлём мастеров.</p></li>
-</ol><p class="terms">Бывают скидки до 15% и бесплатная доставка. Условия для вашего заказа подскажем в <a href="https://wa.me/77788889393" target="_blank" rel="noopener">WhatsApp</a>.</p></section>
+</ol><p class="terms">Бывают скидки до 15% и бесплатная доставка. Условия для вашего заказа подскажем в <a data-ask="home" href="https://wa.me/77788889393" target="_blank" rel="noopener">WhatsApp</a>.</p></section>
 </main>
 <footer class="band" id="contacts">
   <div>
     <h2>Приезжайте выбрать вживую</h2>
     <address>Астана, ул. Керей, Жанибек хандар, 44/1</address>
     <p class="acts">
-      <a class="btn" href="https://wa.me/77788889393" target="_blank" rel="noopener">Написать в WhatsApp</a>
+      <a class="btn" data-ask="home" href="https://wa.me/77788889393" target="_blank" rel="noopener">Написать в WhatsApp</a>
       <a class="btn line" href="https://2gis.kz/astana/firm/70000001091752840" target="_blank" rel="noopener">Маршрут в 2ГИС</a>
     </p>
   </div>
@@ -115,7 +117,7 @@
   <small>© <span id="year">2026</span> ТОО «Ka&amp;Ra Construction».</small>
 </footer>
 
-<div class="dock"><a href="tel:+77788889393">Позвонить</a><a href="#request">Рассчитать пол</a></div>
+<div class="dock"><a href="tel:+77788889393">Позвонить</a><a data-ask="home" href="https://wa.me/77788889393" target="_blank" rel="noopener">WhatsApp</a><a href="#request">Рассчитать</a></div>
 <script src="i18n.js"></script>
 <script src="floor.js"></script>
 <script src="doma.js"></script>

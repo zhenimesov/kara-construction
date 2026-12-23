@@ -1,0 +1,3 @@
+3D-модели, фактура стены и съёмка для света: Poly Haven, лицензия CC0 (можно использовать в коммерческих проектах), https://polyhaven.com
+Модели сжаты для сайта, названия файлов как на Poly Haven.
+wall.webp, wall-n.webp: painted_plaster_wall. env.webp: small_empty_room_1.

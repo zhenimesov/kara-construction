@@ -114,8 +114,13 @@ function drawHall() {
 }
 const hallMessage = () => inRussian(() => {
   const p = plan(), e = hallEstimate(p), tone = id => low(HALL_COLORS[colorOf(id)][0]);
-  return ['Здравствуйте! Нужен пол в спортзал с разметкой.', `Зал: ${fmt(p.L, 2)} × ${fmt(p.W, 2)} м`, `Спортивный линолеум с запасом: ${fmt(e.total)} м²`, ...e.lines.map(([n, v]) => `${n}: ${v}`),
-    '', ...hall.on.map(id => `${SPORTS[id].name}. ${fitNote(id, p.fits[id], p)}`), '', 'Цвета:', ...p.parts.map(x => `${x.name}: ${tone(x.id)}, ${fmt(x.area)} м²`), ...[...p.lines].reverse().map(x => `${x.name}: ${tone(x.id)}`), '', `План зала: ${hallLink()}`].join('\n');
+  return letter('Здравствуйте! Пишу с сайта KA&RA, нужен пол в спортзал с разметкой.',
+    ['Зал', `Размер: ${fmt(p.L, 2)} × ${fmt(p.W, 2)} м`, `План зала: ${hallLink()}`],
+    ['Расчёт с сайта', `Спортивный линолеум с запасом: ${fmt(e.total)} м²`, ...e.lines.map(([n, v]) => `${n}: ${v}`)],
+    ['Разметка', ...hall.on.map(id => `${SPORTS[id].name}. ${fitNote(id, p.fits[id], p)}`)],
+    ['Цвета', ...p.parts.map(x => `${x.name}: ${tone(x.id)}, ${fmt(x.area)} м²`), ...[...p.lines].reverse().map(x => `${x.name}: ${tone(x.id)}`)],
+    ['Что нужно', 'Материал, укладка или всё вместе: ', 'Когда нужно: ', 'Подскажите, пожалуйста: цену за м², срок доставки, цену укладки и разметки.'],
+    ['Контакты', 'Имя и компания: ', 'Город и адрес объекта: ', 'Когда удобно позвонить: ']);
 });
 function savePlan() {
   const svg = $('plan').cloneNode(true), [, , w, h] = svg.getAttribute('viewBox').split(' ').map(Number), W = 2000, H = Math.round(W * h / w);
@@ -148,7 +153,7 @@ $('hall').addEventListener('click', e => {
   if (color) hall.part.startsWith('line-') ? hall.line[hall.part[5]] = +color : hall.fill[hall.part] = +color;
   drawHall();
 });
-$('hallSend').onclick = () => window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(hallMessage())}`, '_blank', 'noopener');
+$('hallSend').onclick = () => window.open(wa(hallMessage()), '_blank', 'noopener');
 $('hallSave').onclick = savePlan;
 function setMode3d(mode) {
   hall.mode = mode; $('stage').classList.toggle('in3d', mode === '3d'); $('hallHint').hidden = mode !== '3d';
@@ -162,7 +167,6 @@ function startHall3d() {
     hall.engine = hallEngine($('stage'), part => { hall.part = part; hall.mark = hall.touched = true; drawHall(); });
     if (!hall.engine) return;
     $('stage').addEventListener('lost', () => { hall.engine = null; $('hallMode').hidden = true; setMode3d('plan'); });
-    if (LOOK === 2) { document.querySelector('#hallMode [data-mode="3d"]').textContent = t('Фото'); $('hallHint').textContent = t('Зал на фото для примера, разметка вписана в его размер'); }
     $('hallMode').hidden = false; setMode3d('3d'); drawHall();
   }, { rootMargin: '300px' }).observe($('stage'));
 }

@@ -1,7 +1,7 @@
 'use strict';
 /* 3D-комната первого экрана. Если WebGL недоступен, остаётся плоская картинка. */
 (() => {
-  const T = window.THREE, holder = document.querySelector('.room');
+  const T = window.THREE, R = LOOK === 2 && typeof REAL === 'object' ? REAL : null, holder = document.querySelector('.room');
   if (!T || !holder) return;
   let gl;
   try { gl = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch { return; }
@@ -11,11 +11,12 @@
   gl.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 641 ? 1.75 : 2));
   const scene = new T.Scene(); scene.background = new T.Color(NAVY);
   const cam = new T.PerspectiveCamera(35, 1, .5, 60);
-  scene.add(new T.HemisphereLight('#eaf3ff', '#8a7a66', 1.7));
+  if (R) { R.sky(gl, scene); R.light(scene, [-4.5, 6.5, 5], 2.3, 1.7, { left: -7, right: 7, top: 6, bottom: -5, near: 1, far: 26 }); gl.shadowMap.autoUpdate = false; }
+  else scene.add(new T.HemisphereLight('#eaf3ff', '#8a7a66', 1.7));
   const sun = new T.DirectionalLight('#fff1dc', 2.3);
   sun.position.set(-4.5, 7.5, 6); sun.castShadow = true; sun.shadow.mapSize.setScalar(innerWidth < 641 ? 1024 : 2048); sun.shadow.radius = 5; sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
   Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 6, bottom: -5, near: 1, far: 22 });
-  scene.add(sun);
+  if (!R) scene.add(sun);
 
   /* ---------- Кирпичики ---------- */
   const mats = {};
@@ -115,8 +116,10 @@
     ],
   };
 
+  if (R) Object.assign(ROOMS, realRooms({ T, box, cyl, soft, mesh, mat, group, picture, at, tube, W }));
+
   /* ---------- Стена и пол ---------- */
-  const wall = mesh(new T.PlaneGeometry(44, 9), mat('#17304a', { roughness: .95 }), 0, 4.5, BACK); wall.castShadow = false;
+  const wall = mesh(new T.PlaneGeometry(44, 9), R ? R.plaster('#dfe3e3', 14, 3) : mat('#17304a', { roughness: .95 }), 0, 4.5, BACK); wall.castShadow = false;
   const base = box(44, .13, .04, WHITE, 0, .065, BACK + .02);
   scene.add(wall, base);
   const small = Math.min(screen.width, screen.height) < 641; // телефон: вчетверо меньше памяти
@@ -151,9 +154,9 @@
   const wake = () => { if (!need) { need = true; last = 0; requestAnimationFrame(frame); } };
   function furnish(id) {
     [real, copy].forEach(g => g && g.removeFromParent());
-    real?.traverse(o => { o.geometry?.dispose(); });
+    real?.traverse(o => { if (!o.userData.keep) o.geometry?.dispose(); });
     real = new T.Group(); real.add(...ROOMS[id]()); copy = new T.Group(); real.children.forEach(o => copy.add(flip(o)));
-    scene.add(real); under.add(copy); shown = id; born = calm ? 9 : 0;
+    scene.add(real); under.add(copy); shown = id; born = calm ? 9 : 0; gl.shadowMap.needsUpdate = true;
     if (!calm) view.a = rest.a - .45;
   }
   function set(s) {
@@ -164,11 +167,11 @@
       sheet.width = TW; sheet.height = TH;
       paint(sheet, s.lay, s.color, TW * .0093, s.second, ['wave', 'court'].includes(s.lay) ? TW / 2400 : 1);
       t.needsUpdate = true; gl.initTexture(t);
-      floorMat.opacity = matte ? 1 : .84; floorMat.roughness = matte ? .95 : .42;
+      floorMat.opacity = matte ? 1 : R ? .9 : .84; floorMat.roughness = matte ? .95 : .42;
       if (key) { spreading = true; spread = 0; if (calm) finish(); }
       key = k;
     }
-    if (s.object !== shown) furnish(s.object);
+    if (s.object !== shown) { if (!R || R.has(s.object)) furnish(s.object); else R.need(s.object).then(() => { if (showRoom.last.object === s.object && shown !== s.object) { furnish(s.object); wake(); } }); }
     wake();
   }
   function finish() { [front, next] = [next, front]; floorMat.map = front; uni.mapB.value = next; uni.uR.value = 0; spreading = false; }
@@ -178,7 +181,8 @@
     let busy = false;
     if (born < 2) {
       born += dt; busy = true;
-      real.children.forEach((o, i) => { const v = Math.max(.001, pop(Math.max(0, Math.min(1, (born - i * .06) / .6)))); [o, copy.children[i]].forEach(g => g.scale.setScalar(v)); });
+      gl.shadowMap.needsUpdate = true;
+      real?.children.forEach((o, i) => { const v = Math.max(.001, pop(Math.max(0, Math.min(1, (born - i * .06) / .6)))); [o, copy.children[i]].forEach(g => g.scale.setScalar(v)); });
     }
     if (spreading) { spread += dt; busy = true; uni.uR.value = .05 + 16 * (spread / 1.5) ** 1.7; if (spread > 1.5) finish(); }
     const f = calm ? 1 : 1 - Math.exp(-dt * 5);
@@ -219,6 +223,7 @@
   size(); set(showRoom.last);
   new ResizeObserver(size).observe(holder);
   set.fresh = () => { if (spreading) finish(); key = ''; }; // перерисовать пол, когда загрузилась съёмка материалов
+  if (R) R.wake.push(() => { gl.shadowMap.needsUpdate = true; wake(); });
   showRoom.engine = set;
   holder.classList.add('live');
   requestAnimationFrame(frame);

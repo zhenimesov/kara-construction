@@ -158,8 +158,11 @@
       <label for="fCover">Покрытие<select id="fCover"></select></label>
       <label for="fObject">Объект<select id="fObject"></select></label>
       <label for="fStage">Что сейчас<select id="fStage"><option>Готовим проект</option><option>Идёт стройка</option><option>Делаем ремонт</option><option>Участвуем в тендере</option></select></label>
+      <label for="fNeed">Что нужно<select id="fNeed"><option>Материал и укладка</option><option>Только материал</option><option>Только укладка</option></select></label>
+      <label for="fWhen">Когда нужно<select id="fWhen"><option>Пока узнаю цену</option><option>Как можно скорее</option><option>В течение месяца</option><option>Через 1–3 месяца</option></select></label>
       <label for="fCity">Город<input id="fCity" value="Астана" autocomplete="address-level2"></label>
-      <label for="fName" class="wide">Имя или компания<input id="fName" autocomplete="organization"></label>
+      <label for="fName">Имя или компания<input id="fName" autocomplete="organization"></label>
+      <label for="fNote" class="wide">Комментарий<input id="fNote" placeholder="например, что сейчас на полу"></label>
     </div>
   </form>
   <div class="result">
@@ -198,7 +201,7 @@
     <h2>Обсудим ваш объект</h2>
     <address>Астана, ул. Керей, Жанибек хандар, 44/1</address>
     <p class="acts">
-      <a class="btn" href="https://wa.me/77788889393" target="_blank" rel="noopener">Написать в WhatsApp</a>
+      <a class="btn" data-ask="business" href="https://wa.me/77788889393" target="_blank" rel="noopener">Написать в WhatsApp</a>
       <a class="btn line" href="https://2gis.kz/astana/firm/70000001091752840" target="_blank" rel="noopener">Маршрут в 2ГИС</a>
     </p>
   </div>
@@ -211,7 +214,7 @@
   <small>© <span id="year">2026</span> ТОО «Ka&amp;Ra Construction».</small>
 </footer>
 
-<div class="dock"><a href="tel:+77788889393">Позвонить</a><a href="#request">Рассчитать пол</a></div>
+<div class="dock"><a href="tel:+77788889393">Позвонить</a><a data-ask="business" href="https://wa.me/77788889393" target="_blank" rel="noopener">WhatsApp</a><a href="#request">Рассчитать</a></div>
 <script src="i18n.js"></script>
 <script src="floor.js"></script>
 <script src="main.js"></script>

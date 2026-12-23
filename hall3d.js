@@ -7,7 +7,8 @@ function hallEngine(holder, onPick) {
   gl.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.75 : 2));
   gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, 1, 400);
-  scene.add(new T.HemisphereLight('#f2f7ff', '#9a8a78', 2));
+  const R = LOOK === 2 && typeof REAL === 'object' ? REAL : null;
+  if (R) R.sky(gl, scene); scene.add(new T.HemisphereLight('#f2f7ff', '#9a8a78', R ? .7 : 2));
   const sun = new T.DirectionalLight('#fff3df', 2); sun.castShadow = true; sun.shadow.mapSize.setScalar(small ? 1024 : 2048); sun.shadow.radius = 4; sun.shadow.bias = -.0008; sun.shadow.normalBias = .04;
   scene.add(sun, sun.target);
 

@@ -1,7 +1,7 @@
 'use strict';
 /* Общее для обеих страниц: контакты, рисование пола, кнопки выбора */
 const PHONE = '77788889393', MAIL = 'misterpol.kz@gmail.com';
-// Два варианта сайта для выбора: 1 — нарисованные 3D-комнаты, 2 — настоящие съёмки. Ссылка ?v=2 запоминается
+// Два варианта сайта для выбора: 1 — нарисованные 3D-комнаты, 2 — реалистичные: модели, фактуры и свет со съёмок. Ссылка ?v=2 запоминается
 const LOOK = (() => { let s; try { s = localStorage.getItem('look'); } catch {} const v = new URLSearchParams(location.search).get('v') ?? s; const ok = v === '2' ? 2 : 1; try { localStorage.setItem('look', ok); } catch {} return ok; })();
 const withLook = url => LOOK === 2 && !/[?&]v=2/.test(url) ? url + (url.includes('?') ? '&' : '?') + 'v=2' : url.replace(/([?&])v=1&?/, '$1').replace(/[?&]$/, '');
 document.documentElement.classList.add('look' + LOOK);
@@ -10,6 +10,16 @@ const fmt = (n, d = 1) => n.toLocaleString(inRussian.on ? 'ru-RU' : LOCALE, { ma
 const up = n => Math.ceil(n - 1e-9);
 const num = v => Number(String(v).replace(LANG === 'en' ? /\s|,(?=\d{3})/g : /\s/g, '').replace(',', '.'));
 const good = (v, max) => v > 0 && v <= max;
+// Письмо магазину: приветствие, затем блоки с жирным заголовком (*так* выделяет WhatsApp). Пустые строки пропускаем
+const letter = (hello, ...blocks) => [hello, ...blocks.map(([head, ...rows]) => [head && `*${head}*`, ...rows.filter(Boolean)].filter(Boolean)).filter(b => b.length > 1 || b[0]?.[0] !== '*').map(b => b.join('\n'))].join('\n\n');
+const wa = text => `https://wa.me/${PHONE}?text=${encodeURIComponent(text)}`;
+// Анкеты для кнопок «Написать в WhatsApp»: клиент дописывает ответы после двоеточий
+const ASK = {
+  business: letter('Здравствуйте! Пишу с сайта KA&RA, нужен пол на объект.', ['Об объекте', 'Объект (школа, больница, офис, спортзал):', 'Город и адрес:', 'Площадь, м²:', 'Что сейчас (проект, стройка, ремонт, тендер):'], ['Что нужно', 'Покрытие, если уже выбрали:', 'Материал, укладка или всё вместе:', 'Когда нужно:'], ['Контакты', 'Имя и компания:', 'Когда удобно позвонить:'], ['', 'Проект, ведомость полов или фото пришлю следующим сообщением, если есть.']),
+  home: letter('Здравствуйте! Пишу с сайта MisterPol, нужен пол домой.', ['О комнате', 'Какая комната:', 'Размеры или площадь, м²:', 'Что сейчас на полу:'], ['Что нужно', 'Покрытие (ламинат, кварцвинил, линолеум, ковровая плитка):', 'Цвет:', 'Доставка и укладка (да или нет):', 'Когда нужно:'], ['Контакты', 'Имя:', 'Город и адрес:']),
+  docs: letter('Здравствуйте! Пишу с сайта KA&RA, нужны документы на покрытие.', ['Что прислать', 'Коллекция или артикул:', 'Документы (паспорт, сертификат КМ, гарантия):', 'Объём, м²:'], ['Об объекте', 'Объект и город:', 'К какому числу нужны документы:'], ['Контакты', 'Имя и компания:', 'Почта для документов:']),
+};
+document.querySelectorAll('[data-ask]').forEach(a => { a.href = wa(ASK[a.dataset.ask]); });
 const WOOD = tr([['Светлый дуб', '#d9b98c'], ['Натуральный дуб', '#bd8a55'], ['Орех', '#7d5033'], ['Серый дуб', '#a59c90'], ['Венге', '#46342b']]);
 
 /* ---------- Рисование пола ---------- */
@@ -184,7 +194,7 @@ addEventListener('load', () => setTimeout(() => {
   if (!document.querySelector('.room')) return;
   if (navigator.deviceMemory <= 2 || navigator.connection?.saveData) return; // слабый телефон или экономия трафика: остаётся картинка
   const add = (src, next) => { const t = document.createElement('script'); t.src = src; t.onload = next; document.head.append(t); };
-  if (LOOK === 2 && SHOT.failed !== true) { shots.then(() => add('assets/three.min.js', () => add('photo.js', () => { if ($('hall')) startHall3d(); }))); return; }
+  if (LOOK === 2) { shots.then(() => add('assets/three.min.js', () => add('assets/gltf.min.js', () => add('real.js', () => { add('room3d.js'); if ($('hall')) add('hall3d.js', () => startHall3d()); })))); return; }
   add('assets/three.min.js', () => { add('room3d.js'); if ($('hall')) shots.then(() => add('hall3d.js', () => startHall3d())); });
 }, 50));
 
