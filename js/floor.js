@@ -198,7 +198,9 @@ function showRoom(s) {
 }
 shots.then(() => { if (SHOT.wood && showRoom.last) { showRoom.engine?.fresh?.(); showRoom(showRoom.last); } });
 const got = new Map();
-const add = src => { if (!got.has(src)) got.set(src, new Promise((ok, no) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = no; document.head.append(t); })); return got.get(src); };
+// Номер версии из адреса этого файла: после обновления сайта браузер не смешает старые файлы с новыми
+const VERSION = new URL(document.currentScript.src).search;
+const add = src => { if (!got.has(src)) got.set(src, new Promise((ok, no) => { const t = document.createElement('script'); t.src = src + VERSION; t.onload = ok; t.onerror = no; document.head.append(t); })); return got.get(src); };
 async function loadRoom() {
   const n = ++loads; // щёлкнули ещё раз, пока грузилось: продолжает только последний запуск
   await shots; const kind = kindOf(showRoom.last);
