@@ -1,7 +1,7 @@
 'use strict';
 /* Общее для обеих страниц: контакты, рисование пола, кнопки выбора */
 const PHONE = '77788889393', MAIL = 'misterpol.kz@gmail.com';
-// Два вида 3D: 2 — «Живое» (модели, фактуры и свет со съёмок), 1 — «Мультяшное». Выбирают под комнатой, ссылка ?v=1 открывает мультяшное
+// Два вида 3D: 2 — «Живое» (модели, фактуры и свет со съёмок), 1 — «Макет». Выбирают под комнатой, ссылка ?v=1 открывает макет
 let LOOK = (() => { const v = new URLSearchParams(location.search).get('v'); let s; try { if (v) localStorage.setItem('view3d', v); s = localStorage.getItem('view3d'); } catch {} return (v ?? s) === '1' ? 1 : 2; })();
 const withLook = url => { const u = new URL(url); u.searchParams.delete('v'); if (LOOK === 1) u.searchParams.set('v', 1); return u.href; };
 document.documentElement.classList.add('look' + LOOK);
@@ -269,7 +269,7 @@ async function shareFloor(code, button) {
 }
 const sharedFloor = () => (location.hash.match(/^#pol=([\w.]+)$/)?.[1] || '').split('.');
 
-/* ---------- Вид 3D: живое или мультяшное ---------- */
+/* ---------- Вид 3D: живое или макет ---------- */
 function setLook(v) {
   if (v === LOOK) return;
   document.documentElement.classList.replace('look' + LOOK, 'look' + v); LOOK = v;
@@ -277,7 +277,7 @@ function setLook(v) {
   if (/[?&]v=/.test(location.search)) history.replaceState(null, '', withLook(location.href));
   drawLooks(); load3d();
 }
-const drawLooks = () => document.querySelectorAll('.looks div').forEach(b => buttons(b, [[2, t('Живое')], [1, t('Мультяшное')]], LOOK, setLook));
+const drawLooks = () => document.querySelectorAll('.looks div').forEach(b => buttons(b, [[2, t('Живое')], [1, t('Макет')]], LOOK, setLook));
 drawLooks();
 
 /* ---------- Мелочи страниц ---------- */
