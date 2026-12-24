@@ -141,7 +141,7 @@ function estimate() {
   if (ROLLED.includes(id)) { const r = rolls(id, total, pieces); r.lines.forEach(([n, v]) => add(t(n), v)); note = r.note + ' ' + note; }
   const stick = glueLines(id, area); stick.lines.forEach(([n, v]) => add(t(n), v)); if (stick.note) note = stick.note + ' ' + note;
   if (id === 'vinyl') note = t('Клей нужен для LVT, замковый SPC кладут без него.') + ' ' + note;
-  if (byRooms) add(t('Плинтус'), t('до {0} м', fmt(up(rooms.reduce((s, r) => s + 2 * (r.l + r.w), 0)))));
+  if (byRooms) plinthLines(id, up(rooms.reduce((s, r) => s + 2 * (r.l + r.w), 0))).forEach(([n, v]) => add(t(n), v));
   if (PRICES[id] > 0) add(t('Материал примерно'), `${fmt(total * PRICES[id], 0)} ₸`);
   return { area, total, rooms, lines, note, caption: t('Нужно материала') };
 }

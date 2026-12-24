@@ -2,6 +2,32 @@
 /* Три языка. Ключ: русский текст со страницы, значение: [казахский, английский].
    Чтобы поправить перевод, меняйте строку здесь. */
 const DICT = {
+  /* Плинтус */
+  'Планки плинтуса «Идеал»': ['«Идеал» плинтус тақтайшалары', 'Skirting lengths, Ideal'],
+  'Планки плинтуса': ['Плинтус тақтайшалары', 'Skirting lengths'],
+  '{0} шт. по {1} м': ['{1} м-ден {0} дана', '{0} pcs of {1} m'],
+  'Для линолеума «Идеал», планка 2,2 м. Для ковровой плитки планка 2,7 м': ['Линолеумге «Идеал», ұзындығы 2,2 м. Кілем плиткасына ұзындығы 2,7 м', 'For sheet vinyl: Ideal, 2.2 m lengths. For carpet tiles: 2.7 m lengths'],
+  /* Съёмный спортивный пол */
+  'Съёмный спортивный пол': ['Жиналмалы спорт едені', 'Portable sports floor'],
+  'Рулоны Gerflor Taraflex раскатывают перед соревнованиями, а после скатывают и убирают. Зал снова свободен для других дел.': ['Gerflor Taraflex орамдарын жарыс алдында төсейді, кейін орап, жинап қояды. Зал қайтадан басқа істерге бос болады.', 'Gerflor Taraflex rolls are laid out before a competition, then rolled up and put away. The hall is free for other uses again.'],
+  'Узнать цену и срок': ['Бағасы мен мерзімін білу', 'Get price and lead time'],
+  'Характеристики в каталоге': ['Каталогтағы сипаттамалар', 'Specifications in the catalogue'],
+  'Рулоны спортивного пола раскатывают поверх старого пола': ['Спорт еденінің орамдары ескі еденнің үстіне төселуде', 'Sports floor rolls being laid over an existing floor'],
+  'Для бадминтона': ['Бадминтонға', 'For badminton'],
+  'Taraflex Badminton Portable, толщина 3,9 мм. Сделан для турниров и временных площадок.': ['Taraflex Badminton Portable, қалыңдығы 3,9 мм. Турнирлер мен уақытша алаңдарға арналған.', 'Taraflex Badminton Portable, 3.9 mm thick. Made for tournaments and temporary courts.'],
+  'Для настольного тенниса': ['Үстел теннисіне', 'For table tennis'],
+  'Taraflex Table Tennis Portable, толщина 3,7 мм. Подходит и для пиклбола.': ['Taraflex Table Tennis Portable, қалыңдығы 3,7 мм. Пиклболға да жарайды.', 'Taraflex Table Tennis Portable, 3.7 mm thick. Also suits pickleball.'],
+  'Для волейбола': ['Волейболға', 'For volleyball'],
+  'Taraflex Sport M Plus, толщина 7,5 мм. Бывает съёмным и постоянным, под покрытием мягкая пена.': ['Taraflex Sport M Plus, қалыңдығы 7,5 мм. Жиналмалы да, тұрақты да болады, астында жұмсақ көбік қабаты бар.', 'Taraflex Sport M Plus, 7.5 mm thick. Portable or permanent, with a soft foam backing.'],
+  'Для праздников в спортзале': ['Спорт залындағы мерекелерге', 'For events in a sports hall'],
+  'Taraflex Bateco, толщина 1,5 мм. Это защита: рулоны стелют поверх спортивного пола, играть на них нельзя.': ['Taraflex Bateco, қалыңдығы 1,5 мм. Бұл қорғаныс: орамдар спорт еденінің үстіне төселеді, оның үстінде ойнауға болмайды.', 'Taraflex Bateco, 1.5 mm thick. This is protection: the rolls go over the sports floor and are not for playing on.'],
+  'Данные из открытых материалов Gerflor, проверены 24.12.2026. Наличие, срок поставки и соответствие правилам ваших соревнований подтвердим документами до заказа.': ['Деректер Gerflor ашық материалдарынан алынды, 24.12.2026 тексерілді. Қолда бары, жеткізу мерзімі және жарысыңыздың ережесіне сәйкестігін тапсырысқа дейін құжаттармен растаймыз.', 'Data from published Gerflor materials, checked on 24.12.2026. We confirm availability, lead time and compliance with your competition rules with documents before you order.'],
+  'Съёмный, для бадминтона': ['Жиналмалы, бадминтонға', 'Portable, for badminton'],
+  'Съёмный, для настольного тенниса': ['Жиналмалы, үстел теннисіне', 'Portable, for table tennis'],
+  'Съёмный или постоянный, для волейбола': ['Жиналмалы немесе тұрақты, волейболға', 'Portable or permanent, for volleyball'],
+  'Без клея, съёмная': ['Желімсіз, жиналмалы', 'No adhesive, portable'],
+  'Съёмная или постоянная': ['Жиналмалы немесе тұрақты', 'Portable or permanent'],
+  'Европейский пожарный класс': ['Еуропалық өрт класы', 'European fire class'],
   /* Комплексное снабжение */
   'Комплексное снабжение объекта полами | KA&RA Construction': ['Объектіні еденмен кешенді жабдықтау | KA&RA Construction', 'Complete flooring supply for your site | KA&RA Construction'],
   'Покрытие, клей, шнур, плинтус, доставка и укладка от одного поставщика. Соберите список на объект онлайн. Астана и весь Казахстан.': ['Жабын, желім, бау, плинтус, жеткізу және төсеу бір жеткізушіден. Объектіге тізімді онлайн жинаңыз. Астана және бүкіл Қазақстан.', 'Flooring, adhesive, welding rod, skirting, delivery and installation from one supplier. Build your site list online. Astana and all of Kazakhstan.'],
@@ -119,7 +145,7 @@ const DICT = {
   'Сколько нужно, м²': ['Қанша керек, м²', 'Area needed, m²'],
   'Скачать для Excel': ['Excel үшін жүктеу', 'Download for Excel'],
   'Таблица характеристик': ['Сипаттамалар кестесі', 'Specification table'],
-  'Данные из открытых технических описаний коллекций, проверены 23.12.2026. Вес рулона расчётный, без упаковки. К площади добавлено 5% на подрезку. Для проекта и тендера сверяйте цифры с паспортом и сертификатом партии.': ['Деректер коллекциялардың ашық техникалық сипаттамаларынан алынды, 23.12.2026 тексерілді. Орам салмағы есептік, қаптамасыз. Ауданға кесуге 5% қосылды. Жоба мен тендер үшін сандарды партияның паспорты және сертификатымен салыстырыңыз.', 'Data comes from published collection specifications, checked on 23.12.2026. Roll weight is calculated, without packaging. 5% is added for trimming. For projects and tenders, check the figures against the data sheet and certificate of your batch.'],
+  'Данные из открытых технических описаний коллекций, проверены 23–24.12.2026. Вес рулона расчётный, без упаковки. К площади добавлено 5% на подрезку. Для проекта и тендера сверяйте цифры с паспортом и сертификатом партии.': ['Деректер коллекциялардың ашық техникалық сипаттамаларынан алынды, 23.12.2026 тексерілді. Орам салмағы есептік, қаптамасыз. Ауданға кесуге 5% қосылды. Жоба мен тендер үшін сандарды партияның паспорты және сертификатымен салыстырыңыз.', 'Data comes from published collection specifications, checked on 23.12.2026. Roll weight is calculated, without packaging. 5% is added for trimming. For projects and tenders, check the figures against the data sheet and certificate of your batch.'],
   'Документы для проекта и тендера': ['Жоба мен тендерге арналған құжаттар', 'Documents for projects and tenders'],
   'Напишите коллекцию и объём. Подберём документы на вашу партию.': ['Коллекция мен көлемін жазыңыз. Партияңызға құжаттарды дайындаймыз.', 'Tell us the collection and quantity. We will prepare documents for your batch.'],
   'Запросить документы': ['Құжаттарды сұрау', 'Request documents'],

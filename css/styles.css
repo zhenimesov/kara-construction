@@ -209,3 +209,7 @@ html[lang=kk] h1{font-size:clamp(28px,3.2vw,44px)}html[lang=kk] .pitch h1{max-wi
 @media(max-width:560px){.masthead.snab::before{background-image:url(../assets/photo/laying.jpg)}.kit dl div{grid-template-columns:1fr;gap:4px}.snab-row{grid-template-columns:1fr 96px 34px;gap:6px}.snab-row select{padding:0 24px 0 8px;background-position:right 7px center;font-size:14px}.snab-row input{padding:0 10px}#need{font-size:15px}#need dd{flex:0 1 auto;max-width:58%}#need dt{flex:1 1 42%}}
 @media(max-width:360px){#need{font-size:14px}#need div{gap:8px}#need dt{overflow-wrap:anywhere;hyphens:auto}#need small{font-size:13px}}
 #hallAbout{font-size:15px;color:#c8d2da}
+
+/* Съёмный спортивный пол */
+.split2{display:grid;grid-template-columns:1fr 1.1fr;gap:28px clamp(28px,5vw,72px);align-items:center}.split2 h2+p{margin:14px 0 24px;max-width:34em}.split2 svg{display:block;width:100%;height:auto}.mobile .acts{display:flex;flex-wrap:wrap;gap:12px}.who.four{grid-template-columns:repeat(4,1fr);gap:28px}.who.four p{margin-bottom:0}.mobile .terms{margin-top:32px;font-size:15px}
+@media(max-width:1000px){.split2{grid-template-columns:1fr}.who.four{grid-template-columns:1fr 1fr}}@media(max-width:560px){.who.four{grid-template-columns:1fr}.mobile .acts .btn{width:100%}}

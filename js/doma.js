@@ -38,7 +38,7 @@ function calculate() {
   $('len').setAttribute('aria-invalid', !okL); $('wid').setAttribute('aria-invalid', !okW);
   const spare = ['herring', 'chevron'].includes(state.lay) ? 10 : 5, total = Math.ceil(l * w * (100 + spare) / 10 - 1e-9) / 10;
   const look = `${k.name}, ${low(k.tones[state.tone][0])}${k.lays.length > 1 ? ', ' + low(LAYS[state.lay]) : ''}`;
-  const lines = okL && okW ? [[t('Комната'), t('{0} м²', fmt(l * w))], [t('Запас на подрезку'), `${spare}%`], ...(p > 0 && state.cover !== 'lino' ? [[t('Пачек'), up(total / p)]] : []), [t('Плинтус'), t('до {0} м', fmt(up(2 * (l + w))))]] : [];
+  const lines = okL && okW ? [[t('Комната'), t('{0} м²', fmt(l * w))], [t('Запас на подрезку'), `${spare}%`], ...(p > 0 && state.cover !== 'lino' ? [[t('Пачек'), up(total / p)]] : []), ...plinthLines(state.cover, up(2 * (l + w))).map(([n, v]) => [t(n), v])] : [];
   $('total').textContent = lines.length ? t('{0} м²', fmt(total)) : t('– м²');
   $('lines').innerHTML = lines.map(([n, v]) => `<div><dt>${n}</dt><dd>${v}</dd></div>`).join('');
   $('detail').textContent = !lines.length ? t('Проверьте размеры: числа от 0,1 до 1000, например 4,5.') : look + '.' + (state.cover === 'lino' ? ' ' + t('Точный метраж зависит от ширины рулона.') : '');
@@ -47,7 +47,7 @@ function calculate() {
     const floor = `${toRu(k.name)}, ${low(toRu(k.tones[state.tone][0]))}${k.lays.length > 1 ? ', ' + low(toRu(LAYS[state.lay])) : ''}`, name = $('name').value.trim();
     return letter('Здравствуйте! Пишу с сайта MisterPol, нужен пол для дома.',
       ['Покрытие', floor, `Посмотреть этот пол: ${withLook(location.href.split(/[?#]/)[0] + '?lang=ru')}#pol=${floorCode()}`],
-      ['Расчёт с сайта', `Комната: ${fmt(l, 2)} × ${fmt(w, 2)} м`, `Нужно с запасом ${spare}%: ${fmt(total)} м²`, p > 0 && state.cover !== 'lino' && `Пачек: ${up(total / p)}`, `Плинтус: до ${fmt(up(2 * (l + w)))} м`],
+      ['Расчёт с сайта', `Комната: ${fmt(l, 2)} × ${fmt(w, 2)} м`, `Нужно с запасом ${spare}%: ${fmt(total)} м²`, p > 0 && state.cover !== 'lino' && `Пачек: ${up(total / p)}`, ...plinthLines(state.cover, up(2 * (l + w))).map(([n, v]) => `${n}: ${v}`)],
       ['Что нужно', toRu($('need').value), 'Подскажите, пожалуйста: цену за м², наличие и срок доставки.'],
       ['Контакты', `Имя: ${name}`, `Город и адрес: ${$('city').value.trim()}`, 'Когда удобно позвонить: ']);
   });
