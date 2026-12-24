@@ -190,7 +190,7 @@ function buttons(box, items, current, pick) {
 /* ---------- Комната: плоская сразу, 3D после загрузки ---------- */
 // Комнаты, просчитанные заранее (assets/live). Остальные в «Живом» показывает обычное 3D
 const LIVE = ['school', 'office', 'medical', 'sport', 'server', 'home'], kindOf = s => LOOK === 2 && LIVE.includes(s.object) ? 'live' : 'toon';
-let stopRoom3d = null, loads = 0, hallLoads = 0, hallReady = false;
+let stopRoom3d = null, loads = 0;
 function showRoom(s) {
   showRoom.last = s;
   if (showRoom.engine && showRoom.kind !== kindOf(s)) loadRoom(); // у этой комнаты другой показ
@@ -208,10 +208,8 @@ async function loadRoom() {
 }
 async function loadHall() {
   if (!$('hall')) return;
-  const n = ++hallLoads; await shots;
-  await add('js/three.min.js'); if (LOOK === 2) await add('js/real.js'); await add('js/hall3d.js');
-  if (n !== hallLoads) return;
-  if (hallReady) restartHall3d(); else { hallReady = true; startHall3d(); }
+  await shots; await add('js/three.min.js'); await add('js/real.js'); await add('js/hall3d.js');
+  startHall3d();
 }
 function load3d() { loadRoom(); loadHall(); }
 addEventListener('load', () => setTimeout(() => {
@@ -275,7 +273,7 @@ function setLook(v) {
   document.documentElement.classList.replace('look' + LOOK, 'look' + v); LOOK = v;
   try { localStorage.setItem('view3d', v); } catch {}
   if (/[?&]v=/.test(location.search)) history.replaceState(null, '', withLook(location.href));
-  drawLooks(); load3d();
+  drawLooks(); loadRoom();
 }
 const drawLooks = () => document.querySelectorAll('.looks div').forEach(b => buttons(b, [[2, t('Живое')], [1, t('Макет')]], LOOK, setLook));
 drawLooks();

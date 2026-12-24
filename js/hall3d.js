@@ -7,7 +7,7 @@ function hallEngine(holder, onPick) {
   gl.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.75 : 2));
   gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, 1, 400);
-  const R = LOOK === 2 && typeof REAL === 'object' ? REAL : null;
+  const R = typeof REAL === 'object' ? REAL : null;
   if (R) R.sky(gl, scene); scene.add(new T.HemisphereLight('#f2f7ff', '#9a8a78', R ? .7 : 2));
   const sun = new T.DirectionalLight('#fff3df', 2); sun.castShadow = true; sun.shadow.mapSize.setScalar(small ? 1024 : 2048); sun.shadow.radius = 4; sun.shadow.bias = -.0008; sun.shadow.normalBias = .04;
   scene.add(sun, sun.target);
@@ -128,7 +128,7 @@ function hallEngine(holder, onPick) {
   }
 
   /* ---------- Камера и показ ---------- */
-  const view = { a: calm ? .5 : 1.15, e: calm ? .56 : .3, ta: .5, te: .56 }, v = new T.Vector3();
+  const view = { a: calm ? 0 : .6, e: calm ? .72 : .4, ta: 0, te: .72 }, v = new T.Vector3();
   let need = false, last = 0, onScreen = true, dist = 0;
   const wake = () => { if (!need && onScreen) { need = true; last = 0; requestAnimationFrame(frame); } };
   function place(d) { const c = Math.cos(view.e); cam.position.set(Math.sin(view.a) * c * d, Math.sin(view.e) * d, Math.cos(view.a) * c * d); cam.lookAt(0, .6, 0); cam.updateMatrixWorld(); }
@@ -137,7 +137,7 @@ function hallEngine(holder, onPick) {
     let lo = 5, hi = 300;
     for (let i = 0; i < 18; i++) {
       const d = (lo + hi) / 2; place(d);
-      const ok = [-1, 1].every(x => [-1, 1].every(z => [0, H].every(y => { const far = x * Math.sin(view.a) + z * Math.cos(view.a) < 0; if (y && !far) return true; v.set(x * now.L / 2, y, z * now.W / 2).project(cam); return Math.abs(v.x) < .95 && v.y > (cam.aspect < 1.25 ? -.7 : -.86) && v.y < .95 && v.z < 1; })));
+      const ok = [-1, 1].every(x => [-1, 1].every(z => [0, H].every(y => { if (y && x * cam.position.x > now.L / 2 && z * cam.position.z > now.W / 2) return true; /* обе стены этого угла не видны */ v.set(x * now.L / 2, y, z * now.W / 2).project(cam); return Math.abs(v.x) < (cam.aspect < 1.25 ? .93 : .86) && v.y > (cam.aspect < 1.25 ? -.66 : -.8) && v.y < .95 && v.z < 1; })));
       ok ? hi = d : lo = d;
     }
     return hi;
@@ -150,13 +150,13 @@ function hallEngine(holder, onPick) {
     if (born < 1.2) { born += dt; busy = true; const g = real.userData.gear, i = copy.children[1]; g.children.forEach((o, n) => { const q = Math.max(.001, Math.min(1, (born - n * .07) / .5)), s = 1 - (1 - q) ** 3; o.scale.y = i.children[n].scale.y = s; }); }
     const d = best(); dist = dist ? dist + (d - dist) * (calm ? 1 : Math.min(1, f * 2)) : d; if (Math.abs(d - dist) > .02) busy = true;
     place(dist);
-    real.userData.labels.forEach((s, i) => { const [x, z] = s.userData.at, side = i ? Math.sign(Math.sin(view.a)) || 1 : Math.sign(Math.cos(view.a)) || 1, o = dist * .03; s.position.set(i ? side * (x + o) : 0, 0, i ? 0 : side * (z + o)); s.scale.set(dist * .085, dist * .032, 1); });
+    real.userData.labels.forEach((s, i) => { const [x, z] = s.userData.at, side = i ? Math.sign(Math.sin(view.a)) || 1 : Math.sign(Math.cos(view.a)) || 1, o = dist * .03, face = Math.abs(i ? Math.cos(view.a) : Math.sin(view.a)) > .85 ? .92 : 0; /* смотрим прямо: подпись у ближнего угла, а не поверх стены */ s.position.set(i ? side * (x + o * (face ? 1.2 : 1)) : face * now.L / 2 * Math.sign(Math.sin(view.a)), 0, i ? face * now.W / 2 * Math.sign(Math.cos(view.a)) : side * (z + o * (face ? 1.2 : 1))); s.scale.set(dist * .085, dist * .032, 1); });
     gl.render(scene, cam); need = busy && onScreen; if (need) requestAnimationFrame(frame);
   }
   const el = gl.domElement; el.id = 'hallView'; el.setAttribute('aria-hidden', 'true'); holder.append(el);
   function resize() {
     const w = holder.clientWidth, h = holder.clientHeight; if (!w || !h) return;
-    if (!holder.classList.contains('turned')) { const tall = w / h < 1.25; view.ta = tall ? 1.02 : .5; view.te = tall ? .72 : .56; if (calm) { view.a = view.ta; view.e = view.te; } } // на телефоне зал уходит вглубь
+    if (!holder.classList.contains('turned')) { const tall = w / h < 1.25; view.ta = tall ? Math.PI / 2 : 0; view.te = tall ? .85 : .72; if (calm) { view.a = view.ta; view.e = view.te; } } // зал стоит ровно; на высоком экране уходит вглубь
     gl.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); dist = 0; wake(); }
 
   /* ---------- Мышь и палец ---------- */
