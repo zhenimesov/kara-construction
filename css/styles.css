@@ -137,8 +137,8 @@ html[lang=kk] h1{font-size:clamp(28px,3.2vw,44px)}html[lang=kk] .pitch h1{max-wi
 .bench{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:32px;align-items:start}.panel{display:grid;gap:24px}
 .stage{position:sticky;top:16px;height:min(620px,calc(100vh - 32px));border-radius:6px;background:radial-gradient(75% 95% at 50% 50%,#7fa3c4,#3f6488 45%,var(--navy2) 100%);overflow:hidden}
 #plan{position:absolute;inset:16px 20px;width:calc(100% - 40px);height:calc(100% - 32px)}#plan [data-part]{cursor:pointer}.in3d #plan{visibility:hidden}
-#hallView{position:absolute;inset:0;display:block;visibility:hidden;touch-action:pan-y;cursor:grab}.in3d #hallView{visibility:visible;animation:show .8s}@keyframes show2{from{opacity:0}}.in3d #hallView{animation-name:show2}
-#hallMode{position:absolute;z-index:1;top:12px;right:12px;gap:0}.stage .hint{right:12px;bottom:12px}#hallMode button{border-radius:0}#hallMode button[aria-pressed=false]{background:var(--navy)}#hallMode button:first-child{border-radius:6px 0 0 6px}#hallMode button:last-child{border-radius:0 6px 6px 0}
+#hallView,#hallLive{position:absolute;inset:0;width:100%;height:100%;display:block;visibility:hidden;touch-action:pan-y;cursor:grab}.in3d :is(#hallView,#hallLive){visibility:visible;animation:show .8s}@keyframes show2{from{opacity:0}}.in3d :is(#hallView,#hallLive){animation-name:show2}
+#hallMode{position:absolute;z-index:1;top:12px;left:12px;gap:0}.stage .hint{right:12px;bottom:12px}#hallMode button{border-radius:0}#hallMode button[aria-pressed=false]{background:var(--navy)}#hallMode button:first-child{border-radius:6px 0 0 6px}#hallMode button:last-child{border-radius:0 6px 6px 0}
 .turned .hint{opacity:0}
 .paint{display:grid;gap:20px}#paintName{font-size:17px;font-weight:600;color:#fff}
 .opts{display:flex;flex-wrap:wrap;gap:8px}.opts button{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;border:0;border-radius:6px;background:var(--navy3);color:#fff;font:500 16px/1.2 Montserrat,system-ui,sans-serif;text-align:left;cursor:pointer}.opts button:hover{background:#3a5d80}.opts button[aria-pressed=true]{background:var(--orange);color:var(--ink)}
@@ -208,3 +208,4 @@ html[lang=kk] h1{font-size:clamp(28px,3.2vw,44px)}html[lang=kk] .pitch h1{max-wi
 @media(max-width:900px){.kit,.who{grid-template-columns:1fr}}
 @media(max-width:560px){.masthead.snab::before{background-image:url(../assets/photo/laying.jpg)}.kit dl div{grid-template-columns:1fr;gap:4px}.snab-row{grid-template-columns:1fr 96px 34px;gap:6px}.snab-row select{padding:0 24px 0 8px;background-position:right 7px center;font-size:14px}.snab-row input{padding:0 10px}#need{font-size:15px}#need dd{flex:0 1 auto;max-width:58%}#need dt{flex:1 1 42%}}
 @media(max-width:360px){#need{font-size:14px}#need div{gap:8px}#need dt{overflow-wrap:anywhere;hyphens:auto}#need small{font-size:13px}}
+#hallAbout{font-size:15px;color:#c8d2da}

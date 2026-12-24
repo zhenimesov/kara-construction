@@ -155,20 +155,57 @@ $('hall').addEventListener('click', e => {
 });
 $('hallSend').onclick = () => window.open(wa(hallMessage()), '_blank', 'noopener');
 $('hallSave').onclick = savePlan;
-function setMode3d(mode) {
-  hall.mode = mode; $('stage').classList.toggle('in3d', mode === '3d'); $('hallHint').hidden = mode !== '3d';
-  document.querySelectorAll('#hallMode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+/* ---------- Пол зала на холсте: 1 единица = 1 метр. zoom: во сколько раз уменьшен план, фактура остаётся настоящего размера ---------- */
+function hallPaint(c, p, zoom = 1) {
+  const boards = hallPaint.boards ??= (() => {
+    const b = document.createElement('canvas'), x = b.getContext('2d'), r = random(5); b.width = 800; b.height = 480;
+    for (let y = 0, j = 0; y < 480; y += 16, j++) for (let u = -200 * (j * .37 % 1); u < 800; u += 200) { x.save(); x.translate(u, y); x.beginPath(); x.rect(0, 0, 200, 16); x.clip(); plank(x, 200, 16, '#c98f52', r); x.restore(); }
+    return b;
+  })();
+  const wood = c.createPattern(boards, 'repeat'), all = new Path2D(rect(200, 200)); wood.setTransform(new DOMMatrix().scale(.01 / zoom));
+  p.parts.forEach((x, i) => { const [n, color] = HALL_COLORS[colorOf(x.id)]; c.fillStyle = n === 'Под дерево' ? wood : color; c.fill(i ? new Path2D(x.d) : all); });
+  if (SHOT.chip) { c.save(); const g = c.createPattern(SHOT.chip, 'repeat'); g.setTransform(new DOMMatrix().scale(1.6 / 512 / zoom)); c.globalCompositeOperation = 'hard-light'; c.globalAlpha = .6; c.fillStyle = g; c.fill(all); c.restore(); }
+  c.lineWidth = zoom === 1 ? Math.max(.09, p.L / 330) : .06 / zoom; c.lineJoin = 'miter'; p.lines.forEach(x => { c.strokeStyle = HALL_COLORS[colorOf(x.id)][1]; c.stroke(new Path2D(x.d)); });
+  if (hall.mark) { const m = [...p.parts, ...p.lines].find(x => x.id === hall.part); c.strokeStyle = '#ffb648'; c.lineWidth *= 1.6; c.setLineDash([.55, .35]); if (m) c.stroke(new Path2D(m.d)); c.setLineDash([]); }
 }
-$('hallMode').onclick = e => { const b = e.target.closest('button'); if (b) setMode3d(b.dataset.mode); };
-const openHall3d = () => hall.engine = hallEngine($('stage'), part => { hall.part = part; hall.mark = hall.touched = true; drawHall(); });
-// 3D включается, когда до раздела долистали: до этого память не занята
+
+/* ---------- Виды: живое, 3D, план ---------- */
+const pickPart = part => { hall.part = part; hall.mark = hall.touched = true; drawHall(); };
+// Живой зал просчитан заранее, его размеры не меняются. Кладём туда половину площадки так, чтобы кольцо и ворота стояли на месте
+function liveFit(p) {
+  const f = p.main ? p.fits[p.main] : { l: p.L, w: p.W, k: 1 }, zoom = Math.min(.66 / f.k, 4.95 / (f.w / 2));
+  return { zoom, x0: 1.45, z0: -1.5 + f.l / 2 * zoom }; // точка (0, 0) плана в комнате
+}
+function openLive() {
+  const probe = document.createElement('canvas').getContext('2d');
+  const view = startLive({
+    holder: $('stage'), key: s => JSON.stringify([s.p.L, s.p.W, hall.on, hall.fill, hall.line, hall.mark && hall.part]),
+    draw({ p }, c, m, [left, top]) { const { zoom, x0, z0 } = liveFit(p), k = zoom * m; c.setTransform(0, k, k, 0, (x0 - left) * m, (z0 - top) * m); hallPaint(c, p, zoom); c.setTransform(1, 0, 0, 1, 0, 0); },
+    pick(x, z) {
+      const p = plan(); if (!p) return; const { zoom, x0, z0 } = liveFit(p), u = (z - z0) / zoom, v = (x - x0) / zoom; probe.lineWidth = .3 / zoom;
+      pickPart(([...p.lines].reverse().find(l => probe.isPointInStroke(new Path2D(l.d), u, v)) ?? [...p.parts].reverse().find(l => probe.isPointInPath(new Path2D(l.d), u, v)) ?? p.parts[0]).id);
+    },
+    lost: () => { hall.engine = null; setHallView('3d'); },
+  });
+  return view && { set: p => view.set({ object: 'sport', p }), stop: view.stop, turn: view.turn };
+}
+let hallTry = 0;
+async function setHallView(mode) {
+  const n = ++hallTry; hall.mode = mode;
+  document.querySelectorAll('#hallMode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+  $('hallHint').hidden = mode === 'plan'; $('hallAbout').hidden = mode !== 'live'; $('stage').classList.toggle('in3d', mode !== 'plan' && hall.kind === mode && !!hall.engine);
+  if (mode === 'plan' || hall.kind === mode && hall.engine) return;
+  try { if (mode === 'live') await add('js/live.js'); else { await add('js/three.min.js'); await add('js/real.js'); await add('js/hall3d.js'); } } catch { if (n === hallTry) setHallView('plan'); return; }
+  if (n !== hallTry) return; // уже выбрали другой вид
+  hall.engine?.stop(); hall.kind = mode; hall.engine = mode === 'live' ? openLive() : hallEngine($('stage'), pickPart);
+  if (!hall.engine) return setHallView(mode === 'live' ? '3d' : 'plan');
+  $('stage').classList.add('in3d'); drawHall();
+}
+$('hallMode').onclick = e => { const b = e.target.closest('button'); if (b) setHallView(b.dataset.mode); };
+$('stage').addEventListener('lost', () => { hall.engine = null; setHallView('plan'); });
+// Объём включается, когда до раздела долистали: до этого память не занята
 function startHall3d() {
-  new IntersectionObserver((e, o) => {
-    if (!e.some(x => x.isIntersecting)) return; o.disconnect();
-    if (!openHall3d()) return;
-    $('stage').addEventListener('lost', () => { hall.engine = null; $('hallMode').hidden = true; setMode3d('plan'); });
-    $('hallMode').hidden = false; setMode3d('3d'); drawHall();
-  }, { rootMargin: '300px' }).observe($('stage'));
+  new IntersectionObserver((e, o) => { if (!e.some(x => x.isIntersecting)) return; o.disconnect(); $('hallMode').hidden = false; setHallView('live'); }, { rootMargin: '300px' }).observe($('stage'));
 }
 let planWidth = 0;
 new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== planWidth) { planWidth = w; drawHall(); } }).observe($('plan'));

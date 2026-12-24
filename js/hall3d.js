@@ -76,8 +76,6 @@ function hallEngine(holder, onPick) {
 
   /* ---------- Пол ---------- */
   const TW = Math.min(small ? 2048 : 3072, gl.capabilities.maxTextureSize), sheet = document.createElement('canvas');
-  const boards = document.createElement('canvas'); boards.width = 800; boards.height = 480;
-  { const c = boards.getContext('2d'), r = random(5); for (let y = 0, j = 0; y < 480; y += 16, j++) for (let x = -200 * (j * .37 % 1); x < 800; x += 200) { c.save(); c.translate(x, y); c.beginPath(); c.rect(0, 0, 200, 16); c.clip(); plank(c, 200, 16, '#c98f52', r); c.restore(); } }
   let floorTex = null, size = '';
   const floorMat = new T.MeshStandardMaterial({ roughness: .4, transparent: true, opacity: .92 }), floor = new T.Mesh(new T.PlaneGeometry(1, 1), floorMat);
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; floor.renderOrder = 2;
@@ -86,11 +84,7 @@ function hallEngine(holder, onPick) {
   function drawFloor(p) {
     const k = TW / p.L, h = Math.round(p.W * k), c = sheet.getContext('2d'); sheet.width = TW; sheet.height = h;
     c.setTransform(k, 0, 0, k, TW / 2, h / 2);
-    const wood = c.createPattern(boards, 'repeat'); wood.setTransform(new DOMMatrix().scale(.01));
-    p.parts.forEach(x => { const [n, color] = HALL_COLORS[colorOf(x.id)]; c.fillStyle = n === 'Под дерево' ? wood : color; c.fill(new Path2D(x.d)); });
-    if (SHOT.chip) { c.save(); const g = c.createPattern(SHOT.chip, 'repeat'); g.setTransform(new DOMMatrix().scale(1.6 / 512)); c.globalCompositeOperation = 'hard-light'; c.globalAlpha = .6; c.fillStyle = g; c.fillRect(-p.L / 2, -p.W / 2, p.L, p.W); c.restore(); }
-    c.lineWidth = Math.max(.09, p.L / 330); c.lineJoin = 'miter'; p.lines.forEach(x => { c.strokeStyle = HALL_COLORS[colorOf(x.id)][1]; c.stroke(new Path2D(x.d)); });
-    if (hall.mark) { const m = [...p.parts, ...p.lines].find(x => x.id === hall.part); c.strokeStyle = '#ffb648'; c.lineWidth *= 1.6; c.setLineDash([.55, .35]); if (m) c.stroke(new Path2D(m.d)); c.setLineDash([]); }
+    hallPaint(c, p);
     floorTex?.dispose(); floorTex = new T.Texture(sheet); floorTex.colorSpace = T.SRGBColorSpace; floorTex.anisotropy = gl.capabilities.getMaxAnisotropy();
     floorTex.onUpdate = () => { sheet.width = sheet.height = 1; }; // холст больше не нужен, рисунок уже в видеокарте
     floorTex.needsUpdate = true; gl.initTexture(floorTex); floorMat.map = floorTex; floorMat.needsUpdate = true;

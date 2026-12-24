@@ -208,7 +208,7 @@ async function loadRoom() {
 }
 async function loadHall() {
   if (!$('hall')) return;
-  await shots; await add('js/three.min.js'); await add('js/real.js'); await add('js/hall3d.js');
+  await shots;
   startHall3d();
 }
 function load3d() { loadRoom(); loadHall(); }

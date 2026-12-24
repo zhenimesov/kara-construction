@@ -2,9 +2,10 @@
 /* «Живое»: комнаты просчитаны заранее в Blender (модели и фактуры Poly Haven, CC0), по 49 ракурсов на комнату.
    В каждом файле четыре слоя: комната без пола, свет на полу, блики, маска пола.
    Пол кладём здесь: точка пола под каждым пикселем считается по камере кадра, поэтому покрытие, цвет и рисунок меняются сразу. */
-function startLive() {
-  stopRoom3d?.();
-  const holder = document.querySelector('.room'), el = document.createElement('canvas');
+/* own: показ в другом месте страницы со своим полом (спортзал): { holder, draw(c, точек на метр, box), key(s), pick(x, z), lost } */
+function startLive(own) {
+  if (!own) stopRoom3d?.();
+  const holder = own ? own.holder : document.querySelector('.room'), el = document.createElement('canvas');
   const gl = holder && el.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
   if (!gl) return;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, small = Math.min(screen.width, screen.height) < 641;
@@ -101,12 +102,12 @@ void main(){
     const [, , w, d] = box(s.object), m = TW / w; // точек на метр
     const big = ['wave', 'court'].includes(s.lay), k = m / (big ? 2400 / 28 : 4096 / 28);
     sheet.width = TW; sheet.height = Math.round(TW * d / w);
-    paint(sheet, s.lay, s.color, ['deck', 'herring', 'chevron'].includes(s.lay) ? 28 : 38, s.second, k); // доска 19 см, плитка 50×50
+    if (own) own.draw(s, sheet.getContext('2d'), m, box(s.object)); else paint(sheet, s.lay, s.color, ['deck', 'herring', 'chevron'].includes(s.lay) ? 28 : 38, s.second, k); // доска 19 см, плитка 50×50
     const t = texture(sheet, true); sheet.width = sheet.height = 1; return t;
   }
 
   /* ---------- Показ ---------- */
-  let dead = false, want = '', shown = '', pos = START, to = START, rest = START, need = false, last = 0, onScreen = true, using = [], born = 9, place = [0, 0, 1, 1], fade = [0, 0];
+  let dead = false, cur = null, want = '', shown = '', pos = START, to = START, rest = START, need = false, last = 0, onScreen = true, using = [], born = 9, place = [0, 0, 1, 1], fade = [0, 0];
   const wake = () => { if (!need && !dead && onScreen) { need = true; last = 0; requestAnimationFrame(draw); } };
   const angle = i => (i - MID) * TURN;
   function near(r, x) { let n = null; for (const i of r.texs.keys()) if (n === null || Math.abs(i - x) < Math.abs(n - x)) n = i; return n; }
@@ -128,29 +129,29 @@ void main(){
     gl.uniform2f(u.view, el.width, el.height); gl.uniform4f(u.at, ...place); gl.uniform4f(u.area, ...box(shown));
     gl.uniform1f(u.a0, angle(a)); gl.uniform1f(u.a1, angle(b)); gl.uniform1f(u.part, part);
     gl.uniform1f(u.uR, next ? .05 + 16 * (Math.min(1.5, spread) / 1.5) ** 1.7 : 0);
-    gl.uniform1f(u.gain, 2 ** (BRIGHT[shown] ?? .35)); gl.uniform1f(u.matte, ['tile', 'mix'].includes(showRoom.last.lay) ? .12 : 1);
+    gl.uniform1f(u.gain, 2 ** (BRIGHT[shown] ?? .35)); gl.uniform1f(u.matte, ['tile', 'mix'].includes(cur.lay) ? .12 : 1);
     gl.uniform1f(u.fadeL, fade[0]); gl.uniform1f(u.fadeT, fade[1]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (busy) wake();
   }
   function settle() { if (!next) return; drop(front); front = next; next = null; spread = 9; }
   function refloor(s, move) {
-    const k = [s.lay, s.color, s.second, box(s.object)].join(); if (k === key) return;
+    const k = own ? own.key(s) : [s.lay, s.color, s.second, box(s.object)].join(); if (k === key) return;
     settle(); const t = lay(s); key = k;
     if (move && front && !calm) { next = t; spread = 0; } else { if (front) drop(front); front = t; }
   }
   function set(s) {
-    want = s.object;
-    if (want === shown) { refloor(s, true); return wake(); }
+    cur = s; want = s.object;
+    if (want === shown) { refloor(s, !own); return wake(); }
     fetchRoom(want).then(ok => { // комнату меняем, когда её первый кадр уже здесь
       if (dead || want !== s.object || shown === want) return;
       if (!ok || !get(want).texs.size) { if (!shown) quit(); return; }
       if (shown) { for (const t of get(shown).texs.values()) drop(t); get(shown).texs.clear(); }
-      shown = want; settle(); refloor(showRoom.last, false); holder.classList.add('live'); showRoom.shown = shown; wake();
+      shown = want; settle(); refloor(cur, false); holder.classList.add('live'); if (!own) showRoom.shown = shown; wake();
     });
   }
   function size() {
-    const w = holder.clientWidth, h = holder.clientHeight, narrow = w < 641, middle = !!holder.closest('.try'), k = Math.min(devicePixelRatio || 1, 2);
+    const w = holder.clientWidth, h = holder.clientHeight, narrow = w < 641, middle = own || !!holder.closest('.try'), k = Math.min(devicePixelRatio || 1, 2);
     if (!w || !h) return;
     el.width = Math.round(w * k); el.height = Math.round(h * k);
     let fw, x, y;
@@ -161,25 +162,35 @@ void main(){
   }
 
   /* ---------- Управление ---------- */
-  el.id = 'view';
+  el.id = own ? 'hallLive' : 'view'; el.setAttribute('aria-hidden', 'true');
   const hint = document.createElement('span'); hint.className = 'hint'; hint.textContent = t('Покрутите комнату');
-  let grab = null;
+  let grab = null, moved = false;
+  // Точка пола под указателем, та же камера, что в шейдере
+  function floorAt(e) {
+    const b = el.getBoundingClientRect(), k = el.width / b.width, x = ((e.clientX - b.left) * k - place[0]) / place[2] * 2 - 1, y = 1 - ((e.clientY - b.top) * k - place[1]) / place[3] * 2;
+    const E = .25, D = 7.6, T = .31529879, a = angle(pos), ce = Math.cos(E), se = Math.sin(E), ca = Math.cos(a), sa = Math.sin(a), rx = x * T * 16 / 9, uy = y * T;
+    const ray = [ca * rx - sa * se * uy - sa * ce, ce * uy - se, -sa * rx - ca * se * uy - ca * ce]; if (ray[1] > -.01) return null;
+    const far = (.75 + se * D) / -ray[1]; return [sa * ce * D + ray[0] * far, ca * ce * D + ray[2] * far];
+  }
   const clamp = v => Math.max(0, Math.min(LAST, v));
-  el.addEventListener('pointerdown', e => { grab = [e.clientX, to]; el.setPointerCapture(e.pointerId); hint.classList.add('gone'); });
+  el.addEventListener('pointerdown', e => { grab = [e.clientX, to]; moved = false; try { el.setPointerCapture(e.pointerId); } catch {} hint.classList.add('gone'); });
   el.addEventListener('pointermove', e => {
-    if (grab) { to = clamp(grab[1] - (e.clientX - grab[0]) * .005 / TURN * (small ? 1.4 : 1)); wake(); }
-    else if (e.pointerType === 'mouse' && !calm) { const r = el.getBoundingClientRect(); to = clamp(rest - ((e.clientX - r.left) / r.width - .5) * 5); wake(); }
+    if (grab) { if (Math.abs(e.clientX - grab[0]) > 6) { moved = true; holder.classList.add('turned'); } if (own && !moved) return; to = clamp(grab[1] - (e.clientX - grab[0]) * .005 / TURN * (small ? 1.4 : 1)); wake(); }
+    else if (e.pointerType === 'mouse' && !calm && !own) { const r = el.getBoundingClientRect(); to = clamp(rest - ((e.clientX - r.left) / r.width - .5) * 5); wake(); }
   });
   const release = () => { if (grab) { rest = to; grab = null; } };
-  el.addEventListener('pointerup', release); el.addEventListener('pointercancel', release);
+  el.addEventListener('pointerup', e => { if (own && grab && !moved) { const f = floorAt(e); if (f) own.pick(...f); } release(); }); el.addEventListener('pointercancel', release);
   const seen = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) wake(); }); seen.observe(holder);
   const sized = new ResizeObserver(size); sized.observe(holder);
   function quit() { // нет связи или видеокарта отключилась: остаётся плоская картинка
-    if (dead) return; stopRoom3d(); holder.classList.remove('live'); showRoom(showRoom.last);
+    if (dead) return; if (own) { stop(); own.lost(); return; }
+    stopRoom3d(); holder.classList.remove('live'); showRoom(showRoom.last);
   }
   el.addEventListener('webglcontextlost', quit);
   set.fresh = () => { settle(); key = ''; };
   set.turn = v => { to = rest = clamp(v); wake(); };
-  stopRoom3d = () => { dead = true; seen.disconnect(); sized.disconnect(); el.remove(); hint.remove(); rooms.clear(); gl.getExtension('WEBGL_lose_context')?.loseContext(); stopRoom3d = null; showRoom.engine = null; };
+  const stop = () => { dead = true; seen.disconnect(); sized.disconnect(); el.remove(); hint.remove(); rooms.clear(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
+  if (own) { holder.append(el); size(); return { set, stop, turn: set.turn }; }
+  stopRoom3d = () => { stop(); stopRoom3d = null; showRoom.engine = null; };
   holder.append(el, hint); size(); showRoom.engine = set; set(showRoom.last);
 }

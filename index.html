@@ -124,8 +124,9 @@
     <p>Впишите размеры зала. Линии встанут по правилам игры, а цвет можно менять нажатием на пол.</p>
   </div>
   <div class="bench">
-  <div class="stage" id="stage"><svg id="plan" role="img" aria-label="План зала с разметкой"></svg><div class="opts" id="hallMode" hidden><button type="button" data-mode="3d">3D</button><button type="button" data-mode="plan">План</button></div><span class="hint" id="hallHint" hidden>Крутите зал и нажимайте на пол</span></div>
+  <div class="stage" id="stage"><svg id="plan" role="img" aria-label="План зала с разметкой"></svg><div class="opts" id="hallMode" hidden><button type="button" data-mode="live">Живое</button><button type="button" data-mode="3d">3D</button><button type="button" data-mode="plan">План</button></div><span class="hint" id="hallHint" hidden>Крутите зал и нажимайте на пол</span></div>
   <div class="panel">
+    <p id="hallAbout" hidden>«Живое» показывает цвета и линии, зал в нём условный. Ваши размеры видны в 3D и на плане.</p>
   <div class="setup">
     <div class="two"><label for="hallL">Длина, м<input id="hallL" inputmode="decimal" autocomplete="off"></label><label for="hallW">Ширина, м<input id="hallW" inputmode="decimal" autocomplete="off"></label></div>
     <fieldset><legend>Готовые размеры</legend><div class="opts" id="hallPresets"><button type="button" data-size="24x12">24 × 12</button><button type="button" data-size="30x18">30 × 18</button><button type="button" data-size="42x24">42 × 24</button></div></fieldset>
