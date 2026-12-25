@@ -112,6 +112,14 @@ function sampleOf(g) {
   if (!c) { c = document.createElement('canvas'); c.width = 1200; c.height = 430; c.setAttribute('aria-hidden', 'true'); sample(c, g); samples.set(g, c); }
   return c;
 }
+// Сначала короткий список, остальное по кнопке. Новый фильтр снова показывает начало
+const FIRST = { goods: 6, glues: 4 }, opened = { goods: '', glues: '' };
+function short(list, id, button, filter, redraw) {
+  const rest = list.length - FIRST[id], cut = rest > 1 && opened[id] !== filter, b = $(button);
+  b.hidden = !cut; b.textContent = t('Показать ещё {0}', rest);
+  b.onclick = () => { opened[id] = filter; redraw(); const e = $(id).children[FIRST[id]]; e.tabIndex = -1; e.focus({ preventScroll: true }); };
+  return cut ? list.slice(0, FIRST[id]) : list;
+}
 function show() {
   drawSelects();
   const list = chosen(), chips = (id, items, now, set) => buttons($(id), items, now, v => { set(v); show(); });
@@ -122,7 +130,7 @@ function show() {
   $('found').textContent = list.length ? t('Коллекций: {0}', list.length) : t('Ничего не нашлось. Уберите один из фильтров.');
   $('goods').classList.toggle('counted', !!area()); $('goods').hidden = pick.view !== 'cards'; $('sheet').hidden = pick.view !== 'table';
   if (pick.view === 'cards') {
-    $('goods').replaceChildren(...list.map(g => {
+    $('goods').replaceChildren(...short(list, 'goods', 'moreGoods', JSON.stringify(Object.keys(NONE).map(k => pick[k])), show).map(g => {
       const a = document.createElement('article'), id = GOODS.indexOf(g);
       const top = [[has(g.km) && t(g.km), 'Пожарный класс'], [g.cls, 'Класс применения'], [has(g.th) && mm(g.th), 'Толщина'], [has(g.kg) && t('{0} кг', fmt(g.kg, 2)), 'Вес 1 м²']];
       const size = isRoll(g) ? g.w && t('{0} м', fmt(g.w[0])) : g.pack && t('{0} м², {1} шт.', ...g.pack);
@@ -142,6 +150,7 @@ function show() {
       return a;
     }));
   } else {
+    $('moreGoods').hidden = true;
     const head = ['Коллекция', 'Тип', 'Класс применения', 'Пожарный класс', 'Общая толщина', 'Защитный слой', 'Ширина рулона', 'Длина рулона', 'Вес 1 м²', 'Вес погонного метра', 'Вес рулона, расчётный', 'Укладка'].map(x => t(x));
     $('sheet').innerHTML = `<table><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${list.map(g => { const s = Object.fromEntries(specs(g)); return `<tr><th scope="row">${g.brand} ${g.name}</th><td>${kindName(g)}</td>${head.slice(2).map(h => `<td>${!s[h] ? '–' : s[h] === t('Уточняем по паспорту') ? t('уточняем') : s[h]}</td>`).join('')}</tr>`; }).join('')}</tbody></table>`;
   }
@@ -182,7 +191,7 @@ const glue = { to: kept?.glue ?? 'all' };
 function drawGlues() {
   const a = num($('glueArea').value), ok = good(a, 1e6); $('glueArea').setAttribute('aria-invalid', !ok);
   buttons($('glueFor'), Object.entries(GLUE_FOR).map(([k, n]) => [k, t(n)]), glue.to, v => { glue.to = v; drawGlues(); });
-  $('glues').innerHTML = GLUES.filter(g => glue.to === 'all' || g.to.includes(glue.to)).map(g => {
+  $('glues').innerHTML = short(GLUES.filter(g => glue.to === 'all' || g.to.includes(glue.to)), 'glues', 'moreGlues', glue.to, drawGlues).map(g => {
     const send = wa(inRussian(() => letter('Здравствуйте! Пишу с сайта KA&RA, интересует клей.', ['Клей', g.name, ok && `Площадь: ${fmt(a)} м²`, ok && g.kg && `Расчёт с сайта: ${glueKg(g, a)} кг`, ok && g.count && `Вёдра: ${glueCans(g, a).n} по ${glueCans(g, a).size} кг`], ['Пришлите, пожалуйста', 'Цену за ведро и наличие', 'Срок доставки'], ['Об объекте', 'Покрытие: ', 'Основание (стяжка, фанера, старый пол): ', 'Город: '], ['Контакты', 'Имя и компания: '])));
     return `<li><div class="can"><img src="assets/klej/${g.id}.webp" width="320" height="320" loading="lazy" alt="${t(g.name)}">${g.top ? `<b>${t('Берут чаще всего')}</b>` : ''}</div><h3>${t(g.name)}</h3><p>${t(g.about)}</p>
       <dl><div><dt>${t('Основание')}</dt><dd>${t(g.base)}</dd></div><div><dt>${t('Шпатель')}</dt><dd>${t(g.tool)}</dd></div><div><dt>${t('Расход')}</dt><dd>${g.seam ? t('210–270 г на метр шва') : t('{0} г/м²', g.kg.map(k => fmt(k * 1000, 0)).join('–'))}</dd></div><div><dt>${t('Ведро')}</dt><dd>${g.pack ? t('{0} кг', g.pack.map(p => fmt(p, 2)).join(' / ')) : t('уточняем')}</dd></div></dl>

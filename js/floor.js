@@ -79,7 +79,7 @@ function plank(c, len, w, color, r, gap = true) {
     c.bezierCurveTo(len * .3, y + a, len * .65, y - a, len, y + a * .4);
     c.stroke();
   }
-  if (gap) { c.strokeStyle = 'rgba(25,14,6,.5)'; c.lineWidth = Math.max(1, w / 32); c.strokeRect(0, 0, len, w); }
+  if (gap) { c.strokeStyle = 'rgba(25,14,6,.5)'; c.lineWidth = Math.max(1, w / 16); c.strokeRect(0, 0, len, w); }
 }
 function boxed(c, x, y, len, w, vertical, color, r) {
   c.save(); c.translate(x, y);
@@ -201,13 +201,21 @@ shots.then(() => { if (SHOT.wood && showRoom.last) { showRoom.engine?.fresh?.();
 const got = new Map();
 // Номер версии из адреса этого файла: после обновления сайта браузер не смешает старые файлы с новыми
 const VERSION = new URL(document.currentScript.src).search;
-const add = src => { if (!got.has(src)) got.set(src, new Promise((ok, no) => { const t = document.createElement('script'); t.src = src + VERSION; t.onload = ok; t.onerror = no; document.head.append(t); })); return got.get(src); };
+// Не загрузилось: по следующему нажатию пробуем снова
+const add = src => { if (!got.has(src)) got.set(src, new Promise((ok, no) => { const t = document.createElement('script'); t.src = src + VERSION; t.onload = ok; t.onerror = () => { got.delete(src); t.remove(); no(); }; document.head.append(t); })); return got.get(src); };
+function roomNote(text) { // сообщение поверх комнаты, пока вид загружается
+  const box = document.querySelector('.room'); let e = box.querySelector('.note'); if (!text) return e?.remove();
+  if (!e) { e = document.createElement('span'); e.className = 'note'; e.setAttribute('role', 'status'); box.append(e); } e.textContent = t(text);
+}
 async function loadRoom() {
   const n = ++loads; // щёлкнули ещё раз, пока грузилось: продолжает только последний запуск
-  await shots; const kind = kindOf(showRoom.last);
-  if (kind === 'live') await add('js/live.js'); else { await add('js/three.min.js'); await add('js/room3d.js'); }
-  if (n !== loads) return;
-  showRoom.kind = kind; kind === 'live' ? startLive() : startRoom3d();
+  const slow = setTimeout(() => roomNote('Загружаем комнату…'), 250);
+  try {
+    await shots; const kind = kindOf(showRoom.last);
+    if (kind === 'live') await add('js/live.js'); else { await add('js/three.min.js'); await add('js/room3d.js'); }
+    if (n !== loads) return;
+    showRoom.kind = kind; kind === 'live' ? startLive() : startRoom3d(); roomNote(showRoom.engine ? '' : 'Этот вид не открылся. Попробуйте другой.');
+  } catch { if (n === loads) roomNote('Не загрузилось. Проверьте интернет и нажмите ещё раз.'); } finally { clearTimeout(slow); }
 }
 async function loadHall() {
   if (!$('hall')) return;
@@ -280,7 +288,7 @@ const sharedFloor = () => (location.hash.match(/^#pol=([\w.]+)$/)?.[1] || '').sp
 
 /* ---------- Вид 3D: живое или макет ---------- */
 function setLook(v) {
-  if (v === LOOK) return;
+  if (v === LOOK && showRoom.engine && showRoom.kind === kindOf(showRoom.last)) return;
   document.documentElement.classList.replace('look' + LOOK, 'look' + v); LOOK = v;
   try { localStorage.setItem('view3d', v); } catch {}
   if (/[?&]v=/.test(location.search)) history.replaceState(null, '', withLook(location.href));

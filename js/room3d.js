@@ -1,5 +1,5 @@
 'use strict';
-/* 3D-комната первого экрана. Если WebGL недоступен, остаётся плоская картинка. */
+/* «Макет»: мультяшная 3D-комната первого экрана. Краски в три тона, тёмный контур, пухлые формы. Если WebGL недоступен, остаётся плоская картинка. */
 function startRoom3d() {
   stopRoom3d?.();
   const T = window.THREE, holder = document.querySelector('.room');
@@ -11,19 +11,32 @@ function startRoom3d() {
   gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
   gl.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 641 ? 1.75 : 2));
   const scene = new T.Scene(); scene.background = new T.Color(NAVY);
+  const INK = '#14212e', WALLS = { school: ['#c4e8ff', '#7cc6ee'], medical: ['#a9e4dc', '#6cc7bd'], office: ['#ffe6ad', '#f9cb6c'], sport: ['#ffc49a', '#f3935c'], server: ['#c3bdf7', '#9189e0'], home: ['#ffc7cf', '#f093a2'] }; // верх и низ стены
   const cam = new T.PerspectiveCamera(35, 1, .5, 60);
-  scene.add(new T.HemisphereLight('#eaf3ff', '#8a7a66', 1.7));
-  const sun = new T.DirectionalLight('#fff1dc', 2.3);
-  sun.position.set(-4.5, 7.5, 6); sun.castShadow = true; sun.shadow.mapSize.setScalar(innerWidth < 641 ? 1024 : 2048); sun.shadow.radius = 5; sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
+  scene.add(new T.HemisphereLight('#eaf3ff', '#b9a894', 2));
+  const sun = new T.DirectionalLight('#fff6e6', 2.1);
+  sun.position.set(-4.5, 7.5, 6); sun.castShadow = true; sun.shadow.mapSize.setScalar(innerWidth < 641 ? 1024 : 2048); sun.shadow.radius = 1.5; sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
   Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 6, bottom: -5, near: 1, far: 22 });
   scene.add(sun);
 
   /* ---------- Кирпичики ---------- */
   const mats = {};
-  const mat = (color, o = {}) => mats[color + JSON.stringify(o)] ??= new T.MeshStandardMaterial({ color, roughness: .6, ...o });
+  const steps = new T.DataTexture(new Uint8Array([150, 215, 255]), 3, 1, T.RedFormat); steps.minFilter = steps.magFilter = T.NearestFilter; steps.needsUpdate = true;
+  const mat = color => mats[color] ??= new T.MeshToonMaterial({ color, gradientMap: steps });
+  // Контур: та же фигура, вывернутая и чуть раздутая. Толщина одинаковая у больших и маленьких вещей
+  const ink = new T.MeshBasicMaterial({ color: INK, side: T.BackSide });
+  ink.onBeforeCompile = s => { s.vertexShader = 'attribute vec3 out3;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n mvPosition.xyz += normalize(normalMatrix * out3) * .017; gl_Position = projectionMatrix * mvPosition;'); };
+  function outline(o) {
+    const g = o.geometry; g.computeBoundingBox(); const s = g.boundingBox.getSize(new T.Vector3()).multiply(o.scale).toArray().sort((a, b) => a - b);
+    if (s[1] < .03) return; // сетка ворот и тонкие провода без контура
+    const p = g.attributes.position, n = g.attributes.normal, sum = new Map(), at = i => [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 2000)).join();
+    for (let i = 0; i < p.count; i++) { const k = at(i), m = sum.get(k) ?? sum.set(k, { v: new T.Vector3(), seen: new Set() }).get(k), q = [n.getX(i), n.getY(i), n.getZ(i)], id = q.map(v => v.toFixed(2)).join(); if (!m.seen.has(id)) { m.seen.add(id); m.v.add(new T.Vector3(...q)); } }
+    const a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) sum.get(at(i)).v.clone().normalize().toArray(a, i * 3);
+    g.setAttribute('out3', new T.BufferAttribute(a, 3)); o.add(new T.Mesh(g, ink));
+  }
   const mesh = (g, m, x, y, z) => { const o = new T.Mesh(g, typeof m === 'string' ? mat(m) : m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
   const box = (w, h, d, m, x, y, z) => mesh(new T.BoxGeometry(w, h, d), m, x, y, z);
-  const cyl = (r, h, m, x, y, z, r2 = r) => mesh(new T.CylinderGeometry(r2, r, h, 28), m, x, y, z);
+  const cyl = (r, h, m, x, y, z, r2 = r) => { if (r < .03 && h > .2) r = r2 = Math.max(.024, r * 1.6); return mesh(new T.CylinderGeometry(r2, r, h, 20), m, x, y, z); }; // тонкие ножки делаем толще
   function soft(w, h, d, m, x, y, z, r = .07) { // скруглённый брусок
     const b = Math.min(r, w / 3, h / 3, d / 3), s = new T.Shape(), a = w / 2 - b, c = h / 2 - b;
     s.moveTo(-a, -c); s.lineTo(a, -c); s.lineTo(a, c); s.lineTo(-a, c);
@@ -35,11 +48,11 @@ function startRoom3d() {
   function picture(w, h, pw, ph, draw, glow) {
     const c = document.createElement('canvas'); c.width = pw; c.height = ph; draw(c.getContext('2d'), pw, ph);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
-    const m = glow ? new T.MeshBasicMaterial({ map: t }) : new T.MeshStandardMaterial({ map: t, roughness: .85 });
+    const m = glow ? new T.MeshBasicMaterial({ map: t }) : new T.MeshToonMaterial({ map: t, gradientMap: steps });
     const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.receiveShadow = !glow; return o;
   }
   const at = (o, x, y, z) => { o.position.set(x, y, z); return o; };
-  const STEEL = mat('#aeb8c0', { metalness: .55, roughness: .35 }), DARK = mat('#26333f'), WOODM = mat('#c98a45'), ORANGE = mat('#ef9a26'), WHITE = mat('#f1f4f6'), LIGHT = mat('#ccd4da');
+  const STEEL = mat('#9fb4c6'), DARK = mat('#34475a'), WOODM = mat('#d98a3a'), ORANGE = mat('#ff9a1f'), WHITE = mat('#ffffff'), LIGHT = mat('#dfe8ee');
   const plant = (x, z) => {
     const leaves = [];
     for (let i = 0; i < 11; i++) {
@@ -61,7 +74,7 @@ function startRoom3d() {
   }, true), x, y, W + .05), box(.06, h, .05, WHITE, x, y, W + .06));
   const desk = (x, z) => group(x, z, 0, soft(1.15, .045, .52, ORANGE, 0, .74, 0, .015), box(1.05, .16, .4, LIGHT, 0, .63, 0),
     ...[[-.5, -.2], [.5, -.2], [-.5, .2], [.5, .2]].map(([a, b]) => cyl(.018, .72, STEEL, a, .36, b)), box(.3, .035, .22, '#3f7fc0', -.26, .78, 0), box(.27, .03, .2, WHITE, -.25, .813, .01), box(.24, .012, .3, WHITE, .24, .77, .02));
-  const rack = x => group(x, -.75, 0, box(.72, 2.15, .95, mat('#1a2733', { roughness: .4 }), 0, 1.09, 0), at(picture(.64, 2, 256, 800, (c, a, b) => {
+  const rack = x => group(x, -.75, 0, box(.72, 2.15, .95, mat('#3a5675'), 0, 1.09, 0), at(picture(.64, 2, 256, 800, (c, a, b) => {
     c.fillStyle = '#101a23'; c.fillRect(0, 0, a, b);
     for (let i = 0; i < 16; i++) { const y = 10 + i * 49; c.fillStyle = i % 5 === 3 ? '#1b2a37' : '#33485a'; c.fillRect(10, y, a - 20, 41); c.fillStyle = '#15212c'; for (let k = 0; k < 9; k++) c.fillRect(22 + k * 13, y + 9, 7, 23); ['#6fe0a0', '#6fb6e8', '#ef9a26'].forEach((q, k) => { c.fillStyle = (i * 3 + k + x * 10 | 0) % 4 ? q : '#22384a'; c.beginPath(); c.arc(176 + k * 22, y + 20, 6, 0, 7); c.fill(); }); }
   }, true), 0, 1.09, .48));
@@ -96,7 +109,7 @@ function startRoom3d() {
     sport: () => {
       const ring = mesh(new T.TorusGeometry(.23, .016, 10, 40), '#e2551f', 1.4, 1.62, W + .42); ring.rotation.x = Math.PI / 2;
       const net = new T.Mesh(new T.CylinderGeometry(.225, .13, .4, 14, 4, true), new T.MeshBasicMaterial({ color: '#ffffff', wireframe: true })); net.position.set(1.4, 1.41, W + .42);
-      const ball = (x, z, r) => { const g = group(x, z, .5, mesh(new T.SphereGeometry(r, 36, 28), mat('#e07a24', { roughness: .8 }), 0, r, 0)); [[0, 0], [Math.PI / 2, 0], [0, Math.PI / 2]].forEach(([a, b]) => { const t = mesh(new T.TorusGeometry(r * 1.002, .006, 6, 60), '#3a1d0c', 0, r, 0); t.rotation.set(a, b, 0); g.add(t); }); return g; };
+      const ball = (x, z, r) => { const g = group(x, z, .5, mesh(new T.SphereGeometry(r, 36, 28), mat('#ff8420'), 0, r, 0)); [[0, 0], [Math.PI / 2, 0], [0, Math.PI / 2]].forEach(([a, b]) => { const t = mesh(new T.TorusGeometry(r * 1.002, .006, 6, 60), '#3a1d0c', 0, r, 0); t.rotation.set(a, b, 0); g.add(t); }); return g; };
       return [
         group(0, 0, 0, box(1.7, 1.05, .05, WHITE, 1.4, 2.02, W + .08), ...[[1.7, .05, 0, .5], [1.7, .05, 0, -.5], [.05, 1.05, .83, 0], [.05, 1.05, -.83, 0], [.6, .04, 0, .1], [.6, .04, 0, -.32], [.04, .45, .28, -.1], [.04, .45, -.28, -.1]].map(([a, b, x, y]) => box(a, b, .012, ORANGE, 1.4 + x, 2.02 + y, W + .11)), ring, net),
         group(-1.3, W + .1, 0, ...[-.95, -.05, .85].map(x => box(.06, 2.3, .14, WOODM, x, 1.15, 0)), ...Array.from({ length: 10 }, (_, i) => { const r = cyl(.02, 1.8, WOODM, -.05, .25 + i * .215, .05); r.rotation.z = Math.PI / 2; return r; })),
@@ -112,16 +125,17 @@ function startRoom3d() {
       group(.05, -.65, 0, soft(2.5, .3, .95, LIGHT, 0, .34, 0, .08), soft(2.5, .62, .26, LIGHT, 0, .66, -.36, .11), soft(.26, .5, .98, '#c0c9d0', -1.25, .43, 0, .11), soft(.26, .5, .98, '#c0c9d0', 1.25, .43, 0, .11), ...[-.56, .56].map(x => soft(1.09, .17, .74, '#e3e8eb', x, .55, .08, .07)),
         ...[[-.86, .3], [.78, -.25]].map(([x, t], i) => { const p = soft(.44, .44, .15, i ? '#3f6f9c' : ORANGE, x, .83, -.1, .07); p.rotation.set(-.25, 0, t); return p; }), ...[[-1.1, .36], [1.1, .36], [-1.1, -.36], [1.1, -.36]].map(([x, z]) => cyl(.025, .16, WOODM, x, .08, z))),
       group(.15, .85, 0, cyl(.5, .045, WOODM, 0, .4, 0), ...[0, 2.09, 4.19].map(a => cyl(.02, .38, DARK, Math.sin(a) * .32, .19, Math.cos(a) * .32)), cyl(.05, .1, WHITE, -.12, .47, .05), box(.3, .035, .22, '#3f7fc0', .15, .44, -.04)),
-      group(1.95, -1.15, 0, cyl(.17, .03, DARK, 0, .015, 0), cyl(.015, 1.55, STEEL, 0, .78, 0), mesh(new T.CylinderGeometry(.17, .27, .34, 32, 1, true), new T.MeshStandardMaterial({ color: '#fff0cd', emissive: '#ffcf87', emissiveIntensity: .75, side: T.DoubleSide }), 0, 1.68, 0)),
+      group(1.95, -1.15, 0, cyl(.17, .03, DARK, 0, .015, 0), cyl(.015, 1.55, STEEL, 0, .78, 0), mesh(new T.CylinderGeometry(.17, .27, .34, 32, 1, true), new T.MeshBasicMaterial({ color: '#ffe08a', side: T.DoubleSide }), 0, 1.68, 0)),
       plant(-1.7, -1.35),
       group(0, 0, 0, box(1.5, .95, .05, WOODM, .05, 1.85, W), at(picture(1.4, .85, 420, 255, (c, a, b) => { c.fillStyle = '#e8dcc8'; c.fillRect(0, 0, a, b); [['#ef9a26', 120, 110, 62], ['#16304a', 250, 150, 86], ['#7fa6c9', 330, 80, 44]].forEach(([q, x, y, r]) => { c.fillStyle = q; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }); }), .05, 1.85, W + .03)),
     ],
   };
 
   /* ---------- Стена и пол ---------- */
-  const wall = mesh(new T.PlaneGeometry(44, 9), mat('#17304a', { roughness: .95 }), 0, 4.5, BACK); wall.castShadow = false;
+  const wall = mesh(new T.PlaneGeometry(44, 9), new T.MeshToonMaterial({ color: '#ffffff', gradientMap: steps }), 0, 4.5, BACK); wall.castShadow = false;
+  const panel = mesh(new T.PlaneGeometry(44, .95), new T.MeshToonMaterial({ color: '#ffffff', gradientMap: steps }), 0, .475, BACK + .008), rail = box(44, .06, .04, WHITE, 0, .96, BACK + .02); panel.castShadow = false; outline(rail);
   const base = box(44, .13, .04, WHITE, 0, .065, BACK + .02);
-  scene.add(wall, base);
+  outline(base); scene.add(wall, panel, rail, base);
   const small = Math.min(screen.width, screen.height) < 641; // телефон: вчетверо меньше памяти
   const TW = Math.min(small ? 2048 : 4096, gl.capabilities.maxTextureSize), TH = Math.round(TW * FD / FW);
   // Один общий холст: после отправки в видеокарту освобождаем его
@@ -129,7 +143,7 @@ function startRoom3d() {
   const newTex = () => { const t = new T.Texture(sheet); t.onUpdate = () => { sheet.width = sheet.height = 1; }; t.colorSpace = T.SRGBColorSpace; t.anisotropy = gl.capabilities.getMaxAnisotropy(); return t; };
   let front = newTex(), next = newTex();
   const uni = { mapB: { value: next }, uR: { value: 0 } };
-  const floorMat = new T.MeshStandardMaterial({ map: front, roughness: .5, transparent: true });
+  const floorMat = new T.MeshToonMaterial({ map: front, gradientMap: steps });
   floorMat.onBeforeCompile = s => {
     Object.assign(s.uniforms, uni);
     s.fragmentShader = 'uniform sampler2D mapB; uniform float uR;\n' + s.fragmentShader.replace('#include <map_fragment>', `
@@ -142,32 +156,30 @@ function startRoom3d() {
   const floor = new T.Mesh(new T.PlaneGeometry(FW, FD), floorMat);
   floor.rotation.x = -Math.PI / 2; floor.position.z = BACK + FD / 2; floor.receiveShadow = true; floor.renderOrder = 2;
   scene.add(floor);
-  // Зеркальная копия под полом даёт отражение
-  const under = new T.Group(); under.scale.y = -1; scene.add(under);
-  const flip = o => { const c = o.clone(true); c.traverse(m => { m.castShadow = false; m.receiveShadow = false; }); return c; };
-  under.add(flip(wall), flip(base));
 
   /* ---------- Показ ---------- */
-  let real = null, copy = null, shown = '', key = '', born = 0, spread = 0, spreading = false, onScreen = true;
+  let real = null, shown = '', key = '', born = 0, spread = 0, spreading = false, onScreen = true;
   const view = { a: -.2, e: .3, ta: -.2, te: .3 }, rest = { a: -.2, e: .3 };
   let need = true, last = 0;
   const wake = () => { if (!need) { need = true; last = 0; requestAnimationFrame(frame); } };
   function furnish(id) {
-    [real, copy].forEach(g => g && g.removeFromParent());
+    real?.removeFromParent();
     real?.traverse(o => { if (!o.userData.keep) o.geometry?.dispose(); });
-    real = new T.Group(); real.add(...ROOMS[id]()); copy = new T.Group(); real.children.forEach(o => copy.add(flip(o)));
-    scene.add(real); under.add(copy); shown = id; born = calm ? 9 : 0; gl.shadowMap.needsUpdate = true;
+    real = new T.Group(); real.add(...ROOMS[id]());
+    const solid = []; real.traverse(o => { if (o.isMesh && o.material.isMeshToonMaterial && o.geometry.type !== 'PlaneGeometry') solid.push(o); }); solid.forEach(outline);
+    [wall, panel].forEach((o, i) => o.material.color.set(WALLS[id][i]));
+    scene.add(real); shown = id; born = calm ? 9 : 0; gl.shadowMap.needsUpdate = true;
     if (!calm) view.a = rest.a - .45;
   }
   function set(s) {
     const k = [s.lay, s.color, s.second].join();
     if (k !== key) {
       if (spreading) finish();
-      const t = key ? next : front, matte = ['tile', 'mix'].includes(s.lay);
+      const t = key ? next : front, photo = { ...SHOT };
       sheet.width = TW; sheet.height = TH;
-      paint(sheet, s.lay, s.color, TW * .0093, s.second, ['wave', 'court'].includes(s.lay) ? TW / 2400 : 1);
+      Object.keys(SHOT).forEach(k => delete SHOT[k]); // без съёмок материалов пол рисованный
+      paint(sheet, s.lay, s.color, TW * .0093, s.second, ['wave', 'court'].includes(s.lay) ? TW / 2400 : 1); Object.assign(SHOT, photo);
       t.needsUpdate = true; gl.initTexture(t);
-      floorMat.opacity = matte ? 1 : .84; floorMat.roughness = matte ? .95 : .42;
       if (key) { spreading = true; spread = 0; if (calm) finish(); }
       key = k;
     }
@@ -184,7 +196,7 @@ function startRoom3d() {
     if (born < 2) {
       born += dt; busy = true;
       gl.shadowMap.needsUpdate = true;
-      real?.children.forEach((o, i) => { const v = Math.max(.001, pop(Math.max(0, Math.min(1, (born - i * .06) / .6)))); [o, copy.children[i]].forEach(g => g.scale.setScalar(v)); });
+      real?.children.forEach((o, i) => { const v = Math.max(.001, pop(Math.max(0, Math.min(1, (born - i * .06) / .6)))); o.scale.setScalar(v); });
     }
     if (spreading) { spread += dt; busy = true; uni.uR.value = .05 + 16 * (spread / 1.5) ** 1.7; if (spread > 1.5) finish(); }
     const f = calm ? 1 : 1 - Math.exp(-dt * 5);
