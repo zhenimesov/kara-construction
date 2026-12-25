@@ -203,8 +203,8 @@ const got = new Map();
 const VERSION = new URL(document.currentScript.src).search;
 // Не загрузилось: по следующему нажатию пробуем снова
 const add = src => { if (!got.has(src)) got.set(src, new Promise((ok, no) => { const t = document.createElement('script'); t.src = src + VERSION; t.onload = ok; t.onerror = () => { got.delete(src); t.remove(); no(); }; document.head.append(t); })); return got.get(src); };
-function roomNote(text) { // сообщение поверх комнаты, пока вид загружается
-  const box = document.querySelector('.room'); let e = box.querySelector('.note'); if (!text) return e?.remove();
+function roomNote(text, box = document.querySelector('.room')) { // сообщение поверх комнаты или зала, пока вид загружается
+  let e = box.querySelector('.note'); if (!text) return e?.remove();
   if (!e) { e = document.createElement('span'); e.className = 'note'; e.setAttribute('role', 'status'); box.append(e); } e.textContent = t(text);
 }
 async function loadRoom() {
@@ -212,7 +212,7 @@ async function loadRoom() {
   const slow = setTimeout(() => roomNote('Загружаем комнату…'), 250);
   try {
     await shots; const kind = kindOf(showRoom.last);
-    if (kind === 'live') await add('js/live.js'); else { await add('js/three.min.js'); await add('js/room3d.js'); }
+    if (kind === 'live') await add('js/live.js'); else { await add('js/three.min.js'); await add('js/toon.js'); await add('js/room3d.js'); }
     if (n !== loads) return;
     showRoom.kind = kind; kind === 'live' ? startLive() : startRoom3d(); roomNote(showRoom.engine ? '' : 'Этот вид не открылся. Попробуйте другой.');
   } catch { if (n === loads) roomNote('Не загрузилось. Проверьте интернет и нажмите ещё раз.'); } finally { clearTimeout(slow); }

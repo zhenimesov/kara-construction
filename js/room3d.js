@@ -11,7 +11,7 @@ function startRoom3d() {
   gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
   gl.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 641 ? 1.75 : 2));
   const scene = new T.Scene(); scene.background = new T.Color(NAVY);
-  const INK = '#14212e', WALLS = { school: ['#c4e8ff', '#7cc6ee'], medical: ['#a9e4dc', '#6cc7bd'], office: ['#ffe6ad', '#f9cb6c'], sport: ['#ffc49a', '#f3935c'], server: ['#c3bdf7', '#9189e0'], home: ['#ffc7cf', '#f093a2'] }; // верх и низ стены
+  const WALLS = { school: ['#c4e8ff', '#7cc6ee'], medical: ['#a9e4dc', '#6cc7bd'], office: ['#ffe6ad', '#f9cb6c'], sport: ['#ffc49a', '#f3935c'], server: ['#c3bdf7', '#9189e0'], home: ['#ffc7cf', '#f093a2'] }; // верх и низ стены
   const cam = new T.PerspectiveCamera(35, 1, .5, 60);
   scene.add(new T.HemisphereLight('#eaf3ff', '#b9a894', 2));
   const sun = new T.DirectionalLight('#fff6e6', 2.1);
@@ -20,20 +20,7 @@ function startRoom3d() {
   scene.add(sun);
 
   /* ---------- Кирпичики ---------- */
-  const mats = {};
-  const steps = new T.DataTexture(new Uint8Array([150, 215, 255]), 3, 1, T.RedFormat); steps.minFilter = steps.magFilter = T.NearestFilter; steps.needsUpdate = true;
-  const mat = color => mats[color] ??= new T.MeshToonMaterial({ color, gradientMap: steps });
-  // Контур: та же фигура, вывернутая и чуть раздутая. Толщина одинаковая у больших и маленьких вещей
-  const ink = new T.MeshBasicMaterial({ color: INK, side: T.BackSide });
-  ink.onBeforeCompile = s => { s.vertexShader = 'attribute vec3 out3;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n mvPosition.xyz += normalize(normalMatrix * out3) * .017; gl_Position = projectionMatrix * mvPosition;'); };
-  function outline(o) {
-    const g = o.geometry; g.computeBoundingBox(); const s = g.boundingBox.getSize(new T.Vector3()).multiply(o.scale).toArray().sort((a, b) => a - b);
-    if (s[1] < .03) return; // сетка ворот и тонкие провода без контура
-    const p = g.attributes.position, n = g.attributes.normal, sum = new Map(), at = i => [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 2000)).join();
-    for (let i = 0; i < p.count; i++) { const k = at(i), m = sum.get(k) ?? sum.set(k, { v: new T.Vector3(), seen: new Set() }).get(k), q = [n.getX(i), n.getY(i), n.getZ(i)], id = q.map(v => v.toFixed(2)).join(); if (!m.seen.has(id)) { m.seen.add(id); m.v.add(new T.Vector3(...q)); } }
-    const a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) sum.get(at(i)).v.clone().normalize().toArray(a, i * 3);
-    g.setAttribute('out3', new T.BufferAttribute(a, 3)); o.add(new T.Mesh(g, ink));
-  }
+  const { mat, paintMat, outline, outlineAll } = toonKit(T);
   const mesh = (g, m, x, y, z) => { const o = new T.Mesh(g, typeof m === 'string' ? mat(m) : m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
   const box = (w, h, d, m, x, y, z) => mesh(new T.BoxGeometry(w, h, d), m, x, y, z);
   const cyl = (r, h, m, x, y, z, r2 = r) => { if (r < .03 && h > .2) r = r2 = Math.max(.024, r * 1.6); return mesh(new T.CylinderGeometry(r2, r, h, 20), m, x, y, z); }; // тонкие ножки делаем толще
@@ -48,7 +35,7 @@ function startRoom3d() {
   function picture(w, h, pw, ph, draw, glow) {
     const c = document.createElement('canvas'); c.width = pw; c.height = ph; draw(c.getContext('2d'), pw, ph);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
-    const m = glow ? new T.MeshBasicMaterial({ map: t }) : new T.MeshToonMaterial({ map: t, gradientMap: steps });
+    const m = glow ? new T.MeshBasicMaterial({ map: t }) : paintMat({ map: t });
     const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.receiveShadow = !glow; return o;
   }
   const at = (o, x, y, z) => { o.position.set(x, y, z); return o; };
@@ -132,8 +119,8 @@ function startRoom3d() {
   };
 
   /* ---------- Стена и пол ---------- */
-  const wall = mesh(new T.PlaneGeometry(44, 9), new T.MeshToonMaterial({ color: '#ffffff', gradientMap: steps }), 0, 4.5, BACK); wall.castShadow = false;
-  const panel = mesh(new T.PlaneGeometry(44, .95), new T.MeshToonMaterial({ color: '#ffffff', gradientMap: steps }), 0, .475, BACK + .008), rail = box(44, .06, .04, WHITE, 0, .96, BACK + .02); panel.castShadow = false; outline(rail);
+  const wall = mesh(new T.PlaneGeometry(44, 9), paintMat({ color: '#ffffff' }), 0, 4.5, BACK); wall.castShadow = false;
+  const panel = mesh(new T.PlaneGeometry(44, .95), paintMat({ color: '#ffffff' }), 0, .475, BACK + .008), rail = box(44, .06, .04, WHITE, 0, .96, BACK + .02); panel.castShadow = false; outline(rail);
   const base = box(44, .13, .04, WHITE, 0, .065, BACK + .02);
   outline(base); scene.add(wall, panel, rail, base);
   const small = Math.min(screen.width, screen.height) < 641; // телефон: вчетверо меньше памяти
@@ -143,7 +130,7 @@ function startRoom3d() {
   const newTex = () => { const t = new T.Texture(sheet); t.onUpdate = () => { sheet.width = sheet.height = 1; }; t.colorSpace = T.SRGBColorSpace; t.anisotropy = gl.capabilities.getMaxAnisotropy(); return t; };
   let front = newTex(), next = newTex();
   const uni = { mapB: { value: next }, uR: { value: 0 } };
-  const floorMat = new T.MeshToonMaterial({ map: front, gradientMap: steps });
+  const floorMat = paintMat({ map: front });
   floorMat.onBeforeCompile = s => {
     Object.assign(s.uniforms, uni);
     s.fragmentShader = 'uniform sampler2D mapB; uniform float uR;\n' + s.fragmentShader.replace('#include <map_fragment>', `
@@ -166,7 +153,7 @@ function startRoom3d() {
     real?.removeFromParent();
     real?.traverse(o => { if (!o.userData.keep) o.geometry?.dispose(); });
     real = new T.Group(); real.add(...ROOMS[id]());
-    const solid = []; real.traverse(o => { if (o.isMesh && o.material.isMeshToonMaterial && o.geometry.type !== 'PlaneGeometry') solid.push(o); }); solid.forEach(outline);
+    outlineAll(real);
     [wall, panel].forEach((o, i) => o.material.color.set(WALLS[id][i]));
     scene.add(real); shown = id; born = calm ? 9 : 0; gl.shadowMap.needsUpdate = true;
     if (!calm) view.a = rest.a - .45;
@@ -175,10 +162,9 @@ function startRoom3d() {
     const k = [s.lay, s.color, s.second].join();
     if (k !== key) {
       if (spreading) finish();
-      const t = key ? next : front, photo = { ...SHOT };
+      const t = key ? next : front;
       sheet.width = TW; sheet.height = TH;
-      Object.keys(SHOT).forEach(k => delete SHOT[k]); // без съёмок материалов пол рисованный
-      paint(sheet, s.lay, s.color, TW * .0093, s.second, ['wave', 'court'].includes(s.lay) ? TW / 2400 : 1); Object.assign(SHOT, photo);
+      drawnFloor(() => paint(sheet, s.lay, s.color, TW * .0093, s.second, ['wave', 'court'].includes(s.lay) ? TW / 2400 : 1));
       t.needsUpdate = true; gl.initTexture(t);
       if (key) { spreading = true; spread = 0; if (calm) finish(); }
       key = k;

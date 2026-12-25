@@ -235,6 +235,8 @@ html{scroll-padding-top:76px}
 @media(max-width:400px){.go b{font-size:17px}.go a{font-size:15px;padding:14px}}
 @media(max-width:1400px){.roof nav{gap:18px}}
 
-.room .note{position:absolute;z-index:2;right:max(20px,calc((100vw - 1240px)/2));top:24px;padding:10px 16px;border-radius:6px;background:var(--orange);color:var(--ink);font-size:16px;font-weight:600}
+.note{position:absolute;z-index:2;right:max(20px,calc((100vw - 1240px)/2));top:24px;padding:10px 16px;border-radius:6px;background:var(--orange);color:var(--ink);font-size:16px;font-weight:600}
 @media(max-width:640px){.room .note{top:auto;bottom:124px;left:20px;right:20px;text-align:center}}
 .goods-more{margin-top:28px;text-align:center}
+.stage .note{top:12px;right:12px}
+@media(max-width:640px){.stage .note{top:68px;left:12px;right:12px;text-align:center}}

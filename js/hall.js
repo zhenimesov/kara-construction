@@ -191,12 +191,14 @@ function openLive() {
 }
 let hallTry = 0;
 async function setHallView(mode) {
-  const n = ++hallTry; hall.mode = mode;
+  const n = ++hallTry; hall.mode = mode; roomNote('', $('stage'));
   document.querySelectorAll('#hallMode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
   $('hallHint').hidden = mode === 'plan'; $('hallAbout').hidden = mode !== 'live'; $('stage').classList.toggle('in3d', mode !== 'plan' && hall.kind === mode && !!hall.engine);
   if (mode === 'plan' || hall.kind === mode && hall.engine) return;
-  try { if (mode === 'live') await add('js/live.js'); else { await add('js/three.min.js'); await add('js/real.js'); await add('js/hall3d.js'); } } catch { if (n === hallTry) setHallView('plan'); return; }
-  if (n !== hallTry) return; // уже выбрали другой вид
+  const slow = setTimeout(() => roomNote('Загружаем зал…', $('stage')), 250);
+  try { if (mode === 'live') await add('js/live.js'); else { await add('js/three.min.js'); await add('js/toon.js'); await add('js/hall3d.js'); } }
+  catch { if (n === hallTry) { setHallView('plan'); roomNote('Не загрузилось. Проверьте интернет и нажмите ещё раз.', $('stage')); } return; } finally { clearTimeout(slow); }
+  if (n !== hallTry) return; roomNote('', $('stage')); // уже выбрали другой вид
   hall.engine?.stop(); hall.kind = mode; hall.engine = mode === 'live' ? openLive() : hallEngine($('stage'), pickPart);
   if (!hall.engine) return setHallView(mode === 'live' ? '3d' : 'plan');
   $('stage').classList.add('in3d'); drawHall();
