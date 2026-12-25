@@ -220,7 +220,7 @@ for (const [id, k] of Object.entries(COVERS)) {
   const a = document.createElement('article');
   a.innerHTML = `<canvas width="560" height="420" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p>${ROLLS[id] ? `<small>${t('Класс КМ2, рулон 2 × {0} м', ROLLS[id].m)}</small>` : ''}<button type="button">${t('Примерить')}</button>`;
   shots.then(() => paint(a.querySelector('canvas'), k.demo[0], k.tones[k.demo[1]][1], 48));
-  a.querySelector('button').onclick = () => { state.object = k.object; setCover(id, ...k.demo); $('top').scrollIntoView(); };
+  a.querySelector('button').onclick = () => { state.object = k.object; setCover(id, ...k.demo); go('top'); };
   $('cards').append(a);
 }
 $('cards').insertAdjacentHTML('beforeend', `<article class="extra"><h3>${t('И всё для укладки')}</h3><ul>${['Грунтовка и клей', 'Сварочный шнур для швов', 'Плинтус и профили', 'Профили для завода линолеума на стену'].map(x => `<li>${t(x)}</li>`).join('')}</ul></article>`);

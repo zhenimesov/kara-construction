@@ -2,6 +2,12 @@
 /* Три языка. Ключ: русский текст со страницы, значение: [казахский, английский].
    Чтобы поправить перевод, меняйте строку здесь. */
 const DICT = {
+  /* Разделы главной */
+  'Что вам нужно': ['Сізге не керек', 'What you need'],
+  'Семь видов и что у них внутри': ['Жеті түрі және олардың ішкі қабаттары', 'Seven types and what is inside them'],
+  'Разметка, цвета и съёмный пол': ['Белгілеу, түстер және жиналмалы еден', 'Court lines, colours and portable floor'],
+  'Рулоны, клей и плинтус': ['Орамдар, желім және плинтус', 'Rolls, adhesive and skirting'],
+  'Порядок работы и частые вопросы': ['Жұмыс тәртібі және жиі қойылатын сұрақтар', 'Our process and common questions'],
   /* Плинтус */
   'Планки плинтуса «Идеал»': ['«Идеал» плинтус тақтайшалары', 'Skirting lengths, Ideal'],
   'Планки плинтуса': ['Плинтус тақтайшалары', 'Skirting lengths'],
@@ -427,8 +433,9 @@ function keep() {
   if (typeof state === 'object') k.state = state;
   if (typeof calc === 'object') { k.mode = calc.mode; k.rooms = calc.rooms; k.rooms.forEach(r => { const n = r.name.match(/\d+/)?.[0]; if (n && r.name === roomName(n)) k.ru[r.name] = `Помещение ${n}`; else ru(r.name); }); }
   if (typeof snab === 'object') k.snab = snab;
+  k.view = document.documentElement.dataset.open;
   if (typeof pick === 'object') { k.pick = pick; k.glue = glue.to; }
-  const all = [...document.querySelectorAll('section')], at = all.findLastIndex(s => s.getBoundingClientRect().top <= 120);
+  const all = [...document.querySelectorAll('section')], at = all.findLastIndex(s => s.offsetHeight && s.getBoundingClientRect().top <= 120);
   if (scrollY > 60 && at >= 0) { const r = all[at].getBoundingClientRect(); k.at = [at, Math.min(1, (120 - r.top) / r.height)]; }
   try { sessionStorage.setItem('kept', JSON.stringify(k)); } catch {}
 }

@@ -199,6 +199,7 @@ function startRoom3d() {
   }
   function size() {
     const w = holder.clientWidth, h = holder.clientHeight, narrow = w < 641, middle = !!holder.closest('.try'); // на странице «Для дома» комната без заголовка, стоит по центру
+    if (!w || !h) return; // раздел скрыт
     gl.setSize(w, h); cam.aspect = w / h;
     const half = Math.tan(cam.fov * Math.PI / 360);
     cam.userData.d = Math.max(7.6, (narrow ? 4.9 : 0) / (2 * half * cam.aspect));

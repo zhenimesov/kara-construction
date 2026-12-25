@@ -213,3 +213,24 @@ html[lang=kk] h1{font-size:clamp(28px,3.2vw,44px)}html[lang=kk] .pitch h1{max-wi
 /* Съёмный спортивный пол */
 .split2{display:grid;grid-template-columns:1fr 1.1fr;gap:28px clamp(28px,5vw,72px);align-items:center}.split2 h2+p{margin:14px 0 24px;max-width:34em}.split2 svg{display:block;width:100%;height:auto}.mobile .acts{display:flex;flex-wrap:wrap;gap:12px}.who.four{grid-template-columns:repeat(4,1fr);gap:28px}.who.four p{margin-bottom:0}.mobile .terms{margin-top:32px;font-size:15px}
 @media(max-width:1000px){.split2{grid-template-columns:1fr}.who.four{grid-template-columns:1fr 1fr}}@media(max-width:560px){.who.four{grid-template-columns:1fr}.mobile .acts .btn{width:100%}}
+
+/* Шапка всегда на экране: полоска «Для бизнеса / Для дома» уезжает, меню остаётся */
+html{scroll-padding-top:76px}
+.roof{position:sticky;top:-52px;z-index:6;background:var(--navy);color:#fff;box-shadow:0 1px 0 #ffffff1f}
+.roof header{padding-block:10px}.roof .logo img{height:48px}
+.roof nav{gap:22px}.roof nav a{white-space:nowrap}.roof nav a[aria-current]{box-shadow:inset 0 -3px 0 var(--orange)}
+.menu div{max-height:calc(100svh - 90px);overflow-y:auto}.menu a[aria-current]{box-shadow:inset 3px 0 0 var(--orange)}
+.hero:not(.try){height:clamp(540px,calc(100svh - 260px),750px)}.masthead{min-height:clamp(450px,36vw,630px)}.masthead::before{height:100%}
+.stage{top:84px;height:min(620px,calc(100vh - 100px))}
+@media(max-width:1000px){.stage{top:68px;height:min(420px,46vh)}}
+@media(max-width:900px){.masthead{min-height:0}.masthead::before{height:56vw}}
+@media(max-width:640px){.hero:not(.try){height:clamp(600px,calc(100svh - 130px),700px)}}
+@media(max-width:560px){.masthead::before{height:96vw}}
+@media print{.roof{position:static}}
+/* Открыт один раздел главной */
+[data-open=home] [data-view]:not([data-view=home]),[data-open=covers] [data-view]:not([data-view=covers]),[data-open=hall] [data-view]:not([data-view=hall]),[data-open=request] [data-view]:not([data-view=request]),[data-open=work] [data-view]:not([data-view=work]){display:none}
+.go{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:0;padding:clamp(28px,4vw,48px) max(20px,calc((100vw - 1240px)/2)) 0}
+.go a,.go a:hover{padding:20px;border-radius:6px;background:var(--grey);font-size:16px;text-decoration:none}.go a:hover{background:#e0e4e6}.go b{display:block;margin-bottom:4px;font-size:20px}
+@media(max-width:1000px){.go{grid-template-columns:1fr 1fr;gap:10px}.go a{padding:16px}}
+@media(max-width:400px){.go b{font-size:17px}.go a{font-size:15px;padding:14px}}
+@media(max-width:1400px){.roof nav{gap:18px}}
