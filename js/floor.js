@@ -231,6 +231,10 @@ addEventListener('load', () => setTimeout(() => {
 
 /* ---------- Рулоны и плиты ---------- */
 const ROLL = 2, PANEL = .6;
+/* Запас. TRIM: припуск на полосу линолеума, по 5 см с каждого конца. SPARE: процент на подрезку плитки и планок,
+   turned для ёлки (в руководствах по укладке 10–20%). Режете иначе? Поменяйте здесь */
+const TRIM = .1, SPARE = { straight: 5, turned: 15 };
+const spareOf = lay => ['herring', 'chevron'].includes(lay) ? SPARE.turned : SPARE.straight;
 const ROLLED = ['homo', 'hetero', 'sport', 'cond'];
 /* Рулоны шириной 2 м: длина и вес м² из паспортов этих марок, у всех класс КМ2.
    Возите другую марку? Поменяйте числа и название здесь. */

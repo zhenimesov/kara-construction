@@ -36,7 +36,7 @@ function calculate() {
   const l = num($('len').value), w = num($('wid').value), p = good(num($('pack').value), 100) ? num($('pack').value) : 0, k = COVERS[state.cover];
   const okL = good(l, 1000), okW = good(w, 1000);
   $('len').setAttribute('aria-invalid', !okL); $('wid').setAttribute('aria-invalid', !okW);
-  const spare = ['herring', 'chevron'].includes(state.lay) ? 10 : 5, total = Math.ceil(l * w * (100 + spare) / 10 - 1e-9) / 10;
+  const spare = spareOf(state.lay), total = Math.ceil(l * w * (100 + spare) / 10 - 1e-9) / 10;
   const look = `${k.name}, ${low(k.tones[state.tone][0])}${k.lays.length > 1 ? ', ' + low(LAYS[state.lay]) : ''}`;
   const lines = okL && okW ? [[t('Комната'), t('{0} м²', fmt(l * w))], [t('Запас на подрезку'), `${spare}%`], ...(p > 0 && state.cover !== 'lino' ? [[t('Пачек'), up(total / p)]] : []), ...plinthLines(state.cover, up(2 * (l + w))).map(([n, v]) => [t(n), v])] : [];
   $('total').textContent = lines.length ? t('{0} м²', fmt(total)) : t('– м²');

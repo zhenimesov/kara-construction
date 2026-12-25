@@ -240,3 +240,9 @@ html{scroll-padding-top:76px}
 .goods-more{margin-top:28px;text-align:center}
 .stage .note{top:12px;right:12px}
 @media(max-width:640px){.stage .note{top:68px;left:12px;right:12px;text-align:center}}
+
+/* Таблица всех покрытий в калькуляторе */
+.all{grid-column:1/-1;padding:28px 32px;border-radius:6px;background:#fff}.all p{margin:8px 0 18px}.all table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.all th,.all td{padding:10px 12px 10px 0;border-top:1px solid #dde2e5;text-align:left}.all thead th{border:0;font-size:15px;font-weight:500;color:#44525f}.all tbody tr{cursor:pointer}.all tbody tr:hover{background:var(--grey)}.all tbody tr.on{background:#fdebd0}
+.all button{min-height:44px;padding:0 12px;border:0;background:none;color:var(--ink);font:700 16px/1.3 Montserrat,system-ui,sans-serif;text-align:left;cursor:pointer}.all thead th:first-child{padding-left:12px}
+@media(max-width:760px){.all{padding:24px 12px}.all h3,.all p{padding-inline:8px}.all thead{display:none}.all table,.all tbody{display:block}.all tr{display:block;padding:6px 8px 12px;border-top:1px solid #dde2e5}.all th{display:block;padding:0;border:0}.all button{padding:0}.all td{display:flex;justify-content:space-between;gap:16px;padding:3px 0;border:0;font-weight:600;text-align:right}.all td::before{content:attr(data-label);font-weight:400;color:#44525f}}

@@ -92,19 +92,23 @@ function render() {
    плитка и кварцвинил по площади с запасом. Марка и расход клея: GLUE в floor.js. */
 function rolls(id, total, pieces = []) { // машине важен вес целых рулонов
   const r = ROLLS[id], one = r.m * ROLL, n = Math.max(up(total / one), rollCount(pieces, r.m));
-  return { lines: [['Рулоны', t('{0} шт. по {1} м²', fmt(n, 0), one)], ['Вес линолеума', t('около {0} кг', fmt(Math.round(n * one * r.kg / 10) * 10, 0))], ['Пожарный класс', t('КМ2')]],
+  const count = t('{0} шт. по {1} м²', fmt(n, 0), one), weight = t('около {0} кг', fmt(Math.round(n * one * r.kg / 10) * 10, 0));
+  return { count, weight, lines: [['Рулоны', count], ['Вес линолеума', weight], ['Пожарный класс', t('КМ2')]],
     note: t('Один рулон весит около {0} кг, считали по {1}.', fmt(one * r.kg, 0), r.by) };
 }
 const calc = { mode: 'rooms', rooms: [{ name: t('Кабинет'), l: '9', w: '6' }, { name: t('Коридор'), l: '30', w: '3' }] };
 
 
-// Раскрой рулона: полосы вдоль длинной стены, узкий остаток нарезаем из одной полосы
+// Раскрой рулона: полосы вдоль длинной стены, узкий остаток нарезаем из одной полосы. К каждой полосе припуск TRIM
 function strips(l, w, m) {
-  const along = Math.max(l, w), across = Math.min(l, w), joints = up(along / m) - 1; // стена длиннее рулона: полосу стыкуем поперёк
-  const full = Math.floor(across / ROLL + 1e-9), rest = across - full * ROLL, pieces = Array(full).fill(along);
-  if (rest < 1e-6) return { area: full * ROLL * along, weld: (full - 1) * along + full * joints * ROLL, pieces };
-  const parts = Math.floor(ROLL / rest + 1e-9); pieces.push(along / parts);
-  return { area: full * ROLL * along + ROLL * along / parts, weld: full * along + (parts - 1) * rest + full * joints * ROLL, pieces };
+  const along = Math.max(l, w), across = Math.min(l, w), joints = len => up(len / m) - 1; // полоса длиннее рулона: стыкуем поперёк
+  const full = Math.floor(across / ROLL + 1e-9), rest = across - full * ROLL, long = along + TRIM, pieces = Array(full).fill(long);
+  let weld = Math.max(0, full - 1) * along + full * joints(long) * ROLL;
+  if (rest > 1e-6) {
+    const parts = Math.floor(ROLL / rest + 1e-9), piece = along / parts + TRIM; pieces.push(piece);
+    weld += (full ? along : 0) + (parts - 1) * rest + parts * joints(piece) * rest;
+  }
+  return { area: pieces.reduce((s, p) => s + p, 0) * ROLL, weld, pieces };
 }
 // Сколько рулонов уйдёт на полосы: короткие режем целиком, длинные идут подряд со стыками
 function rollCount(pieces, m) {
@@ -112,39 +116,49 @@ function rollCount(pieces, m) {
   pieces.filter(p => p <= m).sort((a, b) => b - a).forEach(p => { const i = left.findIndex(v => v >= p - 1e-9); if (i < 0) left.push(m - p); else left[i] -= p; });
   return n + left.length - 1;
 }
-function estimate() {
-  const id = $('fCover').value, k = COVERS[id], byRooms = calc.mode === 'rooms';
+function estimate(id = $('fCover').value) {
+  const k = COVERS[id], byRooms = calc.mode === 'rooms';
   const rooms = byRooms ? calc.rooms.map(r => ({ name: r.name.trim() || t('Помещение'), l: num(r.l), w: num(r.w) })) : [];
   if (byRooms ? !rooms.every(r => good(r.l, 1000) && good(r.w, 1000)) : !good(num($('fArea').value), 1e6)) return null;
   const area = byRooms ? rooms.reduce((s, r) => s + r.l * r.w, 0) : num($('fArea').value);
-  let pieces; const lines = [], add = (n, v) => lines.push([n, v]);
+  let pieces, count = '', weight = ''; const lines = [], add = (n, v) => lines.push([n, v]);
   let total = area, note = t('Точное количество посчитает инженер по проекту.');
   add(t('Площадь пола'), t('{0} м²', fmt(area)));
   if (!k) return { area, total, rooms, lines, note: t('Покрытие и запас подберём вместе с вами.'), caption: t('Площадь объекта') };
   if (ROLLED.includes(id) && byRooms) {
     const cut = rooms.map(r => strips(r.l, r.w, ROLLS[id].m)), weld = cut.reduce((s, c) => s + c.weld, 0);
-    total = up(cut.reduce((s, c) => s + c.area, 0) * 1.03);
+    total = up(cut.reduce((s, c) => s + c.area, 0));
     pieces = cut.flatMap(c => c.pieces);
     if (weld) add(t('Сварочный шнур'), t('около {0} м', fmt(up(weld * 1.05))));
-    note = t('Считаем рулон шириной 2 м и 3% на подрезку.') + ' ' + note;
+    note = t('Считаем рулон шириной 2 м и по 10 см припуска на полосу.') + ' ' + note;
   } else if (id === 'raised') {
     const n = byRooms ? rooms.reduce((s, r) => s + up(r.l / PANEL) * up(r.w / PANEL), 0) : up(area * 1.05 / PANEL ** 2);
     total = up(n * PANEL ** 2);
-    add(t('Плиты 60×60 см'), t('{0} шт.', fmt(n)));
+    count = t('{0} шт.', fmt(n)); add(t('Плиты 60×60 см'), count);
     if (byRooms) add(t('Стойки'), t('около {0} шт.', fmt(rooms.reduce((s, r) => s + (up(r.l / PANEL) + 1) * (up(r.w / PANEL) + 1), 0))));
   } else {
-    const lay = id === state.cover ? state.lay : k.lays[0], spare = lay === 'herring' || lay === 'chevron' ? 10 : 5;
+    const lay = id === state.cover ? state.lay : k.lays[0], spare = spareOf(lay);
     total = up(area * (1 + spare / 100));
-    if (id === 'carpet') add(t('Плитка 50×50 см'), t('{0} шт.', fmt(up(total / .25))));
+    if (id === 'carpet') { count = t('{0} шт.', fmt(up(total / .25))); add(t('Плитка 50×50 см'), count); }
     note = t('Запас на подрезку {0}%.', spare) + ' ' + note;
   }
-  if (ROLLED.includes(id)) { const r = rolls(id, total, pieces); r.lines.forEach(([n, v]) => add(t(n), v)); note = r.note + ' ' + note; }
+  if (ROLLED.includes(id)) { const r = rolls(id, total, pieces); ({ count, weight } = r); r.lines.forEach(([n, v]) => add(t(n), v)); note = r.note + ' ' + note; }
   const stick = glueLines(id, area); stick.lines.forEach(([n, v]) => add(t(n), v)); if (stick.note) note = stick.note + ' ' + note;
   if (id === 'vinyl') note = t('Клей нужен для LVT, замковый SPC кладут без него.') + ' ' + note;
   if (byRooms) plinthLines(id, up(rooms.reduce((s, r) => s + 2 * (r.l + r.w), 0))).forEach(([n, v]) => add(t(n), v));
   if (PRICES[id] > 0) add(t('Материал примерно'), `${fmt(total * PRICES[id], 0)} ₸`);
-  return { area, total, rooms, lines, note, caption: t('Нужно материала') };
+  return { area, total, rooms, lines, note, count, weight, glue: stick.lines[0]?.[1] ?? '', caption: t('Нужно материала') };
 }
+// Все покрытия по тем же размерам. Нажали на строку: она открывается в подробном расчёте
+function compare() {
+  const box = $('allRows'), focus = box.contains(document.activeElement) && document.activeElement.dataset.id, now = $('fCover').value;
+  const rows = Object.keys(COVERS).map(id => [id, estimate(id)]);
+  $('all').hidden = !rows[0][1]; if (!rows[0][1]) return;
+  const cell = (label, v) => `<td data-label="${t(label)}">${v || '–'}</td>`;
+  box.innerHTML = rows.map(([id, e]) => `<tr${id === now ? ' class="on"' : ''}><th scope="row"><button type="button" data-id="${id}" aria-pressed="${id === now}">${COVERS[id].name}</button></th>${cell('Материал', t('{0} м²', fmt(e.total)))}${cell('Рулоны или штуки', e.count)}${cell('Клей', e.glue)}${cell('Вес рулонов', e.weight)}</tr>`).join('');
+  if (focus) box.querySelector(`[data-id=${focus}]`).focus({ preventScroll: true });
+}
+$('allRows').onclick = e => { const id = e.target.closest('tr')?.querySelector('button').dataset.id; if (id) { $('fCover').value = id; calculate(); } };
 function calculate() {
   document.querySelectorAll('#rooms input[inputmode]').forEach(i => i.setAttribute('aria-invalid', !good(num(i.value), 1000)));
   $('fArea').setAttribute('aria-invalid', !good(num($('fArea').value), 1e6));
@@ -154,6 +168,7 @@ function calculate() {
   $('lines').innerHTML = e ? e.lines.map(([n, v]) => `<div><dt>${n}</dt><dd>${v}</dd></div>`).join('') : '';
   $('aboutGlue').hidden = !e || !GLUE_OF[$('fCover').value];
   $('detail').textContent = e ? e.note : t('Проверьте размеры: числа от 0,1 до 1000, например 4,5.');
+  compare();
   const text = inRussian(() => message(estimate()));
   $('mail').href = `mailto:${MAIL}?subject=${encodeURIComponent(inRussian(() => t('Заявка на расчёт: {0}', toRu(objectName(), 'Офис'))))}&body=${encodeURIComponent(text.replaceAll('*', '') + '\nТелефон: ')}`;
   return e && text;
@@ -173,6 +188,7 @@ function message(e) {
     ['Покрытие', k ? toRu(k.name) + look : 'Нужна помощь с выбором', own && `Посмотреть этот пол: ${withLook(location.href.split(/[?#]/)[0] + '?lang=ru')}#pol=${floorCode()}`],
     ['Помещения', ...(e ? e.rooms.map(r => `${roomRu(r.name)}: ${fmt(r.l, 2)} × ${fmt(r.w, 2)} м`) : [])],
     ['Расчёт с сайта', e && k && `Материала с запасом: ${fmt(e.total)} м²`, ...(e && k ? e.lines.slice(1).map(([n, v]) => `${n}: ${v}`) : [])],
+    ['Сколько нужно по каждому покрытию', ...(e && !k ? Object.keys(COVERS).map(c => [c, estimate(c)]).map(([c, v]) => `${toRu(COVERS[c].name)}: ${fmt(v.total)} м²${v.count ? ', ' + v.count : ''}${v.glue ? ', клей ' + v.glue : ''}`) : [])],
     ['Что нужно', need, `Когда: ${low(toRu($('fWhen').value))}`, `Подскажите, пожалуйста: ${need === 'Только укладка' ? 'цену укладки и когда сможете начать' : 'цену за м², наличие и срок доставки' + (need === 'Только материал' ? '' : ', цену укладки')}.`],
     ['Комментарий', $('fNote').value.trim()],
     ['Контакты', `Имя или компания: ${name}`, 'Когда удобно позвонить: ']);

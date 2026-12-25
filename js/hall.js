@@ -72,7 +72,7 @@ function fitNote(id, f, { L, W }) {
     small: () => t('Полная {0} × {1} м не помещается, нарисовали уменьшенную {2} × {3} м.', l, w, m(f.l), m(f.w)), none: () => t('В этот зал не помещается.') }[f.state]() + walls;
 }
 function hallEstimate(p) {
-  const cut = strips(p.L, p.W, ROLLS.sport.m), area = p.L * p.W, total = up(cut.area * 1.03);
+  const cut = strips(p.L, p.W, ROLLS.sport.m), area = p.L * p.W, total = up(cut.area);
   const paint = [...document.querySelectorAll('#plan [data-line]')].reduce((s, e) => { try { return s + e.getTotalLength(); } catch { return s; } }, 0); // раздел скрыт: длину посчитаем, когда откроют
   const roll = rolls('sport', total, cut.pieces), stick = glueLines('sport', area);
   return { total, note: roll.note + ' ' + stick.note, lines: [['Площадь зала', t('{0} м²', fmt(area))], ...roll.lines, cut.weld && ['Сварочный шнур', t('около {0} м', fmt(up(cut.weld * 1.05)))], ...stick.lines, ...plinthLines('sport', up(2 * (p.L + p.W))),
