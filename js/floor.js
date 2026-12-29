@@ -271,6 +271,24 @@ function glueLines(cover, area) {
   return { lines: [['Клей', t('{0} кг', glueKg(g, area))], ['Марка клея', g.name], ['Вёдра с клеем', t('{0} по {1} кг', c.n, c.size)]], note: GLUE_NOTE[id] ? t(GLUE_NOTE[id]) : '' };
 }
 
+/* ---------- Список на объект: рулоны, вес и клей (снабжение и презентация) ---------- */
+const COVER_NAMES = { homo: 'Гомогенный линолеум', hetero: 'Гетерогенный линолеум', sport: 'Спортивный линолеум', cond: 'Токопроводящий линолеум', vinyl: 'Кварцвинил', carpet: 'Ковровая плитка', raised: 'Фальшпол' };
+function supplyOf(rows) { // rows: [{ c: покрытие, a: площадь }]. Всё с запасом 5%, клей на чистую площадь
+  const byCover = new Map(), glues = new Map(), lines = []; let total = 0, kg = 0;
+  rows.forEach(r => byCover.set(r.c, (byCover.get(r.c) ?? 0) + r.a)); // одинаковые покрытия складываем
+  for (const [c, a] of byCover) {
+    const roll = ROLLS[c]; let need = up(a * 1.05), count = '';
+    if (roll) { const one = roll.m * ROLL, n = up(need / one); kg += n * one * roll.kg; count = t('{0} рул. по {1} м²', fmt(n, 0), one); }
+    if (c === 'carpet') count = t('{0} шт.', fmt(up(need / .25)));
+    if (c === 'raised') { const n = up(a * 1.05 / PANEL ** 2); need = up(n * PANEL ** 2); count = t('{0} шт.', fmt(n)); }
+    total += need; lines.push([t(COVER_NAMES[c]), t('{0} м²', fmt(need)), count]);
+    if (GLUE_OF[c]) glues.set(GLUE_OF[c], (glues.get(GLUE_OF[c]) ?? 0) + a);
+  }
+  if (kg) lines.push([t('Вес линолеума'), t('около {0} кг', fmt(Math.round(kg / 10) * 10, 0)), '']);
+  for (const [id, a] of glues) { const g = GLUE[id], n = glueCans(g, a); lines.push([t('Клей') + ' ' + g.name, t('{0} кг', glueKg(g, a)), t('вёдра: {0} по {1} кг', n.n, n.size)]); }
+  return { area: rows.reduce((s, r) => s + r.a, 0), total, lines, vinyl: byCover.has('vinyl') };
+}
+
 /* ---------- Плинтус: длина планки в метрах, данные заказчика 24.12.2026. Другая планка? Поменяйте здесь ---------- */
 const PLINTH = { lino: { m: 2.2, name: '«Идеал»' }, carpet: { m: 2.7 } };
 const PLINTH_OF = { homo: 'lino', hetero: 'lino', sport: 'lino', cond: 'lino', lino: 'lino', carpet: 'carpet' };

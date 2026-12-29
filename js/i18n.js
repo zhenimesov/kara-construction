@@ -2,6 +2,59 @@
 /* Три языка. Ключ: русский текст со страницы, значение: [казахский, английский].
    Чтобы поправить перевод, меняйте строку здесь. */
 const DICT = {
+  /* Презентация для компаний */
+  'Полы для вашего объекта | KA&RA Construction': ['Нысаныңызға арналған едендер | KA&RA Construction', 'Flooring for your site | KA&RA Construction'],
+  'Посмотрите покрытия, отметьте нужное и отправьте список в WhatsApp. Поставка и укладка полов по всему Казахстану.': ['Жабындарды көріп, керегін белгілеңіз де, тізімді WhatsApp-қа жіберіңіз. Бүкіл Қазақстан бойынша еден жеткізу және төсеу.', 'Look through the floors, tick what you need and send the list on WhatsApp. Supply and installation across Kazakhstan.'],
+  'Полы для вашего объекта': ['Нысаныңызға арналған едендер', 'Flooring for your site'],
+  'Посмотрите покрытия, отметьте нужное и отправьте список нам в WhatsApp. В ответ пришлём цену и срок.': ['Жабындарды көріп, керегін белгілеңіз де, тізімді бізге WhatsApp-қа жіберіңіз. Жауап ретінде бағасы мен мерзімін жазамыз.', 'Look through the floors, tick what you need and send us the list on WhatsApp. We will reply with a price and lead time.'],
+  'Выбрать полы': ['Еден таңдау', 'Choose floors'],
+  'Сначала о нас': ['Алдымен біз туралы', 'About us first'],
+  'Поставляем и укладываем полы с 2020 года': ['2020 жылдан бері еден жеткіземіз және төсейміз', 'Supplying and installing floors since 2020'],
+  'Привозим покрытие, клей, шнур и плинтус вместе. Укладывают наши бригады, качество проверяет технический надзор. Работаем в Астане и по всему Казахстану.': ['Жабынды, желімді, дәнекерлеу бауын және плинтусты бірге жеткіземіз. Біздің бригадалар төсейді, сапасын техникалық қадағалау тексереді. Астанада және бүкіл Қазақстанда жұмыс істейміз.', 'We deliver flooring, adhesive, welding rod and skirting together. Our own crews install it and technical supervision checks the quality. We work in Astana and across Kazakhstan.'],
+  'Наши полы уже лежат здесь': ['Біздің едендер мына жерлерде төселген', 'Our floors are already here'],
+  'Какой у вас объект?': ['Нысаныңыз қандай?', 'What kind of site is it?'],
+  'Подскажем, какие покрытия для него подходят.': ['Оған қандай жабындар сәйкес келетінін көрсетеміз.', 'We will show which floors suit it.'],
+  'Отметьте покрытия': ['Жабындарды белгілеңіз', 'Tick the floors'],
+  'Можно выбрать несколько. Знаете площадь, впишите: сразу посчитаем рулоны и клей.': ['Бірнешеуін таңдауға болады. Ауданын білсеңіз, жазыңыз: орам мен желімді бірден есептейміз.', 'You can pick several. If you know the area, enter it and we will work out rolls and adhesive right away.'],
+  'Что ещё нужно?': ['Тағы не керек?', 'What else do you need?'],
+  'Что ещё нужно': ['Тағы не керек', 'Also needed'],
+  'Отметьте всё, что должны сделать или привезти мы.': ['Біз істейтін немесе жеткізетін нәрсенің бәрін белгілеңіз.', 'Tick everything we should do or deliver.'],
+  'Как пойдёт работа': ['Жұмыс қалай жүреді', 'How the work goes'],
+  'Проверьте и отправьте': ['Тексеріп, жіберіңіз', 'Check and send'],
+  'Компания': ['Компания', 'Company'],
+  'Откроется WhatsApp с готовым сообщением. Нажмите там «Отправить». Проект или ведомость полов можно приложить следом.': ['Дайын хабарламасы бар WhatsApp ашылады. Сол жерде «Жіберу» түймесін басыңыз. Жобаны немесе едендер тізімін артынан қосуға болады.', 'WhatsApp will open with a ready message. Press Send there. You can attach the project or floor schedule afterwards.'],
+  'Отметьте хотя бы одно покрытие или услугу.': ['Кемінде бір жабынды немесе қызметті белгілеңіз.', 'Tick at least one floor or service.'],
+  'Ссылка для компании': ['Компанияға арналған сілтеме', 'Link for a company'],
+  'Название компании': ['Компания атауы', 'Company name'],
+  'Отправить в WhatsApp': ['WhatsApp-қа жіберу', 'Send on WhatsApp'],
+  'Скопировать ссылку': ['Сілтемені көшіру', 'Copy link'],
+  'Скопируйте выделенную ссылку': ['Белгіленген сілтемені көшіріңіз', 'Copy the selected link'],
+  'Назад': ['Артқа', 'Back'],
+  'Далее': ['Әрі қарай', 'Next'],
+  '{0} из {1}': ['{0} / {1}', '{0} of {1}'],
+  'покрытий: {0}': ['жабын: {0}', 'floors: {0}'],
+  'Подходит': ['Сәйкес келеді', 'Good fit'],
+  'если знаете': ['білсеңіз', 'if you know it'],
+  'Материалы': ['Материалдар', 'Materials'],
+  'Документы и образцы': ['Құжаттар мен үлгілер', 'Documents and samples'],
+  'Грунтовка': ['Праймер', 'Primer'],
+  'Коммерческое предложение': ['Коммерциялық ұсыныс', 'Commercial quote'],
+  'площадь уточним': ['ауданын нақтылаймыз', 'area to be confirmed'],
+  'с запасом {0}': ['қорымен {0}', 'with allowance {0}'],
+  'не выбран': ['таңдалмаған', 'not chosen'],
+  'не выбраны': ['таңдалмаған', 'not chosen'],
+  'ничего': ['ештеңе', 'nothing'],
+  'Количество предварительное, точное посчитает инженер.': ['Мөлшері алдын ала есептелген, нақтысын инженер есептейді.', 'Quantities are preliminary, an engineer will confirm them.'],
+  'Для компании {0}': ['{0} компаниясы үшін', 'For {0}'],
+  'Здравствуйте! Это KA&RA Construction, поставляем и укладываем полы. Подготовили для вас презентацию: отметьте, что нужно, и отправьте список нам.': ['Сәлеметсіз бе! Бұл KA&RA Construction, еден жеткіземіз және төсейміз. Сізге презентация дайындадық: керегін белгілеңіз де, тізімді бізге жіберіңіз.', 'Hello! This is KA&RA Construction, we supply and install floors. We prepared a presentation for you: tick what you need and send us the list.'],
+  /* Праздники */
+  'С Новым годом!': ['Жаңа жылыңыз құтты болсын!', 'Happy New Year!'], 'С наступающим Новым годом!': ['Келе жатқан Жаңа жылыңыз құтты болсын!', 'Happy upcoming New Year!'],
+  'С праздником 8 Марта!': ['8 наурыз мерекесі құтты болсын!', 'Happy Women’s Day!'], 'Наурыз құтты болсын!': ['Наурыз құтты болсын!', 'Happy Nauryz!'],
+  'Ораза айт қабыл болсын!': ['Ораза айт қабыл болсын!', 'Eid al-Fitr Mubarak!'], 'Құрбан айт қабыл болсын!': ['Құрбан айт қабыл болсын!', 'Eid al-Adha Mubarak!'],
+  'С Днём Конституции!': ['Конституция күні құтты болсын!', 'Happy Constitution Day!'], 'С Днём единства народа Казахстана!': ['Қазақстан халқының бірлігі мерекесі құтты болсын!', 'Happy Unity Day of the People of Kazakhstan!'],
+  'С Днём защитника Отечества!': ['Отан қорғаушы күні құтты болсын!', 'Happy Defender of the Fatherland Day!'], 'С Днём Победы!': ['Жеңіс күні құтты болсын!', 'Happy Victory Day!'],
+  'С Днём столицы!': ['Астана күні құтты болсын!', 'Happy Capital City Day!'], 'С Днём строителя!': ['Құрылысшылар күні құтты болсын!', 'Happy Builders’ Day!'],
+  'С Днём Республики!': ['Республика күні құтты болсын!', 'Happy Republic Day!'], 'С Днём Независимости!': ['Тәуелсіздік күні құтты болсын!', 'Happy Independence Day!'],
   'Все покрытия по вашим размерам': ['Сіздің өлшемдеріңіз бойынша барлық жабындар', 'Every floor for your sizes'],
   'Нажмите на покрытие, чтобы открыть подробный расчёт.': ['Толық есепті ашу үшін жабынды басыңыз.', 'Press a floor to open its full estimate.'],
   'Рулоны или штуки': ['Орам немесе дана', 'Rolls or pieces'], 'Вес рулонов': ['Орамдардың салмағы', 'Weight of rolls'],
@@ -429,7 +482,7 @@ if (LANG !== 'ru') {
   document.title = t(document.title);
   document.querySelectorAll('meta[name=description]').forEach(e => { e.content = t(e.content); });
 }
-document.querySelectorAll('a[href^="index.html"],a[href^="doma.html"],a[href^="katalog.html"],a[href^="snabzhenie.html"]').forEach(a => { const [page, hash] = a.getAttribute('href').split('#'); a.href = `${page}?lang=${LANG}${hash ? '#' + hash : ''}`; });
+document.querySelectorAll('a[href^="index.html"],a[href^="doma.html"],a[href^="katalog.html"],a[href^="snabzhenie.html"],a[href^="prezentaciya.html"]').forEach(a => { const [page, hash] = a.getAttribute('href').split('#'); a.href = `${page}?lang=${LANG}${hash ? '#' + hash : ''}`; });
 document.getElementById('lang').setAttribute('role', 'group');
 document.getElementById('lang').setAttribute('aria-label', t('Язык'));
 document.getElementById('lang').innerHTML = Object.entries(LANGS).map(([id, n]) => `<a href="?lang=${id}" lang="${id}"${id === LANG ? ' aria-current="true"' : ''}>${n}</a>`).join('');
