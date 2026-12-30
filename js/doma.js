@@ -18,6 +18,7 @@ const BRANDS = tr([
 const VINYLS = tr([
   ['Berry Alloc', 'На замках, для квартиры и офиса', [['Spirit 30', 'Защитный слой 0,3 мм'], ['PureLoc 40', 'Рисунок дерева, укладка на замках']]],
   ['Aberhof', 'Тихий и тёплый под ногами', [['Carmelita', 'Рисунок дерева, не боится воды и царапин']]],
+  ['Смарт-винил', 'Цена за м²', [['Смарт-винил 6 мм', 'Планка 5 мм и своя подложка 1 мм', 13000], ['Смарт-винил 5 мм', 'Толщина 5 мм', 11000]]],
   ['Aqua Wood', 'Жёсткий SPC толщиной 5–6 мм', [['Aqua Wood', 'Со своей подложкой, подходит для ванной']]],
 ]);
 const state = { cover: 'laminate', tone: 1, lay: 'herring' };
@@ -59,7 +60,7 @@ $('form').addEventListener('submit', e => {
   if (!text) { document.querySelector('#form [aria-invalid=true]').focus(); return; }
   window.open(wa(text), '_blank', 'noopener');
 });
-const shelf = (list, kind) => list.map(([b, about, list]) => `<div><h3>${b}</h3><p>${about}</p><ul>${list.map(([n, note]) => `<li><a href="${wa(inRussian(() => letter('Здравствуйте! Пишу с сайта MisterPol, интересует ' + kind + '.', ['Коллекция', `${b} ${n}`], ['Подскажите, пожалуйста', 'Цену за м² и что есть в наличии', 'Какие есть цвета', 'Сколько стоит доставка и укладка'], ['О комнате', 'Площадь, м²: ', 'Город и адрес: '], ['Контакты', 'Имя: '])))}" target="_blank" rel="noopener"><b>${n}</b><i>${t('Узнать цену')}</i><span>${note}</span></a></li>`).join('')}</ul></div>`).join('');
+const shelf = (list, kind) => list.map(([b, about, list]) => `<div><h3>${b}</h3><p>${about}</p><ul>${list.map(([n, note, price]) => `<li><a href="${wa(inRussian(() => letter('Здравствуйте! Пишу с сайта MisterPol, интересует ' + kind + '.', ['Коллекция', `${b} ${n}`], ['Подскажите, пожалуйста', 'Цену за м² и что есть в наличии', 'Какие есть цвета', 'Сколько стоит доставка и укладка'], ['О комнате', 'Площадь, м²: ', 'Город и адрес: '], ['Контакты', 'Имя: '])))}" target="_blank" rel="noopener"><b>${n}</b><i>${price ? t('{0} ₸/м²', fmt(price)) : t('Узнать цену')}</i><span>${note}</span></a></li>`).join('')}</ul></div>`).join('');
 $('brands').innerHTML = shelf(BRANDS, 'ламинат'); $('vinyls').innerHTML = shelf(VINYLS, 'кварцвинил');
 $('year').textContent = new Date().getFullYear();
 { // открыли ссылку на готовый пол
