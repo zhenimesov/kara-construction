@@ -26,9 +26,11 @@
 [data-fest] .hero .pitch{padding-top:clamp(52px,7vh,64px)}
 .festart{position:absolute;z-index:1;left:max(20px,calc((100vw - 1240px)/2));bottom:0;width:min(27vw,340px);pointer-events:none}.festart svg{display:block;width:100%;height:auto}
 .masthead .festart{display:none}
+[data-fest] .masthead .pitch{padding-top:clamp(76px,7vw,104px)}
 [data-fest] .hero:not(.try):has(.festart){height:clamp(640px,calc(100svh - 200px),780px)}
 [data-fest]:not([data-fest=build]) footer{border-top:8px solid var(--fest)}
 @media(max-width:1000px){.festart{display:none}}
 @media(max-width:640px){.string{height:44px;background-size:176px 44px}.sky i:nth-child(n+19){display:none}[data-fest] .hero .pitch{padding-top:44px}[data-fest] .hero:not(.try):has(.festart){height:clamp(640px,calc(100svh - 130px),700px)}}
 @media(prefers-reduced-motion:reduce){.sky{display:none}.glow{animation:none;opacity:.5}}
 @media print{.fest,.festart{display:none}}
+@media(max-width:640px){[data-fest] .masthead .pitch{padding-top:60px}}

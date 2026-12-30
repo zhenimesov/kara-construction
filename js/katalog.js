@@ -11,7 +11,8 @@
    У Mohawk и DESSO на карточке только европейский класс Bfl-s1, в КМ его не переводим.
    fresh: новинка, стоит первой. photo: обложка, большие фото рядом в assets/photo/more (сколько их, см. SHOTS).
    km: пожарный класс, th: толщина, top: защитный слой (мм), w: ширины рулона (м), len: длина рулона (м), kg: вес 1 м², pack: [м², штук] в упаковке. */
-const KINDS = { hetero: 'Коммерческий гетерогенный', homo: 'Гомогенный', sport: 'Спортивный и специальный', lvt: 'Клеевая LVT', carpet: 'Ковровая плитка' };
+const KINDS = { lino: 'Линолеум', sport: 'Спортивный линолеум', lvt: 'Кварцвинил', carpet: 'Ковровая плитка' };
+const TYPES = { hetero: 'Гетерогенный', homo: 'Гомогенный' }, sectionOf = g => TYPES[g.c] ? 'lino' : g.c; // оба вида лежат в разделе «Линолеум»
 const USES = { school: 'Школа', medical: 'Больница', office: 'Офис', sport: 'Спортзал', server: 'Серверная' };
 const GOODS = [
   { c: 'hetero', brand: 'IVC', name: 'Centra', cls: '34/43', km: 'КМ2', th: 2, top: .7, w: [2, 2.5, 3, 4], len: 25, kg: 3, base: 'Компактный ПВХ', use: ['school', 'medical', 'office'], skin: ['sheet', '#a59c90'] },
@@ -32,7 +33,7 @@ const GOODS = [
   { c: 'sport', brand: 'GERFLOR', name: 'Taraflex Badminton Portable', note: 'Съёмный, для бадминтона', cls: null, km: null, th: 3.9, top: null, w: null, len: 16, kg: 1.95, base: null, use: ['sport', 'school'], skin: ['court', '#3b8a5e'] },
   { c: 'sport', brand: 'GERFLOR', name: 'Taraflex Table Tennis Portable', note: 'Съёмный, для настольного тенниса', cls: null, km: null, th: 3.7, top: null, w: [1.5], len: 16, kg: 1.9, base: null, use: ['sport', 'school'], skin: ['court', '#b9573a'] },
   { c: 'sport', brand: 'GERFLOR', name: 'Taraflex Sport M Plus', note: 'Съёмный или постоянный, для волейбола', cls: null, km: null, th: 7.5, top: 2.1, w: [1.5], len: 20.5, kg: 4.6, base: 'Вспененный ПВХ', use: ['sport', 'school'], skin: ['court', '#ef9a26'] },
-  { c: 'sport', brand: 'TARKETT', name: 'iQ Era SC', photo: 'tarkett-iq-era-sc', note: 'Токопроводящий', cls: '34/43', km: 'КМ2', th: 2, top: 2, w: [2], len: 23, kg: 2.95, base: 'Однородный по всей толщине', use: ['server', 'medical'], skin: ['chips', '#93a9b8'] },
+  { c: 'homo', brand: 'TARKETT', name: 'iQ Era SC', photo: 'tarkett-iq-era-sc', note: 'Токопроводящий', cls: '34/43', km: 'КМ2', th: 2, top: 2, w: [2], len: 23, kg: 2.95, base: 'Однородный по всей толщине', use: ['server', 'medical'], skin: ['chips', '#93a9b8'] },
   { c: 'lvt', brand: 'TARKETT', name: 'Lounge', cls: '34/43', km: 'КМ2', th: 3, top: .7, kg: 4.9, pack: [2.09, 15], use: ['office'], skin: ['herring', '#a59c90'] },
   { c: 'lvt', brand: 'TARKETT', name: 'New Age', cls: '23/32/41', km: 'КМ5', th: 2.1, top: .4, kg: 3.5, pack: [2.5, 18], use: ['office'], skin: ['deck', '#bd8a55'] },
   { c: 'carpet', brand: 'DESSO', name: 'Essence', photo: 'desso-essence', cls: '23/33', km: null, th: 5.5, kg: 3.9, pack: [5, 20], base: 'ProBase', use: ['office'], skin: ['tile', '#4b5157'] },
@@ -48,9 +49,9 @@ const GOODS = [
 const SHOTS = { 'desso-essence': 3, 'mohawk-creative-spark': 4, 'mohawk-basalt': 4, 'mohawk-jute': 4, 'mohawk-teak': 4 }; // у остальных с фото по одному
 const slug = g => g.id ?? g.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const pick = { c: 'all', use: 'all', km: false, area: '', view: 'cards', width: {} };
-const NONE = { c: 'all', use: 'all', km: false, brand: '', th: '', top: '', cls: '', w: '' }; Object.assign(pick, NONE);
+const NONE = { c: 'all', use: 'all', km: false, type: '', brand: '', th: '', top: '', cls: '', w: '' }; Object.assign(pick, NONE);
 const has = v => v !== null && v !== undefined, isRoll = g => ['hetero', 'homo', 'sport'].includes(g.c);
-const mm = v => t('{0} мм', fmt(v, 2)), kindName = g => t(g.note ?? { hetero: 'Гетерогенный линолеум', homo: 'Гомогенный линолеум', sport: 'Спортивный линолеум', lvt: 'Клеевая LVT', carpet: 'Ковровая плитка' }[g.c]);
+const mm = v => t('{0} мм', fmt(v, 2)), kindName = g => t(g.note ?? { hetero: 'Гетерогенный линолеум', homo: 'Гомогенный линолеум', sport: 'Спортивный линолеум', lvt: 'Клеевой кварцвинил', carpet: 'Ковровая плитка' }[g.c]);
 const widthOf = g => pick.width[g.name] ?? (g.w?.includes(+pick.w) ? +pick.w : g.w?.includes(2) ? 2 : g.w?.[0]);
 // Только главное: подробности клиент получает в паспорте
 function specs(g) {
@@ -72,12 +73,13 @@ const ask = g => wa(inRussian(() => letter('Здравствуйте! Пишу �
   ['Пришлите, пожалуйста', 'Цену за м² и наличие', 'Срок доставки', 'Паспорт и пожарный сертификат'],
   ['Об объекте', 'Объект и город: ', 'Когда нужно: '], ['Контакты', 'Имя и компания: ', 'Почта для документов: '])));
 const between = (v, s) => { const [a, b] = s.split('-').map(Number); return has(v) && v >= a && v <= b; };
-const fits = (g, f) => (f.c === 'all' || g.c === f.c) && (f.use === 'all' || g.use.includes(f.use)) && (!f.km || g.km === 'КМ2') && (!f.brand || g.brand === f.brand)
+const fits = (g, f) => (f.c === 'all' || sectionOf(g) === f.c) && (!f.type || g.c === f.type) && (f.use === 'all' || g.use.includes(f.use)) && (!f.km || g.km === 'КМ2') && (!f.brand || g.brand === f.brand)
   && (!f.th || between(g.th, f.th)) && (!f.top || g.top >= +f.top) && (!f.cls || !!g.cls?.split('/').includes(f.cls)) && (!f.w || !!g.w?.includes(+f.w));
 const rank = g => g.fresh ? 0 : g.photo ? 1 : 2;
 const chosen = () => GOODS.filter(g => fits(g, pick)).sort((a, b) => rank(a) - rank(b)); // новинки, потом с фото
 const uniq = a => [...new Set(a)];
 const SELECTS = {
+  fType: ['type', Object.entries(TYPES).map(([v, n]) => [v, () => t(n)])],
   fBrand: ['brand', uniq(GOODS.map(g => g.brand)).map(b => [b, () => b])],
   fTh: ['th', [['0-2.4', '2–2,4'], ['3-4.3', '3–4,3'], ['5.5-7.5', '5,5–7,5']].map(([v, s]) => [v, () => t('{0} мм', LANG === 'en' ? s.replaceAll(',', '.') : s)])],
   fTop: ['top', [.4, .6, .7, 1].map(v => [String(v), () => t('от {0} мм', fmt(v))])],
@@ -130,7 +132,7 @@ function sampleOf(g) {
   return c;
 }
 // Сначала короткий список, остальное по кнопке. Новый фильтр снова показывает начало
-const FIRST = { goods: 6, glues: 4 }, opened = { goods: '', glues: '' };
+const FIRST = { glues: 4 }, opened = { glues: '' };
 function short(list, id, button, filter, redraw) {
   const rest = list.length - FIRST[id], cut = rest > 1 && opened[id] !== filter, b = $(button);
   b.hidden = !cut; b.textContent = t('Показать ещё {0}', rest);
@@ -140,15 +142,15 @@ function short(list, id, button, filter, redraw) {
 function show() {
   drawSelects();
   const list = chosen(), chips = (id, items, now, set) => buttons($(id), items, now, v => { set(v); show(); });
-  chips('kinds', [['all', t('Все')], ...Object.entries(KINDS).map(([k, v]) => [k, t(v)])], pick.c, v => { pick.c = v; });
+  chips('kinds', [['all', t('Все')], ...Object.entries(KINDS).map(([k, v]) => [k, t(v)])], pick.c, v => { pick.c = v; if (v !== 'lino') pick.type = ''; });
   chips('uses', [['all', t('Любой')], ...Object.entries(USES).map(([k, v]) => [k, t(v)])], pick.use, v => { pick.use = v; });
   chips('km', [[false, t('Любой')], [true, t('Только КМ2')]], pick.km, v => { pick.km = v; });
   chips('viewMode', [['cards', t('Карточки')], ['table', t('Таблица')]], pick.view, v => { pick.view = v; });
   $('found').textContent = list.length ? t('Коллекций: {0}', list.length) : t('Ничего не нашлось. Уберите один из фильтров.');
   $('goods').classList.toggle('counted', !!area()); $('goods').hidden = pick.view !== 'cards'; $('sheet').hidden = pick.view !== 'table';
   if (pick.view === 'cards') {
-    FIRST.goods = pick.c === 'all' ? 12 : 99; // в одном разделе показываем всё сразу
-    $('goods').replaceChildren(...short(list, 'goods', 'moreGoods', JSON.stringify(Object.keys(NONE).map(k => pick[k])), show).map(g => {
+    $('moreGoods').hidden = true;
+    const card = g => {
       const a = document.createElement('article'), id = GOODS.indexOf(g);
       const top = [[has(g.km) && t(g.km), 'Пожарный класс'], [g.cls, 'Класс применения'], [has(g.th) && mm(g.th), 'Толщина'], [has(g.kg) && t('{0} кг', fmt(g.kg, 2)), 'Вес 1 м²']];
       const size = isRoll(g) ? g.w && t('{0} м', fmt(g.w[0])) : g.pack && t('{0} м², {1} шт.', fmt(g.pack[0], 2), g.pack[1]);
@@ -162,7 +164,15 @@ function show() {
       a.querySelector('.shot').onclick = () => { location.hash = slug(g); };
       const s = a.querySelector('select'); if (s) s.onchange = () => { pick.width[g.name] = +s.value; show(); $(`w${id}`)?.focus({ preventScroll: true }); };
       return a;
-    }));
+    };
+    // «Все»: каждый вид пола отдельной полкой, на полке до четырёх коллекций. Внутри раздела только этот вид, целиком
+    const shelf = c => {
+      const own = list.filter(g => sectionOf(g) === c), h = document.createElement('div'); if (!own.length) return [];
+      h.className = 'shelf'; h.innerHTML = `<h2>${t(KINDS[c])}</h2>${own.length > 4 ? `<button type="button">${t('Показать все {0}', own.length)}</button>` : ''}`;
+      const b = h.querySelector('button'); if (b) b.onclick = () => { pick.c = c; show(); $('found').tabIndex = -1; $('found').focus({ preventScroll: true }); $('kinds').scrollIntoView({ block: 'center', behavior: 'instant' }); };
+      return [h, ...own.slice(0, 4).map(card)];
+    };
+    $('goods').replaceChildren(...(pick.c === 'all' ? Object.keys(KINDS).flatMap(shelf) : list.map(card)));
   } else {
     $('moreGoods').hidden = true;
     const head = ['Коллекция', 'Тип', 'Класс применения', 'Пожарный класс', 'Общая толщина', 'Защитный слой', 'Ширина рулона', 'Длина рулона', 'Вес 1 м²', 'В упаковке'].map(x => t(x));
@@ -185,7 +195,7 @@ $('clear').onclick = () => { Object.assign(pick, NONE); show(); $('found').tabIn
 $('more').open = innerWidth > 800;
 $('save').onclick = saveTable;
 $('year').textContent = new Date().getFullYear();
-{ const k = location.hash.slice(1); if (Object.hasOwn(KINDS, k)) pick.c = k; }
+{ const k = location.hash.slice(1); if (Object.hasOwn(KINDS, k)) pick.c = k; else if (Object.hasOwn(TYPES, k)) { pick.c = 'lino'; pick.type = k; } }
 /* Страница товара: открывается по ссылке #название, кнопка «Назад» её закрывает */
 const card = $('card');
 let inside = false; // пришли из каталога, значит назад вернёт в каталог

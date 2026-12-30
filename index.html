@@ -18,14 +18,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Prata&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?20261230f">
-<link rel="stylesheet" href="css/fest.css?20261230f">
-<script src="js/fest.js?20261230f"></script>
+<link rel="stylesheet" href="css/styles.css?20261230i">
+<link rel="stylesheet" href="css/fest.css?20261230i">
+<script src="js/fest.js?20261230i"></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","url":"https://misterpol.kz/","name":"KA&RA Construction","description":"Поставка и укладка напольных покрытий для коммерческих объектов","telephone":"+77788889393","email":"misterpol.kz@gmail.com","foundingDate":"2020","areaServed":"KZ","address":{"@type":"PostalAddress","streetAddress":"ул. Керей, Жанибек хандар, 44/1","addressLocality":"Астана","addressCountry":"KZ"},"openingHours":"Mo-Su 10:00-19:00","sameAs":["https://www.instagram.com/misterpol_astana/"]}
 </script>
 <script>/* Главная разбита на короткие разделы, открыт один. Ключ: что в адресе после #, значение: раздел */
-const VIEW = { top: 'home', objects: 'home', pol: 'home', covers: 'covers', inside: 'covers', hall: 'hall', mobile: 'hall', zal: 'hall', request: 'request', work: 'work', faq: 'work', shop: 'work' };
+const VIEW = { top: 'home', objects: 'home', choose: 'home', pol: 'home', covers: 'covers', inside: 'covers', hall: 'hall', mobile: 'hall', zal: 'hall', request: 'request', work: 'work', faq: 'work', shop: 'work' };
 document.documentElement.dataset.open = VIEW[location.hash.slice(1).split('=')[0]] ?? 'home';</script>
 </head>
 <body>
@@ -71,12 +71,32 @@ document.documentElement.dataset.open = VIEW[location.hash.slice(1).split('=')[0
 </section>
 
 <main id="main">
-<nav class="go" data-view="home" aria-label="Что вам нужно">
-  <a href="#covers"><b>Покрытия</b>Семь видов и что у них внутри</a>
-  <a href="#hall"><b>Спортзал</b>Разметка, цвета и съёмный пол</a>
-  <a href="#request"><b>Калькулятор</b>Рулоны, клей и плинтус</a>
-  <a href="#work"><b>Как работаем</b>Порядок работы и частые вопросы</a>
-</nav>
+<section class="band choose" id="choose" data-view="home">
+  <h2>Выберите покрытие</h2>
+  <div class="kinds">
+    <a href="katalog.html#lino"><img src="assets/photo/shkola104-klass.webp" width="698" height="930" alt=""><b>Линолеум</b><span>Для классов, палат и коридоров</span></a>
+    <a href="katalog.html#sport"><img src="assets/photo/shkola104-sport.webp" width="720" height="720" alt=""><b>Спортивный линолеум</b><span>Для спортзалов</span></a>
+    <a href="katalog.html#lvt"><img src="assets/photo/kvartira.webp" width="900" height="1200" alt=""><b>Кварцвинил</b><span>Рисунок дерева, планки</span></a>
+    <a href="katalog.html#carpet"><img src="assets/photo/portofino-zal.webp" width="720" height="960" alt=""><b>Ковровая плитка</b><span>Для офисов и залов</span></a>
+  </div>
+</section>
+<section class="band" id="objects" data-view="home">
+  <h2>Здесь уже лежат наши полы</h2>
+  <ul class="done">
+    <li><b>BINOM School</b><span>школы</span></li>
+    <li><b>Комфортные школы</b><span>школы</span></li>
+    <li><b>Quantum STEM School</b><span>школа</span></li>
+    <li><b>Школа №104</b><span>школа, спортзал</span></li>
+    <li><b>Ardingly</b><span>британская школа</span></li>
+    <li><b>Riviera International School</b><span>школа</span></li>
+    <li><b>Национальный научный медицинский центр</b><span>больница, Tarkett</span></li>
+    <li><b>Zhibek Zholy</b><span>бизнес-центр</span></li>
+    <li><b>Portofino</b><span>банкетный зал</span></li>
+  </ul>
+  <figure><img src="assets/photo/quantum-klass.webp" width="900" height="1200" alt="Класс с партами и жёлтой стеной" loading="lazy"><figcaption>Класс в школе Quantum</figcaption></figure>
+  <div class="shots"><figure><img src="assets/photo/quantum-holl.webp" width="900" height="1200" alt="Холл школы с буквой Q на стене" loading="lazy"><figcaption>Холл школы Quantum</figcaption></figure><figure><img src="assets/photo/medcentr.webp" width="900" height="1200" alt="Коридор больницы с линолеумом" loading="lazy"><figcaption>Национальный научный медицинский центр, линолеум Tarkett</figcaption></figure><figure><img src="assets/photo/shkola104-kabinet.webp" width="900" height="1200" alt="Кабинет с партами и бежевым полом" loading="lazy"><figcaption>Линолеум в школе №104</figcaption></figure><figure><img src="assets/photo/portofino-stoly.webp" width="900" height="1200" alt="Банкетный зал со столами" loading="lazy"><figcaption>Portofino, ковровая плитка</figcaption></figure></div>
+</section>
+
 <section class="band fresh" id="fresh" data-view="home">
   <h2>Новинки</h2>
   <div class="tiles">
@@ -89,20 +109,6 @@ document.documentElement.dataset.open = VIEW[location.hash.slice(1).split('=')[0
   </div>
   <p class="tocat"><a class="btn dark" href="katalog.html">Смотреть весь каталог</a></p>
 </section>
-<section class="band" id="objects" data-view="home">
-  <h2>Здесь уже лежат наши полы</h2>
-  <ul class="done">
-    <li><b>BINOM School</b><span>школы</span></li>
-    <li><b>Комфортные школы</b><span>школы</span></li>
-    <li><b>Quantum STEM School</b><span>школа</span></li>
-    <li><b>Ardingly</b><span>британская школа</span></li>
-    <li><b>Riviera International School</b><span>школа</span></li>
-    <li><b>Национальный научный медицинский центр</b><span>больница, Tarkett</span></li>
-    <li><b>Zhibek Zholy</b><span>бизнес-центр</span></li>
-  </ul>
-  <div class="shots"><figure><img src="assets/photo/medcentr.webp" width="900" height="1200" alt="Коридор больницы с линолеумом" loading="lazy"><figcaption>Национальный научный медицинский центр, линолеум Tarkett</figcaption></figure><figure><img src="assets/photo/resepshn.webp" width="900" height="1200" alt="Стойка администратора и светлый пол" loading="lazy"><figcaption>Линолеум у стойки администратора</figcaption></figure><figure><img src="assets/photo/kovrolin.webp" width="900" height="1200" alt="Серый ковролин и стул" loading="lazy"><figcaption>Ковролин в банкетном зале</figcaption></figure></div>
-</section>
-
 <section class="band grey" id="covers" data-view="covers">
   <h2>Семь покрытий под разные нагрузки</h2>
   <div class="cards" id="cards"></div>
@@ -134,12 +140,15 @@ document.documentElement.dataset.open = VIEW[location.hash.slice(1).split('=')[0
 
 <section class="band" id="work" data-view="work">
   <h2>Один подрядчик от проекта до сдачи</h2>
+  <div class="job">
   <ol class="steps">
-    <li><img src="assets/photo/project.jpg" alt="Чертежи и каска на полу" loading="lazy"><h3>Смотрим проект</h3><p>Инженер изучает документы и подбирает материал под нагрузку каждого помещения.</p></li>
-    <li><img src="assets/photo/choose.jpg" alt="Специалисты выбирают образец" loading="lazy"><h3>Считаем</h3><p>Покрытие, грунтовка, клей, сварочный шнур, профили и плинтус в одном расчёте.</p></li>
-    <li><img src="assets/photo/delivery.jpg" alt="Водитель везёт заказ" loading="lazy"><h3>Поставляем</h3><p>Привозим всё для укладки. Вам не нужно собирать материалы у разных продавцов.</p></li>
-    <li><img src="assets/photo/laying.jpg" alt="Мастер укладывает пол" loading="lazy"><h3>Укладываем и сдаём</h3><p>Работают наши монтажные бригады, качество проверяет технический надзор.</p></li>
+    <li><h3>Смотрим проект</h3><p>Инженер изучает документы и подбирает материал под нагрузку каждого помещения.</p></li>
+    <li><h3>Считаем</h3><p>Покрытие, грунтовка, клей, сварочный шнур, профили и плинтус в одном расчёте.</p></li>
+    <li><h3>Поставляем</h3><p>Привозим всё для укладки. Вам не нужно собирать материалы у разных продавцов.</p></li>
+    <li><h3>Укладываем и сдаём</h3><p>Работают наши монтажные бригады, качество проверяет технический надзор.</p></li>
   </ol>
+  <figure><img src="assets/photo/elka.webp" width="900" height="1200" alt="Комната с полом ёлкой" loading="lazy"><figcaption>Готовый пол, укладка ёлкой</figcaption></figure>
+  </div>
   <p class="tocat"><a class="btn dark" href="snabzhenie.html">Собрать снабжение объекта</a></p>
 </section>
 
@@ -272,10 +281,10 @@ document.documentElement.dataset.open = VIEW[location.hash.slice(1).split('=')[0
 </footer>
 
 <div class="dock"><a href="tel:+77788889393">Позвонить</a><a data-ask="business" href="https://wa.me/77788889393" target="_blank" rel="noopener">WhatsApp</a><a href="#request">Рассчитать</a></div>
-<script src="js/i18n.js?20261230f"></script>
-<script src="js/floor.js?20261230f"></script>
-<script src="js/view.js?20261230f"></script>
-<script src="js/main.js?20261230f"></script>
-<script src="js/hall.js?20261230f"></script>
+<script src="js/i18n.js?20261230i"></script>
+<script src="js/floor.js?20261230i"></script>
+<script src="js/view.js?20261230i"></script>
+<script src="js/main.js?20261230i"></script>
+<script src="js/hall.js?20261230i"></script>
 </body>
 </html>

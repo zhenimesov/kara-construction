@@ -209,13 +209,14 @@ function roomNote(text, box = document.querySelector('.room')) { // сообще
 }
 async function loadRoom() {
   const n = ++loads; // щёлкнули ещё раз, пока грузилось: продолжает только последний запуск
+  const room = document.querySelector('.room'); if (!showRoom.engine) room.classList.add('wait'); // рисованную комнату показываем, только если 3D не открылось
   const slow = setTimeout(() => roomNote('Загружаем комнату…'), 250);
   try {
     await shots; const kind = kindOf(showRoom.last);
     if (kind === 'live') await add('js/live.js'); else { await add('js/three.min.js'); await add('js/toon.js'); await add('js/room3d.js'); }
     if (n !== loads) return;
     showRoom.kind = kind; kind === 'live' ? startLive() : startRoom3d(); roomNote(showRoom.engine ? '' : 'Этот вид не открылся. Попробуйте другой.');
-  } catch { if (n === loads) roomNote('Не загрузилось. Проверьте интернет и нажмите ещё раз.'); } finally { clearTimeout(slow); }
+  } catch { if (n === loads) roomNote('Не загрузилось. Проверьте интернет и нажмите ещё раз.'); } finally { clearTimeout(slow); if (n === loads) room.classList.remove('wait'); }
 }
 async function loadHall() {
   if (!$('hall')) return;

@@ -3,7 +3,7 @@
 .deck .roof{top:0}.deck .lang{margin-left:0}.deck .tel{margin-left:auto}
 .slide{display:none;min-height:calc(100svh - 153px);padding:clamp(52px,5vw,64px) max(20px,calc((100vw - 1240px)/2)) 40px}
 .deck:not(:has(.cover.on)) .sky{display:none}.slide.on{display:block}.slide h2:focus,.slide h1:focus{outline:0}.slide h2+p{margin-top:12px}
-.slide.cover.on{position:relative;display:flex;align-items:center;padding:0;background:var(--navy) url(../assets/photo/katalog.webp) right bottom/cover;color:#fff;box-shadow:0 20px var(--navy)}
+.slide.cover.on{position:relative;display:flex;align-items:center;padding:0;background:var(--navy) url(../assets/photo/medcentr.webp) right 50%/auto 100% no-repeat;color:#fff;box-shadow:0 20px var(--navy)}
 .cover::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(var(--n)) 20%,rgb(var(--n)/.6) 50%,rgb(var(--n)/0) 75%)}
 .cover .pitch{width:100%;padding-block:64px;pointer-events:auto}.cover .btn{margin:0 8px 10px 0}.cover .festart{display:none}
 .pitch .for{max-width:20em;margin:0 0 14px;font-size:clamp(20px,2vw,26px);font-weight:600;overflow-wrap:anywhere}
@@ -32,7 +32,7 @@
 @media(max-width:1000px){.floors,.rooms,.extras{grid-template-columns:1fr 1fr}.about{grid-template-columns:1fr 1fr}.about>div{grid-column:1/-1}.final{grid-template-columns:1fr}}
 @media(max-width:640px){
   .deck header{gap:8px}.deck .logo img{height:42px}.deck .lang{margin-left:auto}
-  .slide{padding-top:46px}.slide.cover.on{align-items:start;background:var(--navy) url(../assets/photo/katalog-s.webp) 50% 100%/100% auto no-repeat}.cover::before{background:linear-gradient(rgb(var(--n)) 58%,rgb(var(--n)/0) 78%)}.cover .pitch{padding-block:52px 260px}.cover .btn{width:100%}
+  .slide{padding-top:46px}.slide.cover.on{align-items:start;background:var(--navy) url(../assets/photo/medcentr.webp) 50% 100%/100% auto no-repeat}.cover::before{background:linear-gradient(rgb(var(--n)) 58%,rgb(var(--n)/0) 78%)}.cover .pitch{padding-block:52px 260px}.cover .btn{width:100%}
   .rooms{gap:12px}.rooms b{padding:10px 10px 12px;font-size:16px}.floors{grid-template-columns:1fr}.floors .pick canvas{aspect-ratio:3/1}.extras{grid-template-columns:1fr}.slide .steps{grid-template-columns:1fr 1fr;gap:22px 14px}.slide .steps h3{font-size:17px}.slide .steps p{font-size:15px}
   .steer .btn{min-width:0;padding-inline:16px;font-size:16px}.steer span{font-size:14px}
 }
