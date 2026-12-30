@@ -1,10 +1,13 @@
-/* Праздничное оформление: цвета и украшения. Какой праздник когда, задано в js/fest.js */
-[data-fest=winter]{--navy:#0b2a24;--navy2:#123d33;--navy3:#23594c;--n:11 42 36;--orange:#f5b83d;--orange2:#ffd06b}
-[data-fest=spring]{--navy:#06373f;--navy2:#0b4b55;--navy3:#1d6672;--n:6 55 63;--orange:#ffc23d;--orange2:#ffd57a}
-[data-fest=bloom]{--navy:#3d1230;--navy2:#551c44;--navy3:#74335f;--n:61 18 48;--orange:#ff9db5;--orange2:#ffc0d0}
-[data-fest=moon]{--navy:#17183c;--navy2:#24265a;--navy3:#3d4080;--n:23 24 60;--orange:#edc25a;--orange2:#f7d98c}
-[data-fest=state]{--navy:#053a54;--navy2:#084f70;--navy3:#1b6a8d;--n:5 58 84;--orange:#ffcb2e;--orange2:#ffdc70}
-[data-fest=honor]{--navy:#1e2b1b;--navy2:#2b3d27;--navy3:#435a3d;--n:30 43 27;--orange:#e9b04a;--orange2:#f6cb7d}
+/* Праздничное оформление: украшения и праздничный цвет деталей. Основа сайта всегда фирменная, графит и белый. Какой праздник когда, задано в js/fest.js */
+[data-fest=winter]{--fest:#f5b83d}
+[data-fest=spring]{--fest:#4fd0c0}
+[data-fest=bloom]{--fest:#ff9db5}
+[data-fest=moon]{--fest:#edc25a}
+[data-fest=state]{--fest:#ffcb2e}
+[data-fest=honor]{--fest:#e9b04a}
+[data-fest=build]{--fest:#ffb648}
+[data-fest] :is(.newline a,.shot em,.hero .pitch .btn:not(.line),.masthead .pitch .btn:not(.line),.cover .btn:not(.line)){background:var(--fest);color:#2b2a29}
+[data-fest] :is(.lang a[aria-current],.roof nav a[aria-current]){box-shadow:inset 0 -3px 0 var(--fest)}
 
 .fest{position:relative;height:0;pointer-events:none}
 .sky{position:absolute;z-index:1;inset:0 0 auto;height:min(720px,90svh);overflow:hidden}
@@ -19,12 +22,12 @@
 .sky .paper{width:8px;height:14px;background:color-mix(in srgb,#00afca calc(var(--k)*33%),#ffcf33)}
 .sky .star{top:var(--y);width:5px;height:5px;border-radius:50%;background:#f7d98c;box-shadow:0 0 8px #f7d98c;animation:blink calc(var(--t)/5) ease-in-out infinite alternate}
 
-.pitch .greet{max-width:none;margin:0 0 12px;color:var(--orange2);font-size:clamp(19px,1.7vw,24px);font-weight:700;line-height:1.25}
+.pitch .greet{max-width:none;margin:0 0 12px;color:var(--fest);font-size:clamp(19px,1.7vw,24px);font-weight:700;line-height:1.25}
 [data-fest] .hero .pitch{padding-top:clamp(52px,7vh,64px)}
 .festart{position:absolute;z-index:1;left:max(20px,calc((100vw - 1240px)/2));bottom:0;width:min(27vw,340px);pointer-events:none}.festart svg{display:block;width:100%;height:auto}
 .masthead .festart{display:none}
 [data-fest] .hero:not(.try):has(.festart){height:clamp(640px,calc(100svh - 200px),780px)}
-[data-fest]:not([data-fest=build]) footer{border-top:8px solid var(--orange)}
+[data-fest]:not([data-fest=build]) footer{border-top:8px solid var(--fest)}
 @media(max-width:1000px){.festart{display:none}}
 @media(max-width:640px){.string{height:44px;background-size:176px 44px}.sky i:nth-child(n+19){display:none}[data-fest] .hero .pitch{padding-top:44px}[data-fest] .hero:not(.try):has(.festart){height:clamp(640px,calc(100svh - 130px),700px)}}
 @media(prefers-reduced-motion:reduce){.sky{display:none}.glow{animation:none;opacity:.5}}

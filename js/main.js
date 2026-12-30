@@ -270,14 +270,14 @@ function drawLayers(id, gap) {
   d.list.forEach(([name, color, t], i) => {
     const cx = X + A, skin = face(name, color, i, id), clear = i === 0 && id !== 'homo' && id !== 'raised' || id === 'vinyl' && i === 1;
     out.push(`<path d="M${cx - A} ${y}L${cx} ${y + B}V${y + B + t}L${cx - A} ${y + t}z" fill="${shade(color, .78)}"/><path d="M${cx + A} ${y}L${cx} ${y + B}V${y + B + t}L${cx + A} ${y + t}z" fill="${shade(color, .6)}"/><path d="M${cx} ${y - B}L${cx + A} ${y}L${cx} ${y + B}L${cx - A} ${y}z" fill="${color}"/>${skin ? `<image href="${skin}" width="420" height="420" preserveAspectRatio="none" opacity="${clear ? .35 : 1}" transform="matrix(${A / 420} ${-B / 420} ${A / 420} ${B / 420} ${cx - A} ${y})"/>` : ''}${clear ? `<path d="M${cx - A * .45} ${y - B * .1}L${cx + A * .1} ${y - B * .8}L${cx + A * .34} ${y - B * .62}L${cx - A * .22} ${y + B * .12}z" fill="#fff" opacity=".35"/>` : ''}
-      <path d="M${cx + A - 14} ${y + t / 2}H${cx + A + 26}" stroke="#ef9a26" stroke-width="3"/>` + label(name, cx + A + 36, y + t / 2));
+      <path d="M${cx + A - 14} ${y + t / 2}H${cx + A + 26}" stroke="#cfccc8" stroke-width="3"/>` + label(name, cx + A + 36, y + t / 2));
     y += t + gap;
   });
   if (d.legs) {
     const cx = X + A, base = y - gap;
     const leg = (x, yy) => `<path d="M${x - 5} ${yy}h10v84h-10z" fill="#9fabb5"/><path d="M${x + 1} ${yy}h4v84h-4z" fill="#6d7a85"/><path d="M${x - 20} ${yy + 84}h40v7h-40z" fill="#c3ccd3"/><path d="M${x - 9} ${yy + 24}h18v9h-18z" fill="#ef9a26"/>`;
     out.unshift(leg(cx, base - B + 20) + leg(cx - A + 16, base) + leg(cx + A - 16, base));
-    out.push(leg(cx, base + B - 6) + `<path d="M${cx + A} ${base + 60}h26" stroke="#ef9a26" stroke-width="3"/>` + label(t('Стальные стойки с регулировкой'), cx + A + 36, base + 60));
+    out.push(leg(cx, base + B - 6) + `<path d="M${cx + A} ${base + 60}h26" stroke="#cfccc8" stroke-width="3"/>` + label(t('Стальные стойки с регулировкой'), cx + A + 36, base + 60));
   }
   $('layerList').innerHTML = [...d.list, ...(d.legs ? [[t('Стальные стойки с регулировкой'), '#9fabb5']] : [])].map(([n, c]) => `<li><i style="background:${c}"></i>${n}</li>`).join('');
   $('layers').innerHTML = `<title id="layersTitle">${t('{0}: слои сверху вниз', COVERS[id].name)}</title>` + out.join('');

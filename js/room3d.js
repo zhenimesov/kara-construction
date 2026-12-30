@@ -7,7 +7,7 @@ function startRoom3d() {
   let gl;
   try { gl = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch { return; }
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const NAVY = '#0c1b2a', FW = 28, FD = 7.2, BACK = -2.2;
+  const NAVY = '#2b2a29', FW = 28, FD = 7.2, BACK = -2.2;
   gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
   gl.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 641 ? 1.75 : 2));
   const scene = new T.Scene(); scene.background = new T.Color(NAVY);

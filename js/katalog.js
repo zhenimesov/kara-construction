@@ -9,24 +9,25 @@
    Bigfoot: класс, основа, отскок, поглощение удара и рулон 4.3/0.6 с заводской карточки образцов PROFI 2026. roll: длина рулона, если завод даёт диапазон.
    30.12.2026, фото заводских карточек образцов от сотрудников: Omnisports Action, Новарт (ширины на карточке нет), Primo Plus, iQ Era SC, Pragmatic, Horizon, Essence, Mohawk. Класс Omnisports: tarkett.ru.
    У Mohawk и DESSO на карточке только европейский класс Bfl-s1, в КМ его не переводим.
+   fresh: новинка, стоит первой. photo: обложка, большие фото рядом в assets/photo/more (сколько их, см. SHOTS).
    km: пожарный класс, th: толщина, top: защитный слой (мм), w: ширины рулона (м), len: длина рулона (м), kg: вес 1 м², pack: [м², штук] в упаковке. */
 const KINDS = { hetero: 'Коммерческий гетерогенный', homo: 'Гомогенный', sport: 'Спортивный и специальный', lvt: 'Клеевая LVT', carpet: 'Ковровая плитка' };
 const USES = { school: 'Школа', medical: 'Больница', office: 'Офис', sport: 'Спортзал', server: 'Серверная' };
 const GOODS = [
   { c: 'hetero', brand: 'IVC', name: 'Centra', cls: '34/43', km: 'КМ2', th: 2, top: .7, w: [2, 2.5, 3, 4], len: 25, kg: 3, base: 'Компактный ПВХ', use: ['school', 'medical', 'office'], skin: ['sheet', '#a59c90'] },
   { c: 'hetero', brand: 'TARKETT', name: 'Pragmatic', photo: 'tarkett-pragmatic', cls: '34/43', km: 'КМ2', th: 2, top: .7, w: [2, 3, 4], len: 20, kg: 3, base: 'Компактная пена', use: ['school', 'medical', 'office'], skin: ['chips', '#aab3b9'] },
-  { c: 'hetero', brand: 'JUTEKS', name: 'Profi Premium AS', photo: 'profi-premium-as', cls: '34/43', km: 'КМ2', th: 2, top: .7, w: [2, 2.5, 3, 3.5, 4], len: null, roll: '18–26', kg: 2.5, base: 'Компактная', use: ['school'], skin: ['chips', '#a9a6a4'] },
+  { c: 'hetero', brand: 'JUTEKS', name: 'Profi Premium AS', fresh: true, photo: 'profi-premium-as', cls: '34/43', km: 'КМ2', th: 2, top: .7, w: [2, 2.5, 3, 3.5, 4], len: null, roll: '18–26', kg: 2.5, base: 'Компактная', use: ['school'], skin: ['chips', '#a9a6a4'] },
   { c: 'hetero', brand: 'JUTEKS', name: 'Profi Strong Plus', cls: '42', km: 'КМ2', th: 2.4, top: .6, w: [2, 2.5, 3, 3.5, 4], len: 27, kg: 2.2, base: 'Вспененный ПВХ', use: ['school', 'medical', 'office'], skin: ['sheet', '#bd8a55'] },
   { c: 'hetero', brand: 'JUTEKS', name: 'Profi Office', cls: '23/34/43', km: 'КМ2', th: 2, top: .7, w: null, len: null, roll: '18–26', kg: null, base: 'Компактная', use: ['office'], skin: ['chips', '#d6c3a0'] },
-  { c: 'hetero', brand: 'IVC', name: 'Новарт', photo: 'ivc-novart', cls: '34/43', km: 'КМ2', th: 2, top: .7, w: null, len: 25, kg: 2.54, use: ['school', 'medical', 'office'], skin: ['sheet', '#e8963c'] },
+  { c: 'hetero', brand: 'IVC', name: 'Новарт', fresh: true, id: 'novart', photo: 'ivc-novart', cls: '34/43', km: 'КМ2', th: 2, top: .7, w: null, len: 25, kg: 2.54, use: ['school', 'medical', 'office'], skin: ['sheet', '#e8963c'] },
   { c: 'hetero', brand: 'IVC', name: 'Inter', note: 'Полукоммерческий', cls: '23/32', km: 'КМ2', th: 2, top: .4, w: [1.5, 2, 2.5, 3, 3.5, 4], len: 30, kg: 1.6, base: 'Вспененный ПВХ', use: ['office'], skin: ['sheet', '#d9b98c'] },
   { c: 'homo', brand: 'TARKETT', name: 'Primo Plus', photo: 'tarkett-primo-plus', cls: '34/43', km: 'КМ2', th: 2, top: 2, w: [2], len: 23, kg: 3.2, base: 'Однородный по всей толщине', use: ['school', 'medical', 'office'], skin: ['chips', '#7fa6c9'] },
   { c: 'homo', brand: 'TARKETT', name: 'Horizon', photo: 'tarkett-horizon', cls: '34/41', km: 'КМ2', th: 2, top: 2, w: [2], len: 20, kg: 3.5, base: 'Однородный по всей толщине', use: ['school', 'medical', 'office'], skin: ['chips', '#8fb396'] },
   { c: 'sport', brand: 'JUTEKS', name: 'Profi Bigfoot 6.0/1.0', photo: 'profi-bigfoot', cls: '34/43', km: 'КМ2', th: 6, top: 1, w: [2], len: 18, kg: 4.6, base: 'Вспененный ПВХ', use: ['sport', 'school'], skin: ['court', '#2f6fae'] },
   { c: 'sport', brand: 'JUTEKS', name: 'Profi Bigfoot 6.0/0.6', photo: 'profi-bigfoot', cls: '34/42', km: 'КМ2', th: 6, top: .6, w: [2], len: 18, kg: 4.2, base: 'Вспененный ПВХ', use: ['sport', 'school'], skin: ['court', '#3b8a5e'] },
-  { c: 'sport', brand: 'JUTEKS', name: 'Profi Bigfoot 4.3/0.6', photo: 'profi-bigfoot', cls: '34/42', km: 'КМ2', th: 4.3, top: .6, w: [2], len: null, roll: '18–25', kg: 3.4, base: 'Вспененный ПВХ', use: ['sport', 'school'], skin: ['court', '#b9573a'] },
-  { c: 'sport', brand: 'TARKETT', name: 'Omnisports Action 65', photo: 'tarkett-omnisports', cls: '34/43', km: 'КМ2', th: 6.5, top: .7, w: [2], len: 20.5, kg: 4.65, use: ['sport', 'school'], skin: ['court', '#3b8a5e'] },
-  { c: 'sport', brand: 'TARKETT', name: 'Omnisports Action 40', photo: 'tarkett-omnisports', cls: '34/43', km: 'КМ2', th: 4, top: .65, w: [2], len: 20.5, kg: 3.6, use: ['sport', 'school'], skin: ['court', '#3b8a5e'] },
+  { c: 'sport', brand: 'JUTEKS', name: 'Profi Bigfoot 4.3/0.6', fresh: true, photo: 'profi-bigfoot', cls: '34/42', km: 'КМ2', th: 4.3, top: .6, w: [2], len: null, roll: '18–25', kg: 3.4, base: 'Вспененный ПВХ', use: ['sport', 'school'], skin: ['court', '#b9573a'] },
+  { c: 'sport', brand: 'TARKETT', name: 'Omnisports Action 65', fresh: true, photo: 'tarkett-omnisports', cls: '34/43', km: 'КМ2', th: 6.5, top: .7, w: [2], len: 20.5, kg: 4.65, use: ['sport', 'school'], skin: ['court', '#3b8a5e'] },
+  { c: 'sport', brand: 'TARKETT', name: 'Omnisports Action 40', fresh: true, photo: 'tarkett-omnisports', cls: '34/43', km: 'КМ2', th: 4, top: .65, w: [2], len: 20.5, kg: 3.6, use: ['sport', 'school'], skin: ['court', '#3b8a5e'] },
   { c: 'sport', brand: 'IVC', name: 'Sport 4.3/0.6', cls: '34/43', km: 'КМ2', th: 4.3, top: .6, w: [2], len: 25, kg: 3.4, base: 'Вспененный ПВХ', use: ['sport', 'school'], skin: ['court', '#b9573a'] },
   { c: 'sport', brand: 'GERFLOR', name: 'Taraflex Badminton Portable', note: 'Съёмный, для бадминтона', cls: null, km: null, th: 3.9, top: null, w: null, len: 16, kg: 1.95, base: null, use: ['sport', 'school'], skin: ['court', '#3b8a5e'] },
   { c: 'sport', brand: 'GERFLOR', name: 'Taraflex Table Tennis Portable', note: 'Съёмный, для настольного тенниса', cls: null, km: null, th: 3.7, top: null, w: [1.5], len: 16, kg: 1.9, base: null, use: ['sport', 'school'], skin: ['court', '#b9573a'] },
@@ -39,11 +40,13 @@ const GOODS = [
   { c: 'carpet', brand: 'DESSO', name: 'Jeans Original', cls: '23/33', km: 'КМ3', th: 6, kg: 3.95, pack: [5, 20], base: 'EcoBase', use: ['office'], skin: ['mix', '#35567a'] },
   { c: 'carpet', brand: 'DESSO', name: 'Desert AirMaster', cls: '23/33', km: 'КМ3', th: 6.5, kg: 3.9, pack: [5, 20], base: 'EcoBase', use: ['office'], skin: ['tile', '#b7a182'] },
   { c: 'carpet', brand: 'DESSO', name: 'Futurity', cls: '23/33', km: null, th: 7.5, kg: 4.15, pack: [5, 20], base: 'EcoBase', use: ['office'], skin: ['mix', '#4b5157'] },
-  { c: 'carpet', brand: 'MOHAWK', name: 'Creative Spark', photo: 'mohawk-creative-spark', cls: '33', km: null, th: 6.3, kg: 4.1, pack: [5, 20], use: ['office'], skin: ['tile', '#4b5157'] },
-  { c: 'carpet', brand: 'MOHAWK', name: 'Basalt', photo: 'mohawk-basalt', cls: '33', km: null, th: 6.3, kg: 3.65, pack: [5, 20], use: ['office'], skin: ['tile', '#5b6672'] },
-  { c: 'carpet', brand: 'MOHAWK', name: 'Jute', photo: 'mohawk-jute', cls: '33', km: null, th: 6.1, kg: 3.65, pack: [5, 20], use: ['office'], skin: ['tile', '#8a7c68'] },
-  { c: 'carpet', brand: 'MOHAWK', name: 'Teak', photo: 'mohawk-teak', cls: '33', km: null, th: 6.5, kg: 3.65, pack: [5, 20], use: ['office'], skin: ['tile', '#3a3a40'] },
+  { c: 'carpet', brand: 'MOHAWK', name: 'Creative Spark', fresh: true, photo: 'mohawk-creative-spark', cls: '33', km: null, th: 6.3, kg: 4.1, pack: [5, 20], use: ['office'], skin: ['tile', '#4b5157'] },
+  { c: 'carpet', brand: 'MOHAWK', name: 'Basalt', fresh: true, photo: 'mohawk-basalt', cls: '33', km: null, th: 6.3, kg: 3.65, pack: [5, 20], use: ['office'], skin: ['tile', '#5b6672'] },
+  { c: 'carpet', brand: 'MOHAWK', name: 'Jute', fresh: true, photo: 'mohawk-jute', cls: '33', km: null, th: 6.1, kg: 3.65, pack: [5, 20], use: ['office'], skin: ['tile', '#8a7c68'] },
+  { c: 'carpet', brand: 'MOHAWK', name: 'Teak', fresh: true, photo: 'mohawk-teak', cls: '33', km: null, th: 6.5, kg: 3.65, pack: [5, 20], use: ['office'], skin: ['tile', '#3a3a40'] },
 ];
+const SHOTS = { 'desso-essence': 3, 'mohawk-creative-spark': 4, 'mohawk-basalt': 4, 'mohawk-jute': 4, 'mohawk-teak': 4 }; // у остальных с фото по одному
+const slug = g => g.id ?? g.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const pick = { c: 'all', use: 'all', km: false, area: '', view: 'cards', width: {} };
 const NONE = { c: 'all', use: 'all', km: false, brand: '', th: '', top: '', cls: '', w: '' }; Object.assign(pick, NONE);
 const has = v => v !== null && v !== undefined, isRoll = g => ['hetero', 'homo', 'sport'].includes(g.c);
@@ -71,7 +74,8 @@ const ask = g => wa(inRussian(() => letter('Здравствуйте! Пишу �
 const between = (v, s) => { const [a, b] = s.split('-').map(Number); return has(v) && v >= a && v <= b; };
 const fits = (g, f) => (f.c === 'all' || g.c === f.c) && (f.use === 'all' || g.use.includes(f.use)) && (!f.km || g.km === 'КМ2') && (!f.brand || g.brand === f.brand)
   && (!f.th || between(g.th, f.th)) && (!f.top || g.top >= +f.top) && (!f.cls || !!g.cls?.split('/').includes(f.cls)) && (!f.w || !!g.w?.includes(+f.w));
-const chosen = () => GOODS.filter(g => fits(g, pick));
+const rank = g => g.fresh ? 0 : g.photo ? 1 : 2;
+const chosen = () => GOODS.filter(g => fits(g, pick)).sort((a, b) => rank(a) - rank(b)); // новинки, потом с фото
 const uniq = a => [...new Set(a)];
 const SELECTS = {
   fBrand: ['brand', uniq(GOODS.map(g => g.brand)).map(b => [b, () => b])],
@@ -143,22 +147,19 @@ function show() {
   $('found').textContent = list.length ? t('Коллекций: {0}', list.length) : t('Ничего не нашлось. Уберите один из фильтров.');
   $('goods').classList.toggle('counted', !!area()); $('goods').hidden = pick.view !== 'cards'; $('sheet').hidden = pick.view !== 'table';
   if (pick.view === 'cards') {
+    FIRST.goods = pick.c === 'all' ? 12 : 99; // в одном разделе показываем всё сразу
     $('goods').replaceChildren(...short(list, 'goods', 'moreGoods', JSON.stringify(Object.keys(NONE).map(k => pick[k])), show).map(g => {
       const a = document.createElement('article'), id = GOODS.indexOf(g);
       const top = [[has(g.km) && t(g.km), 'Пожарный класс'], [g.cls, 'Класс применения'], [has(g.th) && mm(g.th), 'Толщина'], [has(g.kg) && t('{0} кг', fmt(g.kg, 2)), 'Вес 1 м²']];
       const size = isRoll(g) ? g.w && t('{0} м', fmt(g.w[0])) : g.pack && t('{0} м², {1} шт.', fmt(g.pack[0], 2), g.pack[1]);
-      a.innerHTML = `<div class="shot">${has(g.th) ? `<p>${t('Толщина')} <b>${mm(g.th)}</b>${has(g.top) && g.top !== g.th ? `<br>${t('Защитный слой')} <b>${mm(g.top)}</b>` : ''}</p>` : ''}</div><div class="name"><h3>${g.brand} ${g.name}</h3><p>${kindName(g)}</p></div>
+      a.innerHTML = `<div class="shot">${g.fresh ? `<em>${t('Новинка')}</em>` : ''}${has(g.th) ? `<p>${t('Толщина')} <b>${mm(g.th)}</b>${has(g.top) && g.top !== g.th ? `<br>${t('Защитный слой')} <b>${mm(g.top)}</b>` : ''}</p>` : ''}</div><div class="name"><h3><a href="#${slug(g)}">${g.brand} ${g.name}</a></h3><p>${kindName(g)}</p></div>
         <ul class="key">${top.map(([v, k]) => `<li><b${v ? '' : ' class="tbc"'}>${v || t('уточняем')}</b>${t(k)}</li>`).join('')}</ul>
         ${g.w?.length > 1 ? `<label for="w${id}">${t('Ширина рулона')}<select id="w${id}">${g.w.map(x => `<option value="${x}"${x === widthOf(g) ? ' selected' : ''}>${t('{0} м', fmt(x))}</option>`).join('')}</select></label>` : `<div class="size">${t(isRoll(g) ? 'Ширина рулона' : 'В упаковке')}<span>${size || t('уточняем')}</span></div>`}
         <p class="need"${area() ? '' : ' hidden'}>${need(g)}</p>
-        <details><summary>${t('Все характеристики')}</summary><dl>${specs(g).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></details>
+        <a class="btn dark" href="#${slug(g)}">${t(g.photo ? 'Все фото и характеристики' : 'Все характеристики')}</a>
         <a class="btn" href="${ask(g)}" target="_blank" rel="noopener">${t('Запросить цену и паспорт')}</a>`;
       a.querySelector('.shot').prepend(sampleOf(g));
-      const d = a.querySelector('details'); d.open = !!show.open?.has(g.name); d.ontoggle = () => {
-        (show.open ??= new Set())[d.open ? 'add' : 'delete'](g.name);
-        // Соседняя карточка в ряду раскрывается вместе: ряд остаётся ровным, коллекции удобно сравнить
-        for (const b of $('goods').children) if (b !== a && b.offsetTop === a.offsetTop) b.querySelector('details').open = d.open;
-      };
+      a.querySelector('.shot').onclick = () => { location.hash = slug(g); };
       const s = a.querySelector('select'); if (s) s.onchange = () => { pick.width[g.name] = +s.value; show(); $(`w${id}`)?.focus({ preventScroll: true }); };
       return a;
     }));
@@ -185,8 +186,27 @@ $('more').open = innerWidth > 800;
 $('save').onclick = saveTable;
 $('year').textContent = new Date().getFullYear();
 { const k = location.hash.slice(1); if (Object.hasOwn(KINDS, k)) pick.c = k; }
+/* Страница товара: открывается по ссылке #название, кнопка «Назад» её закрывает */
+const card = $('card');
+let inside = false; // пришли из каталога, значит назад вернёт в каталог
+function openCard() {
+  const g = GOODS.find(x => slug(x) === location.hash.slice(1)); if (!g) { if (card.open) card.close(); return; }
+  const n = g.photo ? SHOTS[g.photo] ?? 1 : 0, name = `${g.brand} ${g.name}`;
+  $('cardIn').innerHTML = `<h2 id="cardName" tabindex="-1">${name}</h2><p>${kindName(g)}</p>
+    <div class="pics">${Array.from({ length: n }, (_, i) => `<img src="assets/photo/more/${g.photo}-${i + 1}.webp" width="720" height="960" alt="${t('Образцы расцветок {0}', name)}">`).join('')}</div>
+    <dl>${specs(g).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><a class="btn" href="${ask(g)}" target="_blank" rel="noopener">${t('Запросить цену и паспорт')}</a>`;
+  $('cardIn').querySelector('.pics').classList.toggle('one', n < 2);
+  if (!n) { const c = document.createElement('canvas'); c.width = 1200; c.height = 430; c.setAttribute('aria-hidden', 'true'); sample(c, g); $('cardIn').querySelector('.pics').append(c); }
+  if (!card.open) card.showModal();
+  card.scrollTop = 0; $('cardName').focus({ preventScroll: true });
+}
+const leave = () => { if (inside) history.back(); else { history.replaceState(null, '', location.pathname + location.search); card.close(); } };
+addEventListener('hashchange', e => { inside = !new URL(e.newURL).hash ? false : true; openCard(); });
+card.addEventListener('cancel', e => { e.preventDefault(); leave(); });
+card.onclick = e => { if (e.target === card) leave(); };
+$('cardClose').onclick = leave;
 if (kept) { Object.assign(pick, kept.pick); keptFields(); }
-show(); shots.then(() => { if (SHOT.wood) { samples.clear(); show(); } });
+show(); openCard(); shots.then(() => { if (SHOT.wood) { samples.clear(); show(); if (card.open) openCard(); } });
 
 /* ---------- Клей: данные с сайта производителя goldbastik.com и goldbastik.ru, цифры в GLUE в floor.js ---------- */
 const GLUES = [

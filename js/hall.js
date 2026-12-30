@@ -127,7 +127,7 @@ function savePlan() {
   svg.querySelector('[data-mark]').remove(); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('width', W); svg.setAttribute('height', H);
   const img = new Image();
   img.onload = () => {
-    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W; c.height = H; x.fillStyle = '#0c1b2a'; x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H);
+    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W; c.height = H; x.fillStyle = '#2b2a29'; x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H);
     const a = document.createElement('a'); a.download = `sportzal-${num(hall.l)}x${num(hall.w)}.png`; a.href = c.toDataURL('image/png'); a.click();
   };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
