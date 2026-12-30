@@ -3,12 +3,14 @@
    Источники, 23.12.2026: juteks-rus.ru (Strong Plus, Bigfoot), ivc-rus.ru (Centra, Inter, Sport 43/0.6), tarkett.ru (Primo Plus, Horizon,
    Pragmatic, iQ Era SC, New Age, Lounge, DESSO), tarkett-kz.com (Stratos). Длина рулона Primo Plus и iQ Era SC: карточки дилеров.
    24.12.2026: gerflor.co.uk (Badminton Portable, Table Tennis Portable; ширину рулона на сайте дают по-разному, 1,38 и 1,5 м, поэтому null), каталог Taraflex США (Sport M Plus).
+   30.12.2026: Premium AS, заводская карточка образцов PROFI 2026 (фото от сотрудников). Ширину и длину рулона, вес и завод уточняем.
    km: пожарный класс, th: толщина, top: защитный слой (мм), w: ширины рулона (м), len: длина рулона (м), kg: вес 1 м², pack: [м², штук] в упаковке. */
 const KINDS = { hetero: 'Коммерческий гетерогенный', homo: 'Гомогенный', sport: 'Спортивный и специальный', lvt: 'Клеевая LVT', carpet: 'Ковровая плитка DESSO' };
 const USES = { school: 'Школа', medical: 'Больница', office: 'Офис', sport: 'Спортзал', server: 'Серверная' };
 const GOODS = [
   { c: 'hetero', brand: 'IVC', name: 'Centra', cls: '34/43', km: 'КМ2', th: 2, top: .7, w: [2, 2.5, 3, 4], len: 25, kg: 3, base: 'Компактный ПВХ', from: 'Россия', use: ['school', 'medical', 'office'], lay: 'На клей', more: [['Сопротивление скольжению', 'R10'], ['Снижение ударного шума', '7 дБ']], skin: ['sheet', '#a59c90'] },
   { c: 'hetero', brand: 'TARKETT', name: 'Pragmatic', cls: '34/43', km: 'КМ2', th: 2, top: .7, w: null, len: null, kg: null, base: 'Компактная пена', from: null, use: ['school', 'medical', 'office'], lay: 'На клей', more: [['Снижение ударного шума', '14 дБ'], ['Тёплый пол', 'до 29 °C'], ['Статика', 'Антистатический, до 2 кВ']], skin: ['chips', '#aab3b9'] },
+  { c: 'hetero', brand: 'PROFI', name: 'Premium AS', photo: 'profi-premium-as', cls: '34/43', km: 'КМ2', th: 2, top: .7, w: null, len: null, kg: null, base: 'Компактная', from: null, use: ['school'], lay: null, more: [['Сопротивление скольжению', 'R10'], ['Снижение ударного шума', '12 дБ'], ['Тёплый пол', 'до 27 °C'], ['Пожарные группы', 'В2, Д2, Т2, РП1'], ['Срок службы на коммерческом объекте', '10 лет']], skin: ['chips', '#a9a6a4'] },
   { c: 'hetero', brand: 'JUTEKS', name: 'Profi Strong Plus', cls: '42', km: 'КМ2', th: 2.4, top: .6, w: [2, 2.5, 3, 3.5, 4], len: 27, kg: 2.2, base: 'Вспененный ПВХ', from: 'Россия', use: ['school', 'medical', 'office'], lay: 'На клей', more: [['Тёплый пол', 'до 27 °C']], skin: ['sheet', '#bd8a55'] },
   { c: 'hetero', brand: 'JUTEKS', name: 'Profi Office', cls: null, km: null, th: null, top: null, w: null, len: null, kg: null, base: null, from: 'Россия', use: ['office'], lay: null, more: [], skin: ['chips', '#d6c3a0'] },
   { c: 'hetero', brand: 'IVC', name: 'Inter', note: 'Полукоммерческий', cls: '23/32', km: 'КМ2', th: 2, top: .4, w: [1.5, 2, 2.5, 3, 3.5, 4], len: 30, kg: 1.6, base: 'Вспененный ПВХ', from: 'Россия', use: ['office'], lay: 'На клей', more: [['Сопротивление скольжению', 'R10'], ['Снижение ударного шума', '16 дБ']], skin: ['sheet', '#d9b98c'] },
@@ -109,6 +111,7 @@ function sample(canvas, g) {
 const samples = new Map(); // готовые образцы, чтобы не рисовать заново при каждом фильтре
 function sampleOf(g) {
   let c = samples.get(g);
+  if (!c && g.photo) { c = new Image(1200, 430); c.src = `assets/photo/${g.photo}.webp`; c.alt = t('Образцы расцветок {0}', `${g.brand} ${g.name}`); samples.set(g, c); }
   if (!c) { c = document.createElement('canvas'); c.width = 1200; c.height = 430; c.setAttribute('aria-hidden', 'true'); sample(c, g); samples.set(g, c); }
   return c;
 }
